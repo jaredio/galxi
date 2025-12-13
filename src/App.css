@@ -1,0 +1,62 @@
+.app {
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--textPrimary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+}
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.25rem;
+  background-color: var(--background);
+  border-bottom: 1px solid var(--border);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  pointer-events: none;
+}
+
+.topbar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  pointer-events: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--textPrimary);
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  margin-left: 0.75rem;
+}
+
+.brand-icon {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, var(--accent), #1f8a5d);
+}
+
+.brand-name {
+  font-weight: 600;
+}
+
+.tab-button {
+  background: transparent;
