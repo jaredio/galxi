@@ -60,3 +60,65 @@
 
 .tab-button {
   background: transparent;
+  border: 1px solid transparent;
+  color: var(--textSecondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  border-radius: 0.5rem;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.tab-button:hover {
+  color: var(--textPrimary);
+  background-color: var(--hover);
+  border-color: var(--border);
+}
+
+.tab-button.active {
+  color: var(--accent);
+  background-color: var(--hover);
+  border: 1px solid var(--border);
+}
+
+.action-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-self: end;
+}
+
+.action-button {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--textPrimary);
+  border-radius: 0.5rem;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.action-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.action-button.primary {
+  background-color: var(--accent);
+  color: var(--background);
+  border-color: var(--accent);
+}
+
+.action-button.primary:hover {
+  background-color: var(--accentHover);
+  border-color: var(--accentHover);
+  color: var(--background);
+}
+
+.canvas-shell {
+  position: relative;
+  min-height: 100vh;
+  padding-top: 3.25rem;
