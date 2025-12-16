@@ -370,3 +370,65 @@
 
 .node-editor-form {
   display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  overflow-y: auto;
+}
+
+.node-editor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.node-editor-section label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--textSecondary);
+}
+
+.node-editor-section input,
+.node-editor-section select {
+  background-color: rgba(15, 17, 23, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  color: var(--textPrimary);
+  font-size: 0.9rem;
+}
+
+.node-editor-section input:focus,
+.node-editor-section select:focus,
+.node-editor-connection-controls input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.node-editor-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--textSecondary);
+}
+
+.node-editor-section-icon {
+  color: var(--accent);
+}
+
+.node-editor-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--textSecondary);
+  padding: 0.35rem 0;
+}
+
+.node-editor-connection-list {
+  list-style: none;
+  margin: 0;
