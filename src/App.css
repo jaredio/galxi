@@ -432,3 +432,65 @@
 .node-editor-connection-list {
   list-style: none;
   margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.node-editor-connection-item {
+  background: rgba(22, 24, 30, 0.65);
+  border: 1px solid rgba(43, 47, 54, 0.6);
+  border-radius: 0.7rem;
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.node-editor-connection-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.connection-direction {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  color: var(--textSecondary);
+}
+
+.connection-direction.outgoing {
+  color: var(--accent);
+}
+
+.connection-direction.incoming {
+  color: #60a5fa;
+}
+
+.connection-peer {
+  font-size: 0.85rem;
+  color: var(--textPrimary);
+  font-weight: 500;
+}
+
+.node-editor-connection-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.node-editor-connection-controls input {
+  flex: 1;
+  background: rgba(15, 17, 23, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  color: var(--textPrimary);
+  font-size: 0.85rem;
+}
+
+.node-editor-footer {
+  margin-top: 0.5rem;
