@@ -556,3 +556,65 @@
 .danger-link svg {
   width: 14px;
   height: 14px;
+}
+
+.danger-link:hover {
+  color: #fca5a5;
+}
+
+button {
+  font-family: inherit;
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    padding: 0 1rem;
+  }
+
+  .topbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    height: auto;
+    padding: 0.5rem 0;
+  }
+
+  .left-cluster {
+    justify-content: space-between;
+  }
+
+  .nav-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .action-group {
+    justify-content: flex-end;
+  }
+
+  .mindmap-canvas {
+    top: 6.5rem;
+    height: calc(100vh - 6.5rem);
+  }
+
+  .zoom-controls {
+    left: 1rem;
+    bottom: 1rem;
+  }
+
+  .node-editor-panel {
+    left: 1rem;
+    right: 1rem;
+    top: auto;
+    bottom: 1.5rem;
+    width: auto;
+    max-height: calc(100vh - 4.5rem);
+  }
+}
+
+.left-cluster {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
