@@ -494,3 +494,65 @@
 
 .node-editor-footer {
   margin-top: 0.5rem;
+  border-top: 1px solid rgba(43, 47, 54, 0.6);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.node-editor-footer-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.node-editor-footer-actions .secondary,
+.node-editor-footer-actions .primary {
+  flex: 1;
+  border-radius: 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.node-editor-footer-actions .secondary {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--textSecondary);
+}
+
+.node-editor-footer-actions .secondary:hover {
+  color: var(--textPrimary);
+  border-color: var(--accent);
+}
+
+.node-editor-footer-actions .primary {
+  background-color: var(--accent);
+  color: var(--background);
+  border-color: var(--accent);
+}
+
+.node-editor-footer-actions .primary:hover {
+  background-color: var(--accentHover);
+  border-color: var(--accentHover);
+}
+
+.danger-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: none;
+  border: none;
+  color: #f87171;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+
+.danger-link svg {
+  width: 14px;
+  height: 14px;
