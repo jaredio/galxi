@@ -177,3 +177,63 @@ const App = () => {
 
   const handleTypeChange = useCallback((value: NodeFormValues['type']) => {
     setFormValues((prev) => ({ ...prev, type: value }));
+  }, []);
+
+  const handleGroupChange = useCallback((value: string) => {
+    setFormValues((prev) => ({ ...prev, group: value }));
+  }, []);
+
+  const removeNodeById = useCallback((nodeId: string) => {
+    setNodes((prev) => prev.filter((node) => node.id !== nodeId));
+    setLinks((prev) => prev.filter((link) => link.source !== nodeId && link.target !== nodeId));
+    setNodeForm((current) => {
+      if (current && current.mode === 'edit' && current.nodeId === nodeId) {
+        return null;
+      }
+      return current;
+    });
+    delete nodePositionsRef.current[nodeId];
+    setActiveNodeId((current) => (current === nodeId ? null : current));
+    setHoveredNodeId((current) => (current === nodeId ? null : current));
+    setHoveredEdgeKey(null);
+    setContextMenu(null);
+  }, []);
+
+  const handleConnectionRelationChange = useCallback((key: string, relation: string) => {
+    setLinks((prev) =>
+      prev.map((link) => (makeLinkKey(link) === key ? { ...link, relation } : link))
+    );
+  }, []);
+
+  const handleConnectionRemove = useCallback((key: string) => {
+    setLinks((prev) => prev.filter((link) => makeLinkKey(link) !== key));
+    setHoveredEdgeKey((current) => (current === key ? null : current));
+  }, []);
+
+  const {
+    nodeSelectionRef,
+    linkSelectionRef,
+    linkLabelSelectionRef,
+    applyZoomScalar,
+    resetZoom,
+  } = useForceGraph({
+    svgRef,
+    nodes,
+    links,
+    nodePositionsRef,
+    zoomTransformRef,
+    onNodeHover: handleNodeHover,
+    onNodeClick: handleNodeClick,
+    onNodeDoubleClick: openEditNodeForm,
+    onNodeContextMenu: handleNodeContextMenu,
+    onEdgeHover: handleEdgeHover,
+    onCanvasClick: handleCanvasBackgroundClick,
+    onContextMenuDismiss: handleContextMenuDismiss,
+  });
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (nodeForm) {
+          setNodeForm(null);
+          return;
