@@ -297,3 +297,63 @@ const App = () => {
       const relativeY = event.clientY - rect.top;
       const centeredX = relativeX - rect.width / 2;
       const centeredY = relativeY - rect.height / 2;
+      const transform = zoomTransformRef.current ?? d3.zoomIdentity;
+      const [graphX, graphY] = transform.invert([centeredX, centeredY]);
+      return { x: graphX, y: graphY };
+    },
+    []
+  );
+
+  const handleCanvasContextMenu = useCallback(
+    (event: ReactMouseEvent<SVGSVGElement>) => {
+      event.preventDefault();
+      if (!svgRef.current) {
+        return;
+      }
+      const position = getGraphCoordinates(event);
+      setActiveNodeId(null);
+      setHoveredNodeId(null);
+      setHoveredEdgeKey(null);
+      setContextMenu({
+        kind: 'canvas',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        graphX: position.x,
+        graphY: position.y,
+      });
+    },
+    [getGraphCoordinates]
+  );
+
+  const openCreateNodeForm = useCallback(
+    (position: { x: number; y: number }) => {
+      setFormValues({
+        label: 'New Node',
+        type: 'vm',
+        group: '',
+      });
+      setNodeForm({
+        mode: 'create',
+        position,
+      });
+      handleContextMenuDismiss();
+    },
+    [handleContextMenuDismiss]
+  );
+
+  const handleContextMenuAddNode = useCallback(() => {
+    if (!contextMenu || contextMenu.kind !== 'canvas') {
+      return;
+    }
+    openCreateNodeForm({ x: contextMenu.graphX, y: contextMenu.graphY });
+  }, [contextMenu, openCreateNodeForm]);
+
+  const handleNodeFormSubmit = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (!nodeForm) {
+        return;
+      }
+
+      const label = formValues.label.trim() || 'Untitled Node';
+      const group = formValues.group.trim();
