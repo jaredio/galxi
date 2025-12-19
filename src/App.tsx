@@ -57,3 +57,63 @@ type NodeFormState =
     }
   | {
       mode: 'edit';
+      nodeId: string;
+    };
+
+const createNodeId = () =>
+  typeof globalThis.crypto?.randomUUID === 'function' ? globalThis.crypto.randomUUID() : `node-${Date.now()}`;
+
+const App = () => {
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const zoomTransformRef = useRef<ZoomTransform>(d3.zoomIdentity);
+  const nodePositionsRef = useRef<NodePositionMap>({});
+
+  const [nodes, setNodes] = useState<NetworkNode[]>(() => networkData.nodes.map((node) => ({ ...node })));
+  const [links, setLinks] = useState<NetworkLink[]>(() => networkData.links.map((link) => ({ ...link })));
+  const [activeTab, setActiveTab] = useState<TabId>('canvas');
+  const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [hoveredEdgeKey, setHoveredEdgeKey] = useState<string | null>(null);
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const [nodeForm, setNodeForm] = useState<NodeFormState | null>(null);
+  const [formValues, setFormValues] = useState<NodeFormValues>({
+    label: '',
+    type: 'vm',
+    group: '',
+  });
+
+  useEffect(() => {
+    applyTheme(baseTheme);
+  }, []);
+
+  useEffect(() => {
+    const existingIds = new Set(nodes.map((node) => node.id));
+    Object.keys(nodePositionsRef.current).forEach((id) => {
+      if (!existingIds.has(id)) {
+        delete nodePositionsRef.current[id];
+      }
+    });
+  }, [nodes]);
+
+  useEffect(() => {
+    const handleGlobalClick = (event: MouseEvent) => {
+      if (
+        (event.target as HTMLElement).closest('.context-menu') ||
+        (event.target as HTMLElement).closest('.node-editor-panel')
+      ) {
+        return;
+      }
+      setContextMenu(null);
+    };
+    window.addEventListener('click', handleGlobalClick);
+    return () => window.removeEventListener('click', handleGlobalClick);
+  }, []);
+
+  const handleContextMenuDismiss = useCallback(() => {
+    setContextMenu(null);
+  }, []);
+
+  const handleNodeHover = useCallback((nodeId: string | null) => {
+    setHoveredNodeId(nodeId);
+  }, []);
+
