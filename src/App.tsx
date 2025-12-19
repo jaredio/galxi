@@ -117,3 +117,63 @@ const App = () => {
     setHoveredNodeId(nodeId);
   }, []);
 
+  const handleEdgeHover = useCallback((edgeKey: string | null) => {
+    setHoveredEdgeKey(edgeKey);
+  }, []);
+
+  const handleCanvasBackgroundClick = useCallback(() => {
+    setActiveNodeId(null);
+    setHoveredEdgeKey(null);
+    setContextMenu(null);
+  }, []);
+
+  const handleNodeClick = useCallback((node: SimulationNode) => {
+    setActiveNodeId(node.id);
+  }, []);
+
+  const handleNodeContextMenu = useCallback((event: MouseEvent, node: SimulationNode) => {
+    setActiveNodeId(node.id);
+    setHoveredNodeId(node.id);
+    setContextMenu({
+      kind: 'node',
+      screenX: event.clientX,
+      screenY: event.clientY,
+      nodeId: node.id,
+    });
+  }, []);
+
+  const openNodeEditorById = useCallback(
+    (nodeId: string) => {
+      const target = nodes.find((candidate) => candidate.id === nodeId);
+      if (!target) {
+        return;
+      }
+      setFormValues({
+        label: target.label,
+        type: target.type,
+        group: target.group,
+      });
+      setNodeForm({
+        mode: 'edit',
+        nodeId,
+      });
+      setActiveNodeId(nodeId);
+      setHoveredNodeId(nodeId);
+      setContextMenu(null);
+    },
+    [nodes]
+  );
+
+  const openEditNodeForm = useCallback(
+    (node: SimulationNode) => {
+      openNodeEditorById(node.id);
+    },
+    [openNodeEditorById]
+  );
+
+  const handleLabelChange = useCallback((value: string) => {
+    setFormValues((prev) => ({ ...prev, label: value }));
+  }, []);
+
+  const handleTypeChange = useCallback((value: NodeFormValues['type']) => {
+    setFormValues((prev) => ({ ...prev, type: value }));
