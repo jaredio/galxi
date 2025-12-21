@@ -357,3 +357,63 @@ const App = () => {
 
       const label = formValues.label.trim() || 'Untitled Node';
       const group = formValues.group.trim();
+
+      if (nodeForm.mode === 'create') {
+        const newId = createNodeId();
+        nodePositionsRef.current[newId] = { ...nodeForm.position };
+        setNodes((prev) => [
+          ...prev,
+          {
+            id: newId,
+            label,
+            type: formValues.type,
+            group,
+          },
+        ]);
+        setActiveNodeId(newId);
+        setHoveredNodeId(newId);
+        setHoveredEdgeKey(null);
+      } else if (nodeForm.mode === 'edit' && nodeForm.nodeId) {
+        setNodes((prev) =>
+          prev.map((node) =>
+            node.id === nodeForm.nodeId
+              ? {
+                  ...node,
+                  label,
+                  type: formValues.type,
+                  group,
+                }
+              : node
+          )
+        );
+      }
+
+      setNodeForm(null);
+    },
+    [formValues, nodeForm]
+  );
+
+  const handleNodeFormClose = useCallback(() => {
+    setNodeForm(null);
+  }, []);
+
+  const nodeEditorConnections = useMemo<NodeConnection[]>(() => {
+    if (!nodeForm || nodeForm.mode !== 'edit') {
+      return [];
+    }
+    const nodeId = nodeForm.nodeId;
+    return links
+      .filter((link) => link.source === nodeId || link.target === nodeId)
+      .map((link) => {
+        const direction = link.source === nodeId ? 'outgoing' : 'incoming';
+        const peerId = direction === 'outgoing' ? link.target : link.source;
+        const peerLabel = nodes.find((node) => node.id === peerId)?.label ?? peerId;
+        return {
+          key: makeLinkKey(link),
+          direction,
+          peerLabel,
+          relation: link.relation,
+        };
+      });
+  }, [nodeForm, links, nodes]);
+
