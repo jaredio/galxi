@@ -417,3 +417,63 @@ const App = () => {
       });
   }, [nodeForm, links, nodes]);
 
+  useEffect(() => {
+    const edgeHighlighted = (link: SimulationLink) =>
+      linkTouchesNode(link, activeNodeId) || makeEdgeKey(link) === hoveredEdgeKey;
+
+    const nodeRadiusFor = (nodeId: string) => {
+      if (nodeId === activeNodeId) {
+        return NODE_ACTIVE_RADIUS;
+      }
+      if (nodeId === hoveredNodeId) {
+        return NODE_HOVER_RADIUS;
+      }
+      return NODE_BASE_RADIUS;
+    };
+
+    if (nodeSelectionRef.current) {
+      nodeSelectionRef.current
+        .classed('node--active', (datum) => datum.id === activeNodeId)
+        .classed('node--hovered', (datum) => datum.id === hoveredNodeId);
+
+      nodeSelectionRef.current
+        .select<SVGImageElement>('image.node-icon')
+        .attr('x', (datum) => -nodeRadiusFor(datum.id))
+        .attr('y', (datum) => -nodeRadiusFor(datum.id))
+        .attr('width', (datum) => nodeRadiusFor(datum.id) * 2)
+        .attr('height', (datum) => nodeRadiusFor(datum.id) * 2)
+        .attr('filter', (datum) =>
+          datum.id === activeNodeId || datum.id === hoveredNodeId ? 'url(#node-active-glow)' : null
+        );
+
+      nodeSelectionRef.current
+        .select<SVGTextElement>('text.node-label')
+        .attr('y', (datum) => nodeRadiusFor(datum.id) + LABEL_OFFSET)
+        .attr('fill', (datum) => (datum.id === activeNodeId ? textPrimary : textSecondary));
+    }
+
+    if (linkSelectionRef.current) {
+      linkSelectionRef.current.each(function updateLinkVisuals(datum) {
+        const sourceX = resolveAxis(datum.source, 'x');
+        const sourceY = resolveAxis(datum.source, 'y');
+        const targetX = resolveAxis(datum.target, 'x');
+        const targetY = resolveAxis(datum.target, 'y');
+
+        const sourceRadius = nodeRadiusFor(resolveId(datum.source));
+        const targetRadius = nodeRadiusFor(resolveId(datum.target));
+
+        const { sx, sy, tx, ty } = shortenSegment(
+          sourceX,
+          sourceY,
+          targetX,
+          targetY,
+          sourceRadius + LINK_SOURCE_PADDING,
+          targetRadius + LINK_TARGET_PADDING
+        );
+
+        const isHighlighted = edgeHighlighted(datum);
+
+        d3.select<SVGLineElement, SimulationLink>(this)
+          .attr('x1', sx)
+          .attr('y1', sy)
+          .attr('x2', tx)
