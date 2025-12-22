@@ -537,3 +537,63 @@ const App = () => {
     return [
       {
         id: 'edit-node',
+        label: 'Edit node',
+        icon: <EditIcon />,
+        onSelect: () => openNodeEditorById(contextMenu.nodeId),
+      },
+      {
+        id: 'delete-node',
+        label: 'Delete node',
+        icon: <TrashIcon />,
+        tone: 'danger' as const,
+        onSelect: () => removeNodeById(contextMenu.nodeId),
+      },
+    ];
+  }, [contextMenu, handleContextMenuAddNode, openNodeEditorById, removeNodeById]);
+
+  return (
+    <div className="app">
+      <Topbar activeTab={activeTab} onSelectTab={setActiveTab} />
+
+      <main className="canvas-shell">
+        <svg ref={svgRef} className="mindmap-canvas" onContextMenu={handleCanvasContextMenu} />
+
+        {nodes.length === 0 && <EmptyState onCreateNode={handleEmptyStateCreate} />}
+
+        <ZoomControls onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onReset={handleResetZoom} />
+
+        {contextMenu && contextMenuItems.length > 0 && (
+          <ContextMenu
+            x={contextMenu.screenX}
+            y={contextMenu.screenY}
+            items={contextMenuItems}
+            onRequestClose={handleContextMenuDismiss}
+          />
+        )}
+      </main>
+
+      {nodeForm && (
+        <NodeEditorPanel
+          mode={nodeForm.mode}
+          values={formValues}
+          onLabelChange={handleLabelChange}
+          onTypeChange={handleTypeChange}
+          onGroupChange={handleGroupChange}
+          onClose={handleNodeFormClose}
+          onSubmit={handleNodeFormSubmit}
+          onDeleteNode={() => {
+            if (nodeForm.mode === 'edit') {
+              removeNodeById(nodeForm.nodeId);
+            }
+          }}
+          nodeTypeOptions={nodeTypeOptions}
+          connections={nodeEditorConnections}
+          onConnectionRelationChange={handleConnectionRelationChange}
+          onConnectionRemove={handleConnectionRemove}
+        />
+      )}
+    </div>
+  );
+};
+
+export default App;
