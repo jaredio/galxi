@@ -477,3 +477,63 @@ const App = () => {
           .attr('x1', sx)
           .attr('y1', sy)
           .attr('x2', tx)
+          .attr('y2', ty)
+          .attr('stroke', isHighlighted ? accent : edgeBase)
+          .attr('stroke-width', isHighlighted ? 2.4 : 1.6)
+          .attr('stroke-opacity', isHighlighted ? 0.95 : 0.35)
+          .attr('marker-end', isHighlighted ? 'url(#arrowhead-accent)' : 'url(#arrowhead-base)');
+      });
+    }
+
+    if (linkLabelSelectionRef.current) {
+      linkLabelSelectionRef.current
+        .attr('x', (datum) => {
+          const sourceX = resolveAxis(datum.source, 'x');
+          const targetX = resolveAxis(datum.target, 'x');
+          return (sourceX + targetX) / 2;
+        })
+        .attr('y', (datum) => {
+          const sourceY = resolveAxis(datum.source, 'y');
+          const targetY = resolveAxis(datum.target, 'y');
+          return (sourceY + targetY) / 2;
+        })
+        .attr('fill', (datum) => (edgeHighlighted(datum) ? accent : textSecondary))
+        .attr('font-weight', (datum) => (edgeHighlighted(datum) ? 600 : 500))
+        .attr('opacity', (datum) => (edgeHighlighted(datum) ? 1 : 0.35));
+    }
+  }, [activeNodeId, hoveredNodeId, hoveredEdgeKey, linkLabelSelectionRef, linkSelectionRef, nodeSelectionRef, nodes, links]);
+
+  const handleZoomIn = useCallback(() => {
+    applyZoomScalar(1.25);
+  }, [applyZoomScalar]);
+
+  const handleZoomOut = useCallback(() => {
+    applyZoomScalar(0.8);
+  }, [applyZoomScalar]);
+
+  const handleResetZoom = useCallback(() => {
+    resetZoom();
+  }, [resetZoom]);
+
+  const handleEmptyStateCreate = useCallback(() => {
+    openCreateNodeForm({ x: 0, y: 0 });
+  }, [openCreateNodeForm]);
+
+  const contextMenuItems = useMemo(() => {
+    if (!contextMenu) {
+      return [];
+    }
+    if (contextMenu.kind === 'canvas') {
+      return [
+        {
+          id: 'add-node',
+          label: 'Add node here',
+          icon: <PlusIcon />,
+          onSelect: handleContextMenuAddNode,
+        },
+      ];
+    }
+
+    return [
+      {
+        id: 'edit-node',
