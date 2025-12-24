@@ -97,3 +97,53 @@ export const NodeEditorPanel = ({
           </div>
           {connections.length === 0 ? (
             <p className="node-editor-empty">No connections yet.</p>
+          ) : (
+            <ul className="node-editor-connection-list">
+              {connections.map((connection) => (
+                <li key={connection.key} className="node-editor-connection-item">
+                  <div className="node-editor-connection-meta">
+                    <span className={`connection-direction ${connection.direction}`}>
+                      {connection.direction === 'outgoing' ? 'Outgoing' : 'Incoming'}
+                    </span>
+                    <span className="connection-peer">{connection.peerLabel}</span>
+                  </div>
+                  <div className="node-editor-connection-controls">
+                    <input
+                      value={connection.relation}
+                      onChange={(event) => onConnectionRelationChange(connection.key, event.target.value)}
+                      placeholder="Describe relation"
+                    />
+                    <button
+                      type="button"
+                      className="icon-button danger"
+                      onClick={() => onConnectionRemove(connection.key)}
+                      aria-label="Remove connection"
+                    >
+                      <TrashIcon />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      <footer className="node-editor-footer">
+        <div className="node-editor-footer-actions">
+          <button type="button" className="secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="primary">
+            {mode === 'create' ? 'Create Node' : 'Save Changes'}
+          </button>
+        </div>
+        {mode === 'edit' && (
+          <button type="button" className="danger-link" onClick={onDeleteNode}>
+            <TrashIcon /> Delete node
+          </button>
+        )}
+      </footer>
+    </form>
+  </aside>
+);
