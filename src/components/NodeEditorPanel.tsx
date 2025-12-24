@@ -47,3 +47,53 @@ export const NodeEditorPanel = ({
   onConnectionRelationChange,
   onConnectionRemove,
 }: NodeEditorPanelProps) => (
+  <aside className={`node-editor-panel${mode === 'create' ? ' is-create' : ''}`} role="dialog" aria-modal="false">
+    <header className="node-editor-header">
+      <div className="node-editor-title">
+        <span className="node-editor-eyebrow">{mode === 'create' ? 'Create node' : 'Node details'}</span>
+        <h2>{values.label || 'Untitled Node'}</h2>
+      </div>
+      <button type="button" className="icon-button" onClick={onClose} aria-label="Close node editor">
+        <CloseIcon />
+      </button>
+    </header>
+
+    <form className="node-editor-form" onSubmit={onSubmit}>
+      <section className="node-editor-section">
+        <label>
+          <span>Label</span>
+          <input
+            value={values.label}
+            onChange={(event) => onLabelChange(event.target.value)}
+            placeholder="Enter node name"
+            autoFocus={mode === 'create'}
+          />
+        </label>
+        <label>
+          <span>Type</span>
+          <select value={values.type} onChange={(event) => onTypeChange(event.target.value as NodeType)}>
+            {nodeTypeOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Group</span>
+          <input
+            value={values.group}
+            onChange={(event) => onGroupChange(event.target.value)}
+            placeholder="Optional grouping label"
+          />
+        </label>
+      </section>
+
+      {mode === 'edit' && (
+        <section className="node-editor-section">
+          <div className="node-editor-section-header">
+            <span>Connections</span>
+            <EditIcon className="node-editor-section-icon" />
+          </div>
+          {connections.length === 0 ? (
+            <p className="node-editor-empty">No connections yet.</p>
