@@ -189,3 +189,66 @@ export const useForceGraph = ({
         onNodeHover(datum.id);
       })
       .on('mouseleave', () => {
+        onNodeHover(null);
+      })
+      .on('click', (event: MouseEvent, datum: SimulationNode) => {
+        event.stopPropagation();
+        onContextMenuDismiss();
+        onEdgeHover(null);
+        onNodeClick(datum);
+        onNodeHover(datum.id);
+      })
+      .on('dblclick', (event: MouseEvent, datum: SimulationNode) => {
+        event.stopPropagation();
+        onContextMenuDismiss();
+        onEdgeHover(null);
+        onNodeClick(datum);
+        onNodeHover(datum.id);
+        onNodeDoubleClick(datum);
+      })
+      .on('contextmenu', (event: MouseEvent, datum: SimulationNode) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onNodeContextMenu(event, datum);
+      });
+
+    linkSelection
+      .on('mouseenter', (_event: MouseEvent, datum: SimulationLink) => {
+        onEdgeHover(makeEdgeKey(datum));
+      })
+      .on('mouseleave', () => {
+        onEdgeHover(null);
+      });
+
+    svg.on('click', (event: MouseEvent) => {
+      if (event.target === svgElement) {
+        onCanvasClick();
+      }
+    });
+
+    const zoom = d3
+      .zoom<SVGSVGElement, unknown>()
+      .scaleExtent([0.5, 2.5])
+      .on('zoom', (zoomEvent) => {
+        container.attr('transform', zoomEvent.transform.toString());
+        zoomTransformRef.current = zoomEvent.transform;
+      });
+
+    zoomBehaviourRef.current = zoom;
+    svg.call(zoom).call(zoom.transform, zoomTransformRef.current);
+
+    const dragBehaviour = d3
+      .drag<SVGGElement, SimulationNode>()
+      .on('drag', (dragEvent: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>, datum: SimulationNode) => {
+        datum.x = dragEvent.x;
+        datum.y = dragEvent.y;
+        datum.fx = dragEvent.x;
+        datum.fy = dragEvent.y;
+        datum.vx = 0;
+        datum.vy = 0;
+        updatePositions();
+      })
+      .on('end', (dragEvent: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>, datum: SimulationNode) => {
+        datum.x = dragEvent.x;
+        datum.y = dragEvent.y;
+        datum.fx = dragEvent.x;
