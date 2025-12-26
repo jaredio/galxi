@@ -125,3 +125,67 @@ export const useForceGraph = ({
     nodeSelection
       .append('image')
       .attr('class', 'node-icon')
+      .attr('href', (datum) => getNodeIcon(datum.type))
+      .attr('x', -NODE_BASE_RADIUS)
+      .attr('y', -NODE_BASE_RADIUS)
+      .attr('width', NODE_BASE_RADIUS * 2)
+      .attr('height', NODE_BASE_RADIUS * 2)
+      .attr('preserveAspectRatio', 'xMidYMid meet');
+
+    nodeSelection
+      .append('text')
+      .attr('class', 'node-label')
+      .attr('text-anchor', 'middle')
+      .attr('y', NODE_BASE_RADIUS + LABEL_OFFSET)
+      .attr('fill', textPrimary)
+      .text((datum) => datum.label);
+
+    const updatePositions = () => {
+      linkSelection.each(function updateLink(datum) {
+        const sourceX = resolveAxis(datum.source, 'x');
+        const sourceY = resolveAxis(datum.source, 'y');
+        const targetX = resolveAxis(datum.target, 'x');
+        const targetY = resolveAxis(datum.target, 'y');
+
+        const { sx, sy, tx, ty } = shortenSegment(
+          sourceX,
+          sourceY,
+          targetX,
+          targetY,
+          NODE_BASE_RADIUS + LINK_SOURCE_PADDING,
+          NODE_BASE_RADIUS + LINK_TARGET_PADDING
+        );
+
+        d3.select<SVGLineElement, SimulationLink>(this)
+          .attr('x1', sx)
+          .attr('y1', sy)
+          .attr('x2', tx)
+          .attr('y2', ty);
+      });
+
+      linkLabelSelection
+        .attr('x', (datum) => {
+          const sourceX = resolveAxis(datum.source, 'x');
+          const targetX = resolveAxis(datum.target, 'x');
+          return (sourceX + targetX) / 2;
+        })
+        .attr('y', (datum) => {
+          const sourceY = resolveAxis(datum.source, 'y');
+          const targetY = resolveAxis(datum.target, 'y');
+          return (sourceY + targetY) / 2;
+        });
+
+      nodeSelection.attr('transform', (datum) => `translate(${datum.x ?? 0},${datum.y ?? 0})`);
+      nodeSelection.each((datum) => {
+        nodePositionsRef.current[datum.id] = {
+          x: datum.x ?? 0,
+          y: datum.y ?? 0,
+        };
+      });
+    };
+
+    nodeSelection
+      .on('mouseenter', (_event: MouseEvent, datum: SimulationNode) => {
+        onNodeHover(datum.id);
+      })
+      .on('mouseleave', () => {
