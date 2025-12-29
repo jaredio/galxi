@@ -316,3 +316,67 @@ export const useForceGraph = ({
     }
 
     simNodes.forEach((node) => {
+      node.fx = node.x ?? 0;
+      node.fy = node.y ?? 0;
+      node.vx = 0;
+      node.vy = 0;
+    });
+
+    updatePositions();
+
+    nodeSelectionRef.current = nodeSelection;
+    linkSelectionRef.current = linkSelection;
+    linkLabelSelectionRef.current = linkLabelSelection;
+
+    return () => {
+      svg.on('.zoom', null);
+      svg.on('click', null);
+    };
+  }, [
+    svgRef,
+    nodes,
+    links,
+    nodePositionsRef,
+    zoomTransformRef,
+    onNodeHover,
+    onNodeClick,
+    onNodeDoubleClick,
+    onEdgeHover,
+    onCanvasClick,
+    onContextMenuDismiss,
+    onNodeContextMenu,
+  ]);
+
+  const applyZoomScalar = (scalar: number) => {
+    const svgElement = svgRef.current;
+    const zoomBehaviour = zoomBehaviourRef.current;
+    if (!svgElement || !zoomBehaviour) {
+      return;
+    }
+
+    const svg = d3.select(svgElement);
+    svg.interrupt();
+    svg.call(zoomBehaviour.scaleBy, scalar);
+  };
+
+  const resetZoom = () => {
+    const svgElement = svgRef.current;
+    const zoomBehaviour = zoomBehaviourRef.current;
+    if (!svgElement || !zoomBehaviour) {
+      return;
+    }
+
+    const svg = d3.select(svgElement);
+    svg.interrupt();
+    svg.call(zoomBehaviour.transform, d3.zoomIdentity);
+  };
+
+  return {
+    nodeSelectionRef,
+    linkSelectionRef,
+    linkLabelSelectionRef,
+    zoomBehaviourRef,
+    applyZoomScalar,
+    resetZoom,
+  };
+};
