@@ -252,3 +252,67 @@ export const useForceGraph = ({
         datum.x = dragEvent.x;
         datum.y = dragEvent.y;
         datum.fx = dragEvent.x;
+        datum.fy = dragEvent.y;
+        datum.vx = 0;
+        datum.vy = 0;
+        updatePositions();
+      });
+
+    nodeSelection.call(dragBehaviour);
+
+    const defs = svg.append('defs');
+
+    const markerData = [
+      { id: 'arrowhead-base', color: edgeBase },
+      { id: 'arrowhead-accent', color: accent },
+    ];
+
+    const markers = defs
+      .selectAll<SVGMarkerElement, { id: string; color: string }>('marker')
+      .data(markerData)
+      .join('marker')
+      .attr('id', (datum) => datum.id)
+      .attr('viewBox', '0 -5 10 10')
+      .attr('refX', 10)
+      .attr('refY', 0)
+      .attr('markerWidth', 5)
+      .attr('markerHeight', 5)
+      .attr('orient', 'auto');
+
+    markers.append('path').attr('d', 'M0,-5L10,0L0,5').attr('fill', (datum) => datum.color);
+
+    const glow = defs
+      .append('filter')
+      .attr('id', 'node-active-glow')
+      .attr('x', '-50%')
+      .attr('y', '-50%')
+      .attr('width', '200%')
+      .attr('height', '200%');
+
+    glow.append('feGaussianBlur').attr('stdDeviation', 6).attr('result', 'coloredBlur');
+
+    const glowMerge = glow.append('feMerge');
+    glowMerge.append('feMergeNode').attr('in', 'coloredBlur');
+    glowMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+    const simulation = d3
+      .forceSimulation<SimulationNode>(simNodes)
+      .force(
+        'link',
+        d3
+          .forceLink<SimulationNode, SimulationLink>(simLinks)
+          .id((node) => node.id)
+          .distance(160)
+          .strength(0.12)
+      )
+      .force('charge', d3.forceManyBody().strength(-140))
+      .force('center', d3.forceCenter(0, 0))
+      .force('collision', d3.forceCollide<SimulationNode>().radius(44))
+      .alphaDecay(0.12)
+      .stop();
+
+    for (let i = 0; i < 200; i += 1) {
+      simulation.tick();
+    }
+
+    simNodes.forEach((node) => {
