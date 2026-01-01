@@ -568,24 +568,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.connection-direction {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 600;
-  color: var(--textSecondary);
-}
-
-.connection-direction.outgoing {
-  color: var(--accent);
-}
-
-.connection-direction.incoming {
-  color: #60a5fa;
 }
 
 .connection-peer {
@@ -594,26 +576,10 @@
   font-weight: 500;
 }
 
-.node-editor-connection-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.node-editor-connection-controls input {
-  flex: 1;
-  background: rgba(15, 17, 23, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 0.55rem;
-  padding: 0.45rem 0.6rem;
-  color: var(--textPrimary);
-  font-size: 0.85rem;
-}
-
 .node-editor-footer {
-  margin-top: 0.5rem;
+  margin-top: auto;
   border-top: 1px solid rgba(43, 47, 54, 0.6);
-  padding-top: 1rem;
+  padding: 0.85rem 1.25rem 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -624,8 +590,7 @@
   gap: 0.75rem;
 }
 
-.node-editor-footer-actions .secondary,
-.node-editor-footer-actions .primary {
+.btn {
   flex: 1;
   border-radius: 0.65rem;
   font-size: 0.9rem;
@@ -633,27 +598,25 @@
   padding: 0.6rem 0.9rem;
   cursor: pointer;
   border: 1px solid transparent;
-}
-
-.node-editor-footer-actions .secondary {
-  background: transparent;
-  border-color: var(--border);
+  background: rgba(20, 22, 28, 0.7);
+  border-color: rgba(50, 55, 65, 0.6);
   color: var(--textSecondary);
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.node-editor-footer-actions .secondary:hover {
+.btn:hover {
   color: var(--textPrimary);
   border-color: var(--accent);
 }
 
-.node-editor-footer-actions .primary {
-  background-color: var(--accent);
+.btn-accent {
+  background: var(--accent);
   color: var(--background);
   border-color: var(--accent);
 }
 
-.node-editor-footer-actions .primary:hover {
-  background-color: var(--accentHover);
+.btn-accent:hover {
+  background: var(--accentHover);
   border-color: var(--accentHover);
 }
 
@@ -678,6 +641,12 @@
 
 .danger-link:hover {
   color: #fca5a5;
+}
+
+.node-editor-resize {
+  position: absolute;
+  z-index: 31;
+  touch-action: none;
 }
 
 button {
