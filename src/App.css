@@ -285,47 +285,80 @@
   flex: 1;
 }
 
-.node-editor-panel {
-  position: fixed;
-  top: 4.25rem;
-  right: 1.75rem;
-  width: 320px;
-  max-height: calc(100vh - 5rem);
+.node-editor {
+  position: absolute;
+  background: rgba(15, 17, 23, 0.82);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(50, 55, 65, 0.6);
+  border-radius: 14px;
+  color: var(--textPrimary);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   display: flex;
   flex-direction: column;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.6);
   overflow: hidden;
-  z-index: 25;
+  z-index: 30;
 }
 
-.node-editor-panel.is-create {
+.node-editor.is-create {
   border-color: var(--accent);
+}
+
+.node-editor.is-expanded {
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+}
+
+.node-editor:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(62, 207, 142, 0.18), 0 28px 70px rgba(0, 0, 0, 0.5);
 }
 
 .node-editor-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.1rem 1.25rem 0.9rem;
-  border-bottom: 1px solid rgba(43, 47, 54, 0.6);
+  background: rgba(20, 22, 28, 0.58);
+  border-bottom: 1px solid rgba(45, 50, 60, 0.7);
+  cursor: move;
+  padding: 0.75rem 1rem;
+  user-select: none;
 }
 
 .node-editor-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.node-editor-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 0.75rem;
+  background: rgba(62, 207, 142, 0.12);
+  border: 1px solid rgba(62, 207, 142, 0.18);
+  overflow: hidden;
+}
+
+.node-editor-icon img {
+  width: 20px;
+  height: 20px;
+}
+
+.node-editor-title-text {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
 }
 
-.node-editor-title h2 {
+.node-editor-title-text h2 {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--textPrimary);
 }
-
 .node-editor-eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.16em;
@@ -369,10 +402,12 @@
 }
 
 .node-editor-form {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.1rem 1.25rem 1.25rem;
+  min-height: 0;
+}
+
   overflow-y: auto;
 }
 
