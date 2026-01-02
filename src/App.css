@@ -649,6 +649,64 @@
   touch-action: none;
 }
 
+.node-editor-resize--top,
+.node-editor-resize--bottom {
+  left: 14px;
+  right: 14px;
+  height: 12px;
+}
+
+.node-editor-resize--top {
+  top: -6px;
+}
+
+.node-editor-resize--bottom {
+  bottom: -6px;
+}
+
+.node-editor-resize--left,
+.node-editor-resize--right {
+  top: 14px;
+  bottom: 14px;
+  width: 12px;
+}
+
+.node-editor-resize--left {
+  left: -6px;
+}
+
+.node-editor-resize--right {
+  right: -6px;
+}
+
+.node-editor-resize--top-left,
+.node-editor-resize--top-right,
+.node-editor-resize--bottom-left,
+.node-editor-resize--bottom-right {
+  width: 16px;
+  height: 16px;
+}
+
+.node-editor-resize--top-left {
+  top: -8px;
+  left: -8px;
+}
+
+.node-editor-resize--top-right {
+  top: -8px;
+  right: -8px;
+}
+
+.node-editor-resize--bottom-left {
+  bottom: -8px;
+  left: -8px;
+}
+
+.node-editor-resize--bottom-right {
+  bottom: -8px;
+  right: -8px;
+}
+
 button {
   font-family: inherit;
 }
@@ -689,7 +747,7 @@ button {
     bottom: 1rem;
   }
 
-  .node-editor-panel {
+  .node-editor {
     left: 1rem;
     right: 1rem;
     top: auto;
