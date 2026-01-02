@@ -390,7 +390,7 @@ const App = () => {
         })
       );
     },
-    [handleContextMenuDismiss]
+    [clampPanelGeometry, handleContextMenuDismiss]
   );
 
   const handleContextMenuAddNode = useCallback(() => {
@@ -399,6 +399,17 @@ const App = () => {
     }
     openCreateNodeForm({ x: contextMenu.graphX, y: contextMenu.graphY });
   }, [contextMenu, openCreateNodeForm]);
+
+  const nodeFormType = useMemo<NodeType>(() => {
+    if (!nodeForm) {
+      return formValues.type;
+    }
+    if (nodeForm.mode === 'create') {
+      return formValues.type;
+    }
+    const existing = nodes.find((node) => node.id === nodeForm.nodeId);
+    return existing?.type ?? formValues.type;
+  }, [formValues.type, nodeForm, nodes]);
 
   const handleNodeFormSubmit = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
@@ -603,6 +614,41 @@ const App = () => {
     ];
   }, [contextMenu, handleContextMenuAddNode, openNodeEditorById, removeNodeById]);
 
+  const handlePanelMove = useCallback(
+    (position: { x: number; y: number }) => {
+      setPanelGeometry((prev) => clampPanelGeometry({ ...prev, ...position }));
+    },
+    [clampPanelGeometry]
+  );
+
+  const handlePanelResize = useCallback(
+    (geometry: { x: number; y: number; width: number; height: number }) => {
+      setPanelGeometry(() =>
+        clampPanelGeometry({
+          x: geometry.x,
+          y: geometry.y,
+          width: geometry.width,
+          height: geometry.height,
+        })
+      );
+    },
+    [clampPanelGeometry]
+  );
+
+  const handlePanelToggleExpand = useCallback(() => {
+    setPanelExpanded((prev) => {
+      const next = !prev;
+      setPanelGeometry((current) =>
+        clampPanelGeometry({
+          ...current,
+          width: next ? 480 : 360,
+          height: next ? 560 : 460,
+        })
+      );
+      return next;
+    });
+  }, [clampPanelGeometry]);
+
   return (
     <div className="app">
       <Topbar activeTab={activeTab} onSelectTab={setActiveTab} />
@@ -628,6 +674,7 @@ const App = () => {
         <NodeEditorPanel
           mode={nodeForm.mode}
           values={formValues}
+          nodeType={nodeFormType}
           onLabelChange={handleLabelChange}
           onTypeChange={handleTypeChange}
           onGroupChange={handleGroupChange}
@@ -642,6 +689,12 @@ const App = () => {
           connections={nodeEditorConnections}
           onConnectionRelationChange={handleConnectionRelationChange}
           onConnectionRemove={handleConnectionRemove}
+          position={{ x: panelGeometry.x, y: panelGeometry.y }}
+          size={{ width: panelGeometry.width, height: panelGeometry.height }}
+          onMove={handlePanelMove}
+          onResize={handlePanelResize}
+          onToggleExpand={handlePanelToggleExpand}
+          isExpanded={panelExpanded}
         />
       )}
     </div>
