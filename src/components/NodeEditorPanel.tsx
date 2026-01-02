@@ -104,36 +104,43 @@ export const NodeEditorPanel = ({
       pointerCleanupRef.current = null;
     }
   }, []);
-            onChange={(event) => onLabelChange(event.target.value)}
-            placeholder="Enter node name"
-            autoFocus={mode === 'create'}
-          />
-        </label>
-        <label>
-          <span>Type</span>
-          <select value={values.type} onChange={(event) => onTypeChange(event.target.value as NodeType)}>
-            {nodeTypeOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Group</span>
-          <input
-            value={values.group}
-            onChange={(event) => onGroupChange(event.target.value)}
-            placeholder="Optional grouping label"
-          />
-        </label>
-      </section>
 
-      {mode === 'edit' && (
-        <section className="node-editor-section">
-          <div className="node-editor-section-header">
-            <span>Connections</span>
-            <EditIcon className="node-editor-section-icon" />
+  const trackPointer = useCallback(
+    (pointerId: number, onPointerMove: (event: PointerEvent) => void, onPointerUp?: () => void) => {
+      stopTrackingPointer();
+      const handleMove = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) {
+          return;
+        }
+        onPointerMove(event);
+      };
+      const handleUp = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) {
+          return;
+        }
+        window.removeEventListener('pointermove', handleMove);
+        window.removeEventListener('pointerup', handleUp);
+        pointerCleanupRef.current = null;
+        onPointerUp?.();
+      };
+      window.addEventListener('pointermove', handleMove);
+      window.addEventListener('pointerup', handleUp);
+      pointerCleanupRef.current = () => {
+        window.removeEventListener('pointermove', handleMove);
+        window.removeEventListener('pointerup', handleUp);
+      };
+    },
+    [stopTrackingPointer]
+  );
+
+  useEffect(() => stopTrackingPointer, [stopTrackingPointer]);
+  useEffect(() => {
+    setActiveTab('info');
+  }, [mode, nodeType]);
+
+  const handleHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || event.detail > 1) {
+      return;
           </div>
           {connections.length === 0 ? (
             <p className="node-editor-empty">No connections yet.</p>
