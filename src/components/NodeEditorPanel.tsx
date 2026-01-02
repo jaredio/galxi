@@ -1,6 +1,11 @@
-import type { FormEvent } from 'react';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { FormEvent, PointerEvent as ReactPointerEvent } from 'react';
 
 import { CloseIcon, EditIcon, TrashIcon } from './icons';
+
+import { nodeTypeLabelMap } from '../constants/nodeTypeLabels';
+import { getNodeIcon } from '../constants/nodeIcons';
 import type { NodeType } from '../types/graph';
 
 export type NodeFormMode = 'create' | 'edit';
@@ -21,6 +26,7 @@ export type NodeConnection = {
 type NodeEditorPanelProps = {
   mode: NodeFormMode;
   values: NodeFormValues;
+  nodeType: NodeType;
   onLabelChange: (value: string) => void;
   onTypeChange: (value: NodeType) => void;
   onGroupChange: (value: string) => void;
@@ -31,11 +37,47 @@ type NodeEditorPanelProps = {
   connections: NodeConnection[];
   onConnectionRelationChange: (key: string, relation: string) => void;
   onConnectionRemove: (key: string) => void;
+  position: { x: number; y: number };
+  size: { width: number; height: number };
+  onMove: (position: { x: number; y: number }) => void;
+  onResize: (geometry: { x: number; y: number; width: number; height: number }) => void;
+  onToggleExpand: () => void;
+  isExpanded: boolean;
 };
+
+type ResizeHandle =
+  | 'top'
+  | 'bottom'
+  | 'left'
+  | 'right'
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right';
+
+const resizeHandles: Array<{ key: ResizeHandle; className: string; cursor: string }> = [
+  { key: 'top', className: 'node-editor-resize node-editor-resize--top', cursor: 'ns-resize' },
+  { key: 'bottom', className: 'node-editor-resize node-editor-resize--bottom', cursor: 'ns-resize' },
+  { key: 'left', className: 'node-editor-resize node-editor-resize--left', cursor: 'ew-resize' },
+  { key: 'right', className: 'node-editor-resize node-editor-resize--right', cursor: 'ew-resize' },
+  { key: 'top-left', className: 'node-editor-resize node-editor-resize--top-left', cursor: 'nwse-resize' },
+  { key: 'top-right', className: 'node-editor-resize node-editor-resize--top-right', cursor: 'nesw-resize' },
+  {
+    key: 'bottom-left',
+    className: 'node-editor-resize node-editor-resize--bottom-left',
+    cursor: 'nesw-resize',
+  },
+  {
+    key: 'bottom-right',
+    className: 'node-editor-resize node-editor-resize--bottom-right',
+    cursor: 'nwse-resize',
+  },
+];
 
 export const NodeEditorPanel = ({
   mode,
   values,
+  nodeType,
   onLabelChange,
   onTypeChange,
   onGroupChange,
@@ -46,24 +88,22 @@ export const NodeEditorPanel = ({
   connections,
   onConnectionRelationChange,
   onConnectionRemove,
-}: NodeEditorPanelProps) => (
-  <aside className={`node-editor-panel${mode === 'create' ? ' is-create' : ''}`} role="dialog" aria-modal="false">
-    <header className="node-editor-header">
-      <div className="node-editor-title">
-        <span className="node-editor-eyebrow">{mode === 'create' ? 'Create node' : 'Node details'}</span>
-        <h2>{values.label || 'Untitled Node'}</h2>
-      </div>
-      <button type="button" className="icon-button" onClick={onClose} aria-label="Close node editor">
-        <CloseIcon />
-      </button>
-    </header>
+  position,
+  size,
+  onMove,
+  onResize,
+  onToggleExpand,
+  isExpanded,
+}: NodeEditorPanelProps) => {
+  const pointerCleanupRef = useRef<(() => void) | null>(null);
+  const [activeTab, setActiveTab] = useState<'info' | 'connections'>('info');
 
-    <form className="node-editor-form" onSubmit={onSubmit}>
-      <section className="node-editor-section">
-        <label>
-          <span>Label</span>
-          <input
-            value={values.label}
+  const stopTrackingPointer = useCallback(() => {
+    if (pointerCleanupRef.current) {
+      pointerCleanupRef.current();
+      pointerCleanupRef.current = null;
+    }
+  }, []);
             onChange={(event) => onLabelChange(event.target.value)}
             placeholder="Enter node name"
             autoFocus={mode === 'create'}
