@@ -254,42 +254,47 @@ export const NodeEditorPanel = ({
           <CloseIcon />
         </button>
       </header>
-                    <input
-                      value={connection.relation}
-                      onChange={(event) => onConnectionRelationChange(connection.key, event.target.value)}
-                      placeholder="Describe relation"
-                    />
-                    <button
-                      type="button"
-                      className="icon-button danger"
-                      onClick={() => onConnectionRemove(connection.key)}
-                      aria-label="Remove connection"
-                    >
-                      <TrashIcon />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
 
-      <footer className="node-editor-footer">
-        <div className="node-editor-footer-actions">
-          <button type="button" className="secondary" onClick={onClose}>
-            Cancel
+      <form className="node-editor-form" onSubmit={onSubmit}>
+        <div className="node-editor-tabs" role="tablist">
+          <button
+            type="button"
+            className={`node-editor-tab${activeTab === 'info' ? ' active' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'info'}
+            onClick={() => setActiveTab('info')}
+          >
+            Info
           </button>
-          <button type="submit" className="primary">
-            {mode === 'create' ? 'Create Node' : 'Save Changes'}
+          <button
+            type="button"
+            className={`node-editor-tab${activeTab === 'connections' ? ' active' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'connections'}
+            onClick={() => setActiveTab('connections')}
+            disabled={connectionsTabDisabled}
+          >
+            Connections
+            <span className="node-editor-tab-count">{totalConnections}</span>
           </button>
         </div>
-        {mode === 'edit' && (
-          <button type="button" className="danger-link" onClick={onDeleteNode}>
-            <TrashIcon /> Delete node
-          </button>
-        )}
-      </footer>
-    </form>
-  </aside>
-);
+
+        <div className="node-editor-body">
+          {activeTab === 'info' && (
+            <div className="node-editor-section-stack">
+              <div className="node-editor-section-header">
+                <span>Node Details</span>
+                <EditIcon className="node-editor-section-icon" />
+              </div>
+              <section className="node-editor-section">
+                <label>
+                  <span>Label</span>
+                  <input
+                    value={values.label}
+                    onChange={(event) => onLabelChange(event.target.value)}
+                    placeholder="Enter node name"
+                    autoFocus={mode === 'create'}
+                  />
+                </label>
+                <label>
+                  <span>Type</span>
