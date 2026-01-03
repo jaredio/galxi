@@ -201,20 +201,59 @@ export const NodeEditorPanel = ({
         y: nextY,
         width: nextWidth,
         height: nextHeight,
+      });
+    });
+  };
+
+  const incomingConnections = useMemo(
+    () => connections.filter((connection) => connection.direction === 'incoming'),
+    [connections]
+  );
+  const outgoingConnections = useMemo(
+    () => connections.filter((connection) => connection.direction === 'outgoing'),
+    [connections]
+  );
+  const nodeIcon = useMemo(() => getNodeIcon(nodeType), [nodeType]);
+  const nodeTypeLabel = useMemo(() => nodeTypeLabelMap[nodeType] ?? nodeType, [nodeType]);
+  const totalConnections = connections.length;
+  const connectionsTabDisabled = mode === 'create';
+
+  return (
+    <aside
+      className={`node-editor${mode === 'create' ? ' is-create' : ''}${isExpanded ? ' is-expanded' : ''}`}
+      role="dialog"
+      aria-modal="false"
+      tabIndex={-1}
+      style={{
+        left: position.x,
+        top: position.y,
+        width: size.width,
+        height: size.height,
+      }}
+    >
+      <header
+        className="node-editor-header"
+        onPointerDown={handleHeaderPointerDown}
+        onDoubleClick={(event) => {
+          event.stopPropagation();
+          onToggleExpand();
+        }}
+      >
+        <div className="node-editor-title">
+          <span className="node-editor-icon">
+            <img src={nodeIcon} alt="" />
+          </span>
+          <div className="node-editor-title-text">
+            <h2>{values.label || 'Untitled Node'}</h2>
+            <span className="node-editor-eyebrow">
+              {mode === 'create' ? 'Create node' : nodeTypeLabel}
+            </span>
           </div>
-          {connections.length === 0 ? (
-            <p className="node-editor-empty">No connections yet.</p>
-          ) : (
-            <ul className="node-editor-connection-list">
-              {connections.map((connection) => (
-                <li key={connection.key} className="node-editor-connection-item">
-                  <div className="node-editor-connection-meta">
-                    <span className={`connection-direction ${connection.direction}`}>
-                      {connection.direction === 'outgoing' ? 'Outgoing' : 'Incoming'}
-                    </span>
-                    <span className="connection-peer">{connection.peerLabel}</span>
-                  </div>
-                  <div className="node-editor-connection-controls">
+        </div>
+        <button type="button" className="icon-button" onClick={onClose} aria-label="Close node editor">
+          <CloseIcon />
+        </button>
+      </header>
                     <input
                       value={connection.relation}
                       onChange={(event) => onConnectionRelationChange(connection.key, event.target.value)}
