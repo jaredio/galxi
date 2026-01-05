@@ -298,3 +298,63 @@ export const NodeEditorPanel = ({
                 </label>
                 <label>
                   <span>Type</span>
+                  <select value={values.type} onChange={(event) => onTypeChange(event.target.value as NodeType)}>
+                    {nodeTypeOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span>Group</span>
+                  <input
+                    value={values.group}
+                    onChange={(event) => onGroupChange(event.target.value)}
+                    placeholder="Optional grouping label"
+                  />
+                </label>
+              </section>
+            </div>
+          )}
+
+          {activeTab === 'connections' && (
+            <div className="node-editor-connections">
+              <div className="node-editor-section-header">
+                <span>Connections</span>
+                <EditIcon className="node-editor-section-icon" />
+              </div>
+              {mode !== 'edit' ? (
+                <p className="node-editor-empty">Connections will appear after the node is created.</p>
+              ) : incomingConnections.length === 0 && outgoingConnections.length === 0 ? (
+                <p className="node-editor-empty">No connections yet.</p>
+              ) : (
+                <>
+                  {outgoingConnections.length > 0 && (
+                    <div className="connection-group">
+                      <span className="connection-group-label">Outgoing</span>
+                      {outgoingConnections.map((connection) => (
+                        <div key={connection.key} className="connection-item">
+                          <div className="connection-details">
+                            <span className="connection-peer">{connection.peerLabel}</span>
+                            <input
+                              value={connection.relation}
+                              onChange={(event) =>
+                                onConnectionRelationChange(connection.key, event.target.value)
+                              }
+                              placeholder="Describe relation"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            className="icon-button danger"
+                            onClick={() => onConnectionRemove(connection.key)}
+                            aria-label="Remove connection"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {incomingConnections.length > 0 && (
