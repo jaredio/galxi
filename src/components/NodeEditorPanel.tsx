@@ -358,3 +358,63 @@ export const NodeEditorPanel = ({
                     </div>
                   )}
                   {incomingConnections.length > 0 && (
+                    <div className="connection-group">
+                      <span className="connection-group-label">Incoming</span>
+                      {incomingConnections.map((connection) => (
+                        <div key={connection.key} className="connection-item">
+                          <div className="connection-details">
+                            <span className="connection-peer">{connection.peerLabel}</span>
+                            <input
+                              value={connection.relation}
+                              onChange={(event) =>
+                                onConnectionRelationChange(connection.key, event.target.value)
+                              }
+                              placeholder="Describe relation"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            className="icon-button danger"
+                            onClick={() => onConnectionRemove(connection.key)}
+                            aria-label="Remove connection"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        <footer className="node-editor-footer">
+          <div className="node-editor-footer-actions">
+            <button type="button" className="btn" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-accent">
+              {mode === 'create' ? 'Create Node' : 'Save Changes'}
+            </button>
+          </div>
+          {mode === 'edit' && (
+            <button type="button" className="danger-link" onClick={onDeleteNode}>
+              <TrashIcon /> Delete node
+            </button>
+          )}
+        </footer>
+      </form>
+
+      {resizeHandles.map((handle) => (
+        <span
+          key={handle.key}
+          className={handle.className}
+          style={{ cursor: handle.cursor }}
+          onPointerDown={(event) => handleResizePointerDown(event, handle.key)}
+        />
+      ))}
+    </aside>
+  );
+};
