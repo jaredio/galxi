@@ -55,7 +55,9 @@ type NodeFormState =
     };
 
 const createNodeId = () =>
-  typeof globalThis.crypto?.randomUUID === 'function' ? globalThis.crypto.randomUUID() : `node-${Date.now()}`;
+  typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `node-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
 const App = () => {
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -78,6 +80,11 @@ const App = () => {
     type: 'vm',
     group: '',
   });
+  const previousHighlightRef = useRef<{
+    activeNodeId: string | null;
+    hoveredNodeId: string | null;
+    hoveredEdgeKey: string | null;
+  }>({ activeNodeId: null, hoveredNodeId: null, hoveredEdgeKey: null });
   const [panelGeometry, setPanelGeometry] = useState<{ x: number; y: number; width: number; height: number }>(() => ({
     x: 72,
     y: 96,
@@ -476,8 +483,21 @@ const App = () => {
   }, [nodeForm, links, nodes]);
 
   useEffect(() => {
-    const edgeHighlighted = (link: SimulationLink) =>
-      linkTouchesNode(link, activeNodeId) || makeEdgeKey(link) === hoveredEdgeKey;
+    const nodeSelection = nodeSelectionRef.current;
+    const linkSelection = linkSelectionRef.current;
+    const linkLabelSelection = linkLabelSelectionRef.current;
+
+    if (!nodeSelection || !linkSelection || !linkLabelSelection) {
+      previousHighlightRef.current = { activeNodeId, hoveredNodeId, hoveredEdgeKey };
+      return;
+    }
+
+    const previous = previousHighlightRef.current;
+    const nodesToUpdate = new Set<string>();
+    if (previous.activeNodeId) nodesToUpdate.add(previous.activeNodeId);
+    if (previous.hoveredNodeId) nodesToUpdate.add(previous.hoveredNodeId);
+    if (activeNodeId) nodesToUpdate.add(activeNodeId);
+    if (hoveredNodeId) nodesToUpdate.add(hoveredNodeId);
 
     const nodeRadiusFor = (nodeId: string) => {
       if (nodeId === activeNodeId) {
@@ -489,12 +509,13 @@ const App = () => {
       return NODE_BASE_RADIUS;
     };
 
-    if (nodeSelectionRef.current) {
-      nodeSelectionRef.current
+    if (nodesToUpdate.size > 0) {
+      const subset = nodeSelection.filter((datum) => nodesToUpdate.has(datum.id));
+      subset
         .classed('node--active', (datum) => datum.id === activeNodeId)
         .classed('node--hovered', (datum) => datum.id === hoveredNodeId);
 
-      nodeSelectionRef.current
+      subset
         .select<SVGImageElement>('image.node-icon')
         .attr('x', (datum) => -nodeRadiusFor(datum.id))
         .attr('y', (datum) => -nodeRadiusFor(datum.id))
@@ -504,14 +525,32 @@ const App = () => {
           datum.id === activeNodeId || datum.id === hoveredNodeId ? 'url(#node-active-glow)' : null
         );
 
-      nodeSelectionRef.current
+      subset
         .select<SVGTextElement>('text.node-label')
         .attr('y', (datum) => nodeRadiusFor(datum.id) + LABEL_OFFSET)
         .attr('fill', (datum) => (datum.id === activeNodeId ? textPrimary : textSecondary));
     }
 
-    if (linkSelectionRef.current) {
-      linkSelectionRef.current.each(function updateLinkVisuals(datum) {
+    const edgeSubset = linkSelection.filter((datum) => {
+      const sourceId = resolveId(datum.source);
+      const targetId = resolveId(datum.target);
+
+      if (nodesToUpdate.has(sourceId) || nodesToUpdate.has(targetId)) {
+        return true;
+      }
+
+      const edgeKey = makeEdgeKey(datum);
+      return edgeKey === hoveredEdgeKey || edgeKey === previous.hoveredEdgeKey;
+    });
+
+    edgeSubset.each(function updateEdge(datum) {
+      const sourceX = resolveAxis(datum.source, 'x');
+      const sourceY = resolveAxis(datum.source, 'y');
+      const targetX = resolveAxis(datum.target, 'x');
+      const targetY = resolveAxis(datum.target, 'y');
+
+      const sourceRadius = nodeRadiusFor(resolveId(datum.source));
+      const targetRadius = nodeRadiusFor(resolveId(datum.target));
         const sourceX = resolveAxis(datum.source, 'x');
         const sourceY = resolveAxis(datum.source, 'y');
         const targetX = resolveAxis(datum.target, 'x');
