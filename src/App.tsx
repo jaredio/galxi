@@ -601,50 +601,15 @@ const App = () => {
       .attr('fill', (datum) =>
         linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? accent : textSecondary
       )
+      .attr('font-weight', (datum) =>
+        linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? 600 : 500
+      )
+      .attr('opacity', (datum) =>
+        linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? 1 : 0.35
+      );
 
-        const sourceRadius = nodeRadiusFor(resolveId(datum.source));
-        const targetRadius = nodeRadiusFor(resolveId(datum.target));
-
-        const { sx, sy, tx, ty } = shortenSegment(
-          sourceX,
-          sourceY,
-          targetX,
-          targetY,
-          sourceRadius + LINK_SOURCE_PADDING,
-          targetRadius + LINK_TARGET_PADDING
-        );
-
-        const isHighlighted = edgeHighlighted(datum);
-
-        d3.select<SVGLineElement, SimulationLink>(this)
-          .attr('x1', sx)
-          .attr('y1', sy)
-          .attr('x2', tx)
-          .attr('y2', ty)
-          .attr('stroke', isHighlighted ? accent : edgeBase)
-          .attr('stroke-width', isHighlighted ? 2.4 : 1.6)
-          .attr('stroke-opacity', isHighlighted ? 0.95 : 0.35)
-          .attr('marker-end', isHighlighted ? 'url(#arrowhead-accent)' : 'url(#arrowhead-base)');
-      });
-    }
-
-    if (linkLabelSelectionRef.current) {
-      linkLabelSelectionRef.current
-        .attr('x', (datum) => {
-          const sourceX = resolveAxis(datum.source, 'x');
-          const targetX = resolveAxis(datum.target, 'x');
-          return (sourceX + targetX) / 2;
-        })
-        .attr('y', (datum) => {
-          const sourceY = resolveAxis(datum.source, 'y');
-          const targetY = resolveAxis(datum.target, 'y');
-          return (sourceY + targetY) / 2;
-        })
-        .attr('fill', (datum) => (edgeHighlighted(datum) ? accent : textSecondary))
-        .attr('font-weight', (datum) => (edgeHighlighted(datum) ? 600 : 500))
-        .attr('opacity', (datum) => (edgeHighlighted(datum) ? 1 : 0.35));
-    }
-  }, [activeNodeId, hoveredNodeId, hoveredEdgeKey, linkLabelSelectionRef, linkSelectionRef, nodeSelectionRef, nodes, links]);
+    previousHighlightRef.current = { activeNodeId, hoveredNodeId, hoveredEdgeKey };
+  }, [activeNodeId, hoveredNodeId, hoveredEdgeKey, nodes, links, accent, edgeBase, textPrimary, textSecondary]);
 
   const handleZoomIn = useCallback(() => {
     applyZoomScalar(1.25);
