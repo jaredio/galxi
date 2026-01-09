@@ -551,10 +551,56 @@ const App = () => {
 
       const sourceRadius = nodeRadiusFor(resolveId(datum.source));
       const targetRadius = nodeRadiusFor(resolveId(datum.target));
+
+      const { sx, sy, tx, ty } = shortenSegment(
+        sourceX,
+        sourceY,
+        targetX,
+        targetY,
+        sourceRadius + LINK_SOURCE_PADDING,
+        targetRadius + LINK_TARGET_PADDING
+      );
+
+      const highlighted =
+        linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey;
+
+      d3.select<SVGLineElement, SimulationLink>(this)
+        .attr('x1', sx)
+        .attr('y1', sy)
+        .attr('x2', tx)
+        .attr('y2', ty)
+        .attr('stroke', highlighted ? accent : edgeBase)
+        .attr('stroke-width', highlighted ? 2.4 : 1.6)
+        .attr('stroke-opacity', highlighted ? 0.95 : 0.35)
+        .attr('marker-end', highlighted ? 'url(#arrowhead-accent)' : 'url(#arrowhead-base)');
+    });
+
+    const labelSubset = linkLabelSelection.filter((datum) => {
+      const sourceId = resolveId(datum.source);
+      const targetId = resolveId(datum.target);
+
+      if (nodesToUpdate.has(sourceId) || nodesToUpdate.has(targetId)) {
+        return true;
+      }
+
+      const edgeKey = makeEdgeKey(datum);
+      return edgeKey === hoveredEdgeKey || edgeKey === previous.hoveredEdgeKey;
+    });
+
+    labelSubset
+      .attr('x', (datum) => {
         const sourceX = resolveAxis(datum.source, 'x');
-        const sourceY = resolveAxis(datum.source, 'y');
         const targetX = resolveAxis(datum.target, 'x');
+        return (sourceX + targetX) / 2;
+      })
+      .attr('y', (datum) => {
+        const sourceY = resolveAxis(datum.source, 'y');
         const targetY = resolveAxis(datum.target, 'y');
+        return (sourceY + targetY) / 2;
+      })
+      .attr('fill', (datum) =>
+        linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? accent : textSecondary
+      )
 
         const sourceRadius = nodeRadiusFor(resolveId(datum.source));
         const targetRadius = nodeRadiusFor(resolveId(datum.target));
