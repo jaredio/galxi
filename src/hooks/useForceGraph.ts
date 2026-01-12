@@ -285,36 +285,10 @@ export const useForceGraph = ({
       )
       .attr('opacity', 0.35)
       .attr('fill', textSecondary)
-      .attr('opacity', 0.35)
       .text((datum) => datum.relation);
 
-    const nodeSelection = nodeLayer
-      .selectAll<SVGGElement, SimulationNode>('g')
-      .data(simNodes)
-      .join('g')
-      .attr('class', 'node')
-      .style('cursor', 'pointer');
-
-    nodeSelection
-      .append('image')
-      .attr('class', 'node-icon')
-      .attr('href', (datum) => getNodeIcon(datum.type))
-      .attr('x', -NODE_BASE_RADIUS)
-      .attr('y', -NODE_BASE_RADIUS)
-      .attr('width', NODE_BASE_RADIUS * 2)
-      .attr('height', NODE_BASE_RADIUS * 2)
-      .attr('preserveAspectRatio', 'xMidYMid meet');
-
-    nodeSelection
-      .append('text')
-      .attr('class', 'node-label')
-      .attr('text-anchor', 'middle')
-      .attr('y', NODE_BASE_RADIUS + LABEL_OFFSET)
-      .attr('fill', textPrimary)
-      .text((datum) => datum.label);
-
     const updatePositions = () => {
-      linkSelection.each(function updateLink(datum) {
+      linkSelection.each(function repositionLink(datum) {
         const sourceX = resolveAxis(datum.source, 'x');
         const sourceY = resolveAxis(datum.source, 'y');
         const targetX = resolveAxis(datum.target, 'x');
@@ -348,8 +322,9 @@ export const useForceGraph = ({
           return (sourceY + targetY) / 2;
         });
 
-      nodeSelection.attr('transform', (datum) => `translate(${datum.x ?? 0},${datum.y ?? 0})`);
-      nodeSelection.each((datum) => {
+      nodesSelection.attr('transform', (datum) => `translate(${datum.x ?? 0},${datum.y ?? 0})`);
+
+      nodesSelection.each((datum) => {
         nodePositionsRef.current[datum.id] = {
           x: datum.x ?? 0,
           y: datum.y ?? 0,
@@ -357,7 +332,7 @@ export const useForceGraph = ({
       });
     };
 
-    nodeSelection
+    nodesSelection
       .on('mouseenter', (_event: MouseEvent, datum: SimulationNode) => {
         onNodeHover(datum.id);
       })
@@ -385,31 +360,6 @@ export const useForceGraph = ({
         onNodeContextMenu(event, datum);
       });
 
-    linkSelection
-      .on('mouseenter', (_event: MouseEvent, datum: SimulationLink) => {
-        onEdgeHover(makeEdgeKey(datum));
-      })
-      .on('mouseleave', () => {
-        onEdgeHover(null);
-      });
-
-    svg.on('click', (event: MouseEvent) => {
-      if (event.target === svgElement) {
-        onCanvasClick();
-      }
-    });
-
-    const zoom = d3
-      .zoom<SVGSVGElement, unknown>()
-      .scaleExtent([0.5, 2.5])
-      .on('zoom', (zoomEvent) => {
-        container.attr('transform', zoomEvent.transform.toString());
-        zoomTransformRef.current = zoomEvent.transform;
-      });
-
-    zoomBehaviourRef.current = zoom;
-    svg.call(zoom).call(zoom.transform, zoomTransformRef.current);
-
     const dragBehaviour = d3
       .drag<SVGGElement, SimulationNode>()
       .on('drag', (dragEvent: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>, datum: SimulationNode) => {
@@ -431,15 +381,15 @@ export const useForceGraph = ({
         updatePositions();
       });
 
-    nodeSelection.call(dragBehaviour);
+    nodesSelection.call(dragBehaviour);
 
-    const defs = svg.append('defs');
-
-    const markerData = [
-      { id: 'arrowhead-base', color: edgeBase },
-      { id: 'arrowhead-accent', color: accent },
-    ];
-
+    linkSelection
+      .on('mouseenter', (_event: MouseEvent, datum: SimulationLink) => {
+        onEdgeHover(makeEdgeKey(datum));
+      })
+      .on('mouseleave', () => {
+        onEdgeHover(null);
+      });
     const markers = defs
       .selectAll<SVGMarkerElement, { id: string; color: string }>('marker')
       .data(markerData)
