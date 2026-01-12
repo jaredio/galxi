@@ -5,7 +5,7 @@ import type { D3DragEvent, ZoomBehavior, ZoomTransform } from 'd3';
 
 import { NODE_BASE_RADIUS, LINK_SOURCE_PADDING, LINK_TARGET_PADDING, LABEL_OFFSET } from '../constants/graph';
 import { getNodeIcon } from '../constants/nodeIcons';
-import { accent, edgeBase, textPrimary, textSecondary } from '../constants/theme';
+import { accent, edgeBase, textSecondary } from '../constants/theme';
 import { makeEdgeKey, resolveAxis, shortenSegment } from '../lib/graph-utils';
 import type {
   NetworkLink,
@@ -33,6 +33,8 @@ type UseForceGraphArgs = ForceGraphCallbacks & {
   zoomTransformRef: MutableRefObject<ZoomTransform>;
 };
 
+const makeSimulationLink = (link: NetworkLink): SimulationLink => ({ ...link });
+
 export const useForceGraph = ({
   svgRef,
   nodes,
@@ -47,12 +49,19 @@ export const useForceGraph = ({
   onContextMenuDismiss,
   onNodeContextMenu,
 }: UseForceGraphArgs) => {
+  const svgSelectionRef = useRef<d3.Selection<SVGSVGElement, any, any, any> | null>(null);
+  const containerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const nodeLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const linkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const linkLabelLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+
   const nodeSelectionRef = useRef<d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown> | null>(null);
   const linkSelectionRef = useRef<d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
   const linkLabelSelectionRef = useRef<d3.Selection<SVGTextElement, SimulationLink, SVGGElement, unknown> | null>(
     null
   );
   const zoomBehaviourRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const viewDimensionsRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
 
   useEffect(() => {
     const svgElement = svgRef.current;
@@ -61,18 +70,68 @@ export const useForceGraph = ({
     }
 
     const svg = d3.select(svgElement);
-    svg.selectAll('*').remove();
+    svgSelectionRef.current = svg;
     svg.attr('data-theme', 'galxi').style('touch-action', 'none');
 
-    const width = svgElement.clientWidth || window.innerWidth;
-    const height = svgElement.clientHeight || window.innerHeight;
+    const updateViewBox = () => {
+      const width = svgElement.clientWidth || window.innerWidth;
+      const height = svgElement.clientHeight || window.innerHeight;
+      viewDimensionsRef.current = { width, height };
+      svg.attr('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
+    };
 
-    svg.attr('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
+    updateViewBox();
 
     const container = svg.append('g').attr('class', 'graph-root');
+    containerRef.current = container;
     const linkLayer = container.append('g').attr('class', 'link-layer');
     const linkLabelLayer = container.append('g').attr('class', 'link-label-layer');
     const nodeLayer = container.append('g').attr('class', 'node-layer');
+    linkLayerRef.current = linkLayer;
+    linkLabelLayerRef.current = linkLabelLayer;
+    nodeLayerRef.current = nodeLayer;
+
+    const defs = svg.append('defs');
+    const markerData = [
+      { id: 'arrowhead-base', color: edgeBase },
+      { id: 'arrowhead-accent', color: accent },
+    ];
+
+    const markers = defs
+      .selectAll<SVGMarkerElement, { id: string; color: string }>('marker')
+      .data(markerData)
+      .join('marker')
+      .attr('id', (datum) => datum.id)
+      .attr('viewBox', '0 -5 10 10')
+      .attr('refX', 10)
+      .attr('refY', 0)
+      .attr('markerWidth', 5)
+      .attr('markerHeight', 5)
+      .attr('orient', 'auto');
+
+    markers.append('path').attr('d', 'M0,-5L10,0L0,5').attr('fill', (datum) => datum.color);
+
+    const glow = defs
+      .append('filter')
+      .attr('id', 'node-active-glow')
+      .attr('x', '-50%')
+      .attr('y', '-50%')
+      .attr('width', '200%')
+      .attr('height', '200%');
+
+    glow.append('feGaussianBlur').attr('stdDeviation', 6).attr('result', 'coloredBlur');
+
+    const glowMerge = glow.append('feMerge');
+    glowMerge.append('feMergeNode').attr('in', 'coloredBlur');
+    glowMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+    const zoom = d3
+      .zoom<SVGSVGElement, unknown>()
+      .scaleExtent([0.5, 2.5])
+      .on('zoom', (event) => {
+        container.attr('transform', event.transform.toString());
+        zoomTransformRef.current = event.transform;
+      });
 
     const simNodes: SimulationNode[] = nodes.map((node) => {
       if (!nodePositionsRef.current[node.id]) {
