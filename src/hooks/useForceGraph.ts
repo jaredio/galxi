@@ -133,11 +133,55 @@ export const useForceGraph = ({
         zoomTransformRef.current = event.transform;
       });
 
+    zoomBehaviourRef.current = zoom;
+    svg.call(zoom);
+    svg.call(zoom.transform, zoomTransformRef.current);
+
+    svg.on('click', (event: MouseEvent) => {
+      if (event.target === svgElement) {
+        onContextMenuDismiss();
+        onCanvasClick();
+      }
+    });
+
+    const handleResize = () => updateViewBox();
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      svg.on('.zoom', null);
+      svg.on('click', null);
+      svg.selectAll('*').remove();
+      nodeSelectionRef.current = null;
+      linkSelectionRef.current = null;
+      linkLabelSelectionRef.current = null;
+      containerRef.current = null;
+      nodeLayerRef.current = null;
+      linkLayerRef.current = null;
+      linkLabelLayerRef.current = null;
+      svgSelectionRef.current = null;
+    };
+  }, [svgRef, zoomTransformRef, onCanvasClick, onContextMenuDismiss]);
+
+  useEffect(() => {
+    const nodeLayer = nodeLayerRef.current;
+    const linkLayer = linkLayerRef.current;
+    const linkLabelLayer = linkLabelLayerRef.current;
+    const svgElement = svgRef.current;
+
+    if (!nodeLayer || !linkLayer || !linkLabelLayer || !svgElement) {
+      return;
+    }
+
+    const { width, height } = viewDimensionsRef.current;
+    const viewWidth = width || svgElement.clientWidth || window.innerWidth;
+    const viewHeight = height || svgElement.clientHeight || window.innerHeight;
+
     const simNodes: SimulationNode[] = nodes.map((node) => {
       if (!nodePositionsRef.current[node.id]) {
         nodePositionsRef.current[node.id] = {
-          x: (Math.random() - 0.5) * width * 0.6,
-          y: (Math.random() - 0.5) * height * 0.6,
+          x: (Math.random() - 0.5) * viewWidth * 0.6,
+          y: (Math.random() - 0.5) * viewHeight * 0.6,
         };
       }
       const { x, y } = nodePositionsRef.current[node.id];
@@ -150,7 +194,24 @@ export const useForceGraph = ({
       };
     });
 
-    const simLinks: SimulationLink[] = links.map((link) => ({ ...link }));
+    const simLinks: SimulationLink[] = links.map(makeSimulationLink);
+
+    const simulation = d3
+      .forceSimulation<SimulationNode>(simNodes)
+      .force(
+        'link',
+        d3
+          .forceLink<SimulationNode, SimulationLink>(simLinks)
+          .id((node) => node.id)
+          .distance(160)
+          .strength(0.12)
+      )
+      .force('charge', d3.forceManyBody().strength(-140))
+      .force('center', d3.forceCenter(0, 0))
+      .force('collision', d3.forceCollide<SimulationNode>().radius(44))
+      .alphaDecay(0.12)
+      .stop();
+
 
     const linkSelection = linkLayer
       .selectAll<SVGLineElement, SimulationLink>('line')
