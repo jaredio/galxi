@@ -212,26 +212,79 @@ export const useForceGraph = ({
       .alphaDecay(0.12)
       .stop();
 
+    for (let tick = 0; tick < 200; tick += 1) {
+      simulation.tick();
+    }
+
+    const nodesSelection = nodeLayer
+      .selectAll<SVGGElement, SimulationNode>('g')
+      .data(simNodes, (datum) => datum.id)
+      .join(
+        (enter) => {
+          const group = enter.append('g').attr('class', 'node').style('cursor', 'pointer');
+
+          group
+            .append('image')
+            .attr('class', 'node-icon')
+            .attr('preserveAspectRatio', 'xMidYMid meet');
+
+          group
+            .append('text')
+            .attr('class', 'node-label')
+            .attr('text-anchor', 'middle');
+
+          return group;
+        },
+        (update) => update,
+        (exit) => exit.remove()
+      );
+
+    nodesSelection
+      .select<SVGImageElement>('image.node-icon')
+      .attr('href', (datum) => getNodeIcon(datum.type))
+      .attr('width', NODE_BASE_RADIUS * 2)
+      .attr('height', NODE_BASE_RADIUS * 2)
+      .attr('x', -NODE_BASE_RADIUS)
+      .attr('y', -NODE_BASE_RADIUS);
+
+    nodesSelection
+      .select<SVGTextElement>('text.node-label')
+      .attr('fill', textSecondary)
+      .attr('y', NODE_BASE_RADIUS + LABEL_OFFSET)
+      .text((datum) => datum.label);
 
     const linkSelection = linkLayer
       .selectAll<SVGLineElement, SimulationLink>('line')
-      .data(simLinks)
-      .join('line')
-      .attr('class', 'link-line')
+      .data(simLinks, (datum) => makeEdgeKey(datum))
+      .join(
+        (enter) =>
+          enter
+            .append('line')
+            .attr('class', 'link-line')
+            .attr('stroke-linecap', 'round')
+            .style('cursor', 'pointer'),
+        (update) => update,
+        (exit) => exit.remove()
+      )
       .attr('stroke', edgeBase)
       .attr('stroke-width', 1.6)
-      .attr('stroke-linecap', 'round')
       .attr('stroke-opacity', 0.45)
-      .style('cursor', 'pointer')
       .attr('marker-end', 'url(#arrowhead-base)');
 
     const linkLabelSelection = linkLabelLayer
       .selectAll<SVGTextElement, SimulationLink>('text')
-      .data(simLinks)
-      .join('text')
-      .attr('class', 'link-label')
+      .data(simLinks, (datum) => makeEdgeKey(datum))
+      .join(
+        (enter) =>
+          enter
+            .append('text')
+            .attr('class', 'link-label')
+            .attr('font-size', 11),
+        (update) => update,
+        (exit) => exit.remove()
+      )
+      .attr('opacity', 0.35)
       .attr('fill', textSecondary)
-      .attr('font-size', 11)
       .attr('opacity', 0.35)
       .text((datum) => datum.relation);
 
