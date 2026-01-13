@@ -54,6 +54,11 @@ type NodeFormState =
       nodeId: string;
     };
 
+type ConnectionDraft = {
+  sourceNodeId: string;
+  cursor: { x: number; y: number };
+};
+
 const createNodeId = () =>
   typeof globalThis.crypto?.randomUUID === 'function'
     ? globalThis.crypto.randomUUID()
@@ -80,6 +85,7 @@ const App = () => {
     type: 'vm',
     group: '',
   });
+  const [connectionDraft, setConnectionDraft] = useState<ConnectionDraft | null>(null);
   const previousHighlightRef = useRef<{
     activeNodeId: string | null;
     hoveredNodeId: string | null;
@@ -167,15 +173,60 @@ const App = () => {
   }, []);
 
   const handleCanvasBackgroundClick = useCallback(() => {
+    setConnectionDraft(null);
     setActiveNodeId(null);
+    setHoveredNodeId(null);
     setHoveredEdgeKey(null);
     setContextMenu(null);
   }, []);
 
   const handleNodeClick = useCallback((node: SimulationNode) => {
+    setConnectionDraft(null);
     setActiveNodeId(node.id);
+    setHoveredNodeId(node.id);
+    setContextMenu(null);
   }, []);
 
+  const handleNodeAuxClick = useCallback(
+    (_event: MouseEvent, node: SimulationNode) => {
+      const sourcePosition =
+        nodePositionsRef.current[node.id] ?? { x: node.x ?? 0, y: node.y ?? 0 };
+
+      if (connectionDraft) {
+        if (connectionDraft.sourceNodeId === node.id) {
+          setConnectionDraft(null);
+          return;
+        }
+
+        const sourceId = connectionDraft.sourceNodeId;
+        const targetId = node.id;
+        const linkExists = links.some(
+          (link) => link.source === sourceId && link.target === targetId
+        );
+
+        if (!linkExists) {
+          setLinks((prev) => [
+            ...prev,
+            {
+              source: sourceId,
+              target: targetId,
+              relation: 'linked',
+            },
+          ]);
+        }
+
+        setConnectionDraft(null);
+        setActiveNodeId(targetId);
+        setHoveredNodeId(targetId);
+        setHoveredEdgeKey(null);
+        setContextMenu(null);
+        return;
+      }
+
+      setConnectionDraft({
+        sourceNodeId: node.id,
+        cursor: { x: sourcePosition.x, y: sourcePosition.y },
+      });
   const handleNodeContextMenu = useCallback((event: MouseEvent, node: SimulationNode) => {
     setActiveNodeId(node.id);
     setHoveredNodeId(node.id);
