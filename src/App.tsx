@@ -227,7 +227,16 @@ const App = () => {
         sourceNodeId: node.id,
         cursor: { x: sourcePosition.x, y: sourcePosition.y },
       });
+      setActiveNodeId(node.id);
+      setHoveredNodeId(node.id);
+      setContextMenu(null);
+    },
+    [connectionDraft, links, setLinks]
+  );
+
   const handleNodeContextMenu = useCallback((event: MouseEvent, node: SimulationNode) => {
+    event.preventDefault();
+    setConnectionDraft(null);
     setActiveNodeId(node.id);
     setHoveredNodeId(node.id);
     setContextMenu({
@@ -283,6 +292,7 @@ const App = () => {
   const removeNodeById = useCallback((nodeId: string) => {
     setNodes((prev) => prev.filter((node) => node.id !== nodeId));
     setLinks((prev) => prev.filter((link) => link.source !== nodeId && link.target !== nodeId));
+    setConnectionDraft((current) => (current?.sourceNodeId === nodeId ? null : current));
     setNodeForm((current) => {
       if (current && current.mode === 'edit' && current.nodeId === nodeId) {
         return null;
@@ -319,9 +329,11 @@ const App = () => {
     links,
     nodePositionsRef,
     zoomTransformRef,
+    connectionDraft,
     onNodeHover: handleNodeHover,
     onNodeClick: handleNodeClick,
     onNodeDoubleClick: openEditNodeForm,
+    onNodeAuxClick: handleNodeAuxClick,
     onNodeContextMenu: handleNodeContextMenu,
     onEdgeHover: handleEdgeHover,
     onCanvasClick: handleCanvasBackgroundClick,
@@ -331,13 +343,18 @@ const App = () => {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        setConnectionDraft(null);
         if (nodeForm) {
           setNodeForm(null);
           return;
         }
         if (contextMenu) {
           handleContextMenuDismiss();
+          return;
         }
+        setActiveNodeId(null);
+        setHoveredNodeId(null);
+        setHoveredEdgeKey(null);
       }
 
       if (nodeForm) {
@@ -381,7 +398,7 @@ const App = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeNodeId, contextMenu, handleContextMenuDismiss, nodeForm, nodes, removeNodeById]);
+  }, [activeNodeId, connectionDraft, contextMenu, handleContextMenuDismiss, nodeForm, nodes, removeNodeById]);
 
   const getGraphCoordinates = useCallback(
     (event: ReactMouseEvent<SVGSVGElement>) => {
@@ -408,6 +425,9 @@ const App = () => {
         return;
       }
       const position = getGraphCoordinates(event);
+      if (connectionDraft) {
+        setConnectionDraft(null);
+      }
       setActiveNodeId(null);
       setHoveredNodeId(null);
       setHoveredEdgeKey(null);
@@ -417,6 +437,25 @@ const App = () => {
         screenY: event.clientY,
         graphX: position.x,
         graphY: position.y,
+      });
+    },
+    [connectionDraft, getGraphCoordinates]
+  );
+
+  const handleCanvasMouseMove = useCallback(
+    (event: ReactMouseEvent<SVGSVGElement>) => {
+      setConnectionDraft((prev) => {
+        if (!prev) {
+          return prev;
+        }
+        const position = getGraphCoordinates(event);
+        if (position.x === prev.cursor.x && position.y === prev.cursor.y) {
+          return prev;
+        }
+        return {
+          ...prev,
+          cursor: position,
+        };
       });
     },
     [getGraphCoordinates]
@@ -750,7 +789,12 @@ const App = () => {
       <Topbar activeTab={activeTab} onSelectTab={setActiveTab} />
 
       <main className="canvas-shell">
-        <svg ref={svgRef} className="mindmap-canvas" onContextMenu={handleCanvasContextMenu} />
+        <svg
+          ref={svgRef}
+          className="mindmap-canvas"
+          onContextMenu={handleCanvasContextMenu}
+          onMouseMove={handleCanvasMouseMove}
+        />
 
         {nodes.length === 0 && <EmptyState onCreateNode={handleEmptyStateCreate} />}
 
@@ -798,3 +842,9 @@ const App = () => {
 };
 
 export default App;
+
+
+
+
+
+
