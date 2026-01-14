@@ -384,6 +384,8 @@ export const useForceGraph = ({
           event.preventDefault();
           event.stopPropagation();
           onNodeAuxClick(event, datum);
+        }
+      })
       .on('contextmenu', (event: MouseEvent, datum: SimulationNode) => {
         event.preventDefault();
         event.stopPropagation();
@@ -423,20 +425,51 @@ export const useForceGraph = ({
 
     updatePositions();
 
-    nodeSelectionRef.current = nodesSelection;
-    linkSelectionRef.current = linkSelection;
-    linkLabelSelectionRef.current = linkLabelSelection;
+    nodeSelectionRef.current = nodesSelection as d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown>;
+    linkSelectionRef.current = linkSelection as d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>;
+    linkLabelSelectionRef.current = linkLabelSelection as d3.Selection<
+      SVGTextElement,
+      SimulationLink,
+      SVGGElement,
+      unknown
+    >;
   }, [
     nodes,
     links,
     nodePositionsRef,
     onNodeHover,
     onNodeClick,
+    onNodeAuxClick,
     onNodeDoubleClick,
     onEdgeHover,
     onContextMenuDismiss,
     onNodeContextMenu,
   ]);
+
+  useEffect(() => {
+    const draftLine = draftLineRef.current;
+    if (!draftLine) {
+      return;
+    }
+
+    if (!connectionDraft) {
+      draftLine.attr('visibility', 'hidden');
+      return;
+    }
+
+    const sourcePosition = nodePositionsRef.current[connectionDraft.sourceNodeId];
+    if (!sourcePosition) {
+      draftLine.attr('visibility', 'hidden');
+      return;
+    }
+
+    draftLine
+      .attr('visibility', 'visible')
+      .attr('x1', sourcePosition.x ?? 0)
+      .attr('y1', sourcePosition.y ?? 0)
+      .attr('x2', connectionDraft.cursor.x)
+      .attr('y2', connectionDraft.cursor.y);
+  }, [connectionDraft, nodePositionsRef, nodes]);
 
   const applyZoomScalar = (scalar: number) => {
     const svgElement = svgRef.current;
@@ -470,4 +503,3 @@ export const useForceGraph = ({
     resetZoom,
   };
 };
-
