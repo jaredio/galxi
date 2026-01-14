@@ -435,6 +435,41 @@
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
+.galxi-sidebar__submenu-item:hover,
+.galxi-sidebar__submenu-item:focus-visible {
+  color: var(--textPrimary);
+  background: rgba(62, 207, 142, 0.12);
+}
+
+.galxi-sidebar__submenu-item:focus-visible {
+  outline: 2px solid rgba(62, 207, 142, 0.35);
+  outline-offset: 1px;
+}
+
+.utility-toast {
+  position: fixed;
+  left: 120px;
+  bottom: 36px;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  border-radius: 12px;
+  background: rgba(15, 17, 23, 0.92);
+  border: 1px solid rgba(62, 207, 142, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  color: var(--textPrimary);
+  z-index: 32;
+  animation: utility-toast-fade-in 0.24s ease;
+}
+
+@keyframes utility-toast-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .draft-layer {
@@ -912,6 +947,22 @@ button {
   .zoom-controls {
     left: 1rem;
     bottom: 1rem;
+  }
+
+  .galxi-sidebar {
+    left: 12px;
+    top: 84px;
+    bottom: 156px;
+  }
+
+  .galxi-sidebar:hover,
+  .galxi-sidebar:focus-within {
+    width: 200px;
+  }
+
+  .utility-toast {
+    left: 24px;
+    bottom: 24px;
   }
 
   .node-editor {
