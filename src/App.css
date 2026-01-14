@@ -333,6 +333,57 @@
   transition: opacity 0.25s ease;
 }
 
+.galxi-sidebar__command {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--textSecondary);
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.galxi-sidebar__command:hover,
+.galxi-sidebar__command:focus-visible {
+  background: rgba(62, 207, 142, 0.09);
+  color: var(--textPrimary);
+}
+
+.galxi-sidebar__command:focus-visible {
+  outline: 2px solid rgba(62, 207, 142, 0.5);
+  outline-offset: 2px;
+}
+
+.galxi-sidebar__icon {
+  color: var(--textSecondary);
+  flex-shrink: 0;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.galxi-sidebar__command:hover .galxi-sidebar__icon,
+.galxi-sidebar__command:focus-visible .galxi-sidebar__icon {
+  color: var(--accent);
+  transform: scale(1.05);
+}
+
+.galxi-sidebar__label {
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.25s ease;
+}
+
+.galxi-sidebar:hover .galxi-sidebar__label,
+.galxi-sidebar:focus-within .galxi-sidebar__label {
+  opacity: 1;
+}
+
+.galxi-sidebar:hover .galxi-sidebar__section-title,
 }
 
 .draft-layer {
