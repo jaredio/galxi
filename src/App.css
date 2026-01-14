@@ -285,6 +285,56 @@
   flex: 1;
 }
 
+.galxi-sidebar {
+  position: fixed;
+  left: 16px;
+  top: 72px;
+  bottom: 140px;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.75rem 0.6rem;
+  background: rgba(15, 17, 23, 0.82);
+  border: 1px solid rgba(45, 50, 60, 0.6);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  transition: width 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  z-index: 28;
+  overflow: hidden;
+}
+
+.galxi-sidebar:hover,
+.galxi-sidebar:focus-within {
+  width: 220px;
+  background: rgba(18, 20, 26, 0.92);
+  box-shadow: 0 0 30px rgba(62, 207, 142, 0.18);
+}
+
+.galxi-sidebar__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.galxi-sidebar__section + .galxi-sidebar__section {
+  margin-top: 1.25rem;
+}
+
+.galxi-sidebar__section-title {
+  color: #6c7482;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0.2rem 0.4rem 0.45rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+}
+
 .draft-layer {
   pointer-events: none;
 }
