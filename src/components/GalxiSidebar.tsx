@@ -35,3 +35,40 @@ export const GalxiSidebar: FC<GalxiSidebarProps> = ({
       <div className="galxi-sidebar__group">
         <button
           type="button"
+          className="galxi-sidebar__command galxi-sidebar__command--group"
+          onClick={() => onCreateGroup('virtualNetwork')}
+        >
+          <NetworkIcon className="galxi-sidebar__icon" />
+          <span className="galxi-sidebar__label">Group</span>
+        </button>
+
+        <div className="galxi-sidebar__submenu" role="menu">
+          {groupOptions.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className="galxi-sidebar__submenu-item"
+              onClick={() => onCreateGroup(option.id)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div className="galxi-sidebar__section">
+      <p className="galxi-sidebar__section-title">Utilities</p>
+
+      <button type="button" className="galxi-sidebar__command" onClick={onOpenTheme}>
+        <PaletteIcon className="galxi-sidebar__icon" />
+        <span className="galxi-sidebar__label">Theme</span>
+      </button>
+
+      <button type="button" className="galxi-sidebar__command" onClick={onOpenSettings}>
+        <SettingsIcon className="galxi-sidebar__icon" />
+        <span className="galxi-sidebar__label">Settings</span>
+      </button>
+    </div>
+  </aside>
+);
