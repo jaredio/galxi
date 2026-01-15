@@ -454,6 +454,9 @@ const App = () => {
   const getGraphCenterPosition = useCallback(() => {
     const transform = zoomTransformRef.current ?? d3.zoomIdentity;
     const [x, y] = transform.invert([0, 0]);
+    return { x, y };
+  }, []);
+
   const handleCanvasContextMenu = useCallback(
     (event: ReactMouseEvent<SVGSVGElement>) => {
       event.preventDefault();
@@ -498,11 +501,11 @@ const App = () => {
   );
 
   const openCreateNodeForm = useCallback(
-    (position: { x: number; y: number }) => {
+    (position: { x: number; y: number }, overrides?: Partial<NodeFormValues>) => {
       setFormValues({
-        label: 'New Node',
-        type: 'vm',
-        group: '',
+        label: overrides?.label ?? 'New Node',
+        type: overrides?.type ?? 'vm',
+        group: overrides?.group ?? '',
       });
       setNodeForm({
         mode: 'create',
@@ -527,6 +530,20 @@ const App = () => {
     }
     openCreateNodeForm({ x: contextMenu.graphX, y: contextMenu.graphY });
   }, [contextMenu, openCreateNodeForm]);
+
+  const handleSidebarCreateNode = useCallback(() => {
+    const position = getGraphCenterPosition();
+    openCreateNodeForm(position);
+  }, [getGraphCenterPosition, openCreateNodeForm]);
+
+  const handleSidebarCreateGroup = useCallback(
+    (groupType: GroupDraftType) => {
+      const position = getGraphCenterPosition();
+      const preset = groupDraftPresets[groupType];
+      openCreateNodeForm(position, preset);
+    },
+    [getGraphCenterPosition, openCreateNodeForm]
+  );
 
   const nodeFormType = useMemo<NodeType>(() => {
     if (!nodeForm) {
@@ -750,8 +767,9 @@ const App = () => {
   }, [resetZoom]);
 
   const handleEmptyStateCreate = useCallback(() => {
-    openCreateNodeForm({ x: 0, y: 0 });
-  }, [openCreateNodeForm]);
+    const position = getGraphCenterPosition();
+    openCreateNodeForm(position);
+  }, [getGraphCenterPosition, openCreateNodeForm]);
 
   const contextMenuItems = useMemo(() => {
     if (!contextMenu) {
@@ -823,6 +841,12 @@ const App = () => {
   return (
     <div className="app">
       <Topbar activeTab={activeTab} onSelectTab={setActiveTab} />
+      <GalxiSidebar
+        onCreateNode={handleSidebarCreateNode}
+        onCreateGroup={handleSidebarCreateGroup}
+        onOpenTheme={handleThemeUtilities}
+        onOpenSettings={handleSettingsUtilities}
+      />
 
       <main className="canvas-shell">
         <svg
@@ -872,6 +896,12 @@ const App = () => {
           onToggleExpand={handlePanelToggleExpand}
           isExpanded={panelExpanded}
         />
+      )}
+
+      {utilityToast && (
+        <div className="utility-toast" role="status">
+          {utilityToast.message}
+        </div>
       )}
     </div>
   );
