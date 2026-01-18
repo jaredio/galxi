@@ -8,6 +8,7 @@ import './App.css';
 import { ContextMenu } from './components/ContextMenu';
 import { EmptyState } from './components/EmptyState';
 import { GalxiSidebar } from './components/GalxiSidebar';
+import { ConnectionEditorPanel } from './components/ConnectionEditorPanel';
 import { NodeEditorPanel, type NodeConnection, type NodeFormValues } from './components/NodeEditorPanel';
 import { EditIcon, PlusIcon, TrashIcon } from './components/icons';
 import { Topbar } from './components/Topbar';
@@ -43,7 +44,14 @@ type NodeContextMenuState = {
   nodeId: string;
 };
 
-type ContextMenuState = CanvasContextMenuState | NodeContextMenuState;
+type ConnectionContextMenuState = {
+  kind: 'connection';
+  screenX: number;
+  screenY: number;
+  edgeKey: string;
+};
+
+type ContextMenuState = CanvasContextMenuState | NodeContextMenuState | ConnectionContextMenuState;
 
 type NodeFormState =
   | {
@@ -69,6 +77,11 @@ const groupDraftPresets: Record<GroupDraftType, { label: string; type: NodeType 
 };
 
 type UtilityToastState = { id: number; message: string };
+type ConnectionFormState = {
+  mode: 'edit';
+  linkKey: string;
+  relation: string;
+};
 const createNodeId = () =>
   typeof globalThis.crypto?.randomUUID === 'function'
     ? globalThis.crypto.randomUUID()
@@ -109,6 +122,7 @@ const App = () => {
   }));
   const [panelExpanded, setPanelExpanded] = useState(false);
   const [utilityToast, setUtilityToast] = useState<UtilityToastState | null>(null);
+  const [connectionForm, setConnectionForm] = useState<ConnectionFormState | null>(null);
 
   useEffect(() => {
     applyTheme(baseTheme);
@@ -136,6 +150,16 @@ const App = () => {
     window.addEventListener('click', handleGlobalClick);
     return () => window.removeEventListener('click', handleGlobalClick);
   }, []);
+
+  useEffect(() => {
+    if (!connectionForm) {
+      return;
+    }
+    const exists = links.some((link) => makeLinkKey(link) === connectionForm.linkKey);
+    if (!exists) {
+      setConnectionForm(null);
+    }
+  }, [connectionForm, links]);
 
   useEffect(() => {
     if (!utilityToast) {
@@ -211,14 +235,47 @@ const App = () => {
     setHoveredNodeId(null);
     setHoveredEdgeKey(null);
     setContextMenu(null);
+    setConnectionForm(null);
   }, []);
 
-  const handleNodeClick = useCallback((node: SimulationNode) => {
-    setConnectionDraft(null);
-    setActiveNodeId(node.id);
-    setHoveredNodeId(node.id);
-    setContextMenu(null);
-  }, []);
+  const finalizeConnectionDraft = useCallback(
+    (targetNodeId: string) => {
+      if (!connectionDraft) {
+        return false;
+      }
+      if (connectionDraft.sourceNodeId === targetNodeId) {
+        setConnectionDraft(null);
+        return true;
+      }
+
+      const sourceId = connectionDraft.sourceNodeId;
+      const linkExists = links.some((link) => link.source === sourceId && link.target === targetNodeId);
+
+      if (!linkExists) {
+        setLinks((prev) => [
+          ...prev,
+          {
+            source: sourceId,
+            target: targetNodeId,
+            relation: 'linked',
+          },
+        ]);
+      }
+
+      setConnectionDraft(null);
+      setActiveNodeId(targetNodeId);
+      setHoveredNodeId(targetNodeId);
+      setHoveredEdgeKey(null);
+      setContextMenu(null);
+      setConnectionForm(null);
+      return true;
+    },
+    [connectionDraft, links, setLinks]
+  );
+
+  const handleNodeClick = useCallback(
+    (node: SimulationNode) => {
+      if (finalizeConnectionDraft(node.id)) {
 
   const handleNodeAuxClick = useCallback(
     (_event: MouseEvent, node: SimulationNode) => {
