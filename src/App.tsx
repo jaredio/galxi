@@ -398,6 +398,22 @@ const App = () => {
       setLinks((prev) => prev.filter((link) => makeLinkKey(link) !== edgeKey));
       setHoveredEdgeKey((current) => (current === edgeKey ? null : current));
       setConnectionForm((current) => (current?.linkKey === edgeKey ? null : current));
+      setContextMenu((current) => {
+        if (current && current.kind === 'connection' && current.edgeKey === edgeKey) {
+          return null;
+        }
+        return current;
+      });
+    },
+    [setLinks]
+  );
+
+  const handleConnectionRemove = useCallback(
+    (key: string) => {
+      removeConnectionByKey(key);
+    },
+    [removeConnectionByKey]
+  );
 
   const {
     nodeSelectionRef,
@@ -418,43 +434,23 @@ const App = () => {
     onNodeAuxClick: handleNodeAuxClick,
     onNodeContextMenu: handleNodeContextMenu,
     onEdgeHover: handleEdgeHover,
+    onLinkContextMenu: (event, link) => {
+      event.preventDefault();
+      const edgeKey = makeEdgeKey(link);
+      setConnectionDraft(null);
+      setActiveNodeId(null);
+      setConnectionForm(null);
+      setHoveredEdgeKey(edgeKey);
+      setContextMenu({
+        kind: 'connection',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        edgeKey,
+      });
+    },
     onCanvasClick: handleCanvasBackgroundClick,
     onContextMenuDismiss: handleContextMenuDismiss,
   });
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setConnectionDraft(null);
-        if (nodeForm) {
-          setNodeForm(null);
-          return;
-        }
-        if (contextMenu) {
-          handleContextMenuDismiss();
-          return;
-        }
-        setActiveNodeId(null);
-        setHoveredNodeId(null);
-        setHoveredEdgeKey(null);
-      }
-
-      if (nodeForm) {
-        return;
-      }
-
-      if (event.key === 'Delete' && activeNodeId) {
-        event.preventDefault();
-        removeNodeById(activeNodeId);
-      }
-
-      if ((event.key === 'd' || event.key === 'D') && event.ctrlKey && activeNodeId) {
-        event.preventDefault();
-        const original = nodes.find((node) => node.id === activeNodeId);
-        if (!original) {
-          return;
-        }
-        const originalPosition = nodePositionsRef.current[activeNodeId] ?? { x: 0, y: 0 };
         const newId = createNodeId();
         const newPosition = { x: originalPosition.x + 40, y: originalPosition.y + 40 };
         nodePositionsRef.current[newId] = newPosition;
