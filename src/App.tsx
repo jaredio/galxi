@@ -276,42 +276,26 @@ const App = () => {
   const handleNodeClick = useCallback(
     (node: SimulationNode) => {
       if (finalizeConnectionDraft(node.id)) {
+        return;
+      }
+
+      setConnectionDraft(null);
+      setActiveNodeId(node.id);
+      setHoveredNodeId(node.id);
+      setContextMenu(null);
+      setConnectionForm(null);
+    },
+    [finalizeConnectionDraft]
+  );
 
   const handleNodeAuxClick = useCallback(
     (_event: MouseEvent, node: SimulationNode) => {
-      const sourcePosition =
-        nodePositionsRef.current[node.id] ?? { x: node.x ?? 0, y: node.y ?? 0 };
-
-      if (connectionDraft) {
-        if (connectionDraft.sourceNodeId === node.id) {
-          setConnectionDraft(null);
-          return;
-        }
-
-        const sourceId = connectionDraft.sourceNodeId;
-        const targetId = node.id;
-        const linkExists = links.some(
-          (link) => link.source === sourceId && link.target === targetId
-        );
-
-        if (!linkExists) {
-          setLinks((prev) => [
-            ...prev,
-            {
-              source: sourceId,
-              target: targetId,
-              relation: 'linked',
-            },
-          ]);
-        }
-
-        setConnectionDraft(null);
-        setActiveNodeId(targetId);
-        setHoveredNodeId(targetId);
-        setHoveredEdgeKey(null);
-        setContextMenu(null);
+      if (finalizeConnectionDraft(node.id)) {
         return;
       }
+
+      const sourcePosition =
+        nodePositionsRef.current[node.id] ?? { x: node.x ?? 0, y: node.y ?? 0 };
 
       setConnectionDraft({
         sourceNodeId: node.id,
@@ -320,8 +304,9 @@ const App = () => {
       setActiveNodeId(node.id);
       setHoveredNodeId(node.id);
       setContextMenu(null);
+      setConnectionForm(null);
     },
-    [connectionDraft, links, setLinks]
+    [finalizeConnectionDraft]
   );
 
   const handleNodeContextMenu = useCallback((event: MouseEvent, node: SimulationNode) => {
@@ -329,6 +314,7 @@ const App = () => {
     setConnectionDraft(null);
     setActiveNodeId(node.id);
     setHoveredNodeId(node.id);
+    setConnectionForm(null);
     setContextMenu({
       kind: 'node',
       screenX: event.clientX,
@@ -352,6 +338,7 @@ const App = () => {
         mode: 'edit',
         nodeId,
       });
+      setConnectionForm(null);
       setActiveNodeId(nodeId);
       setHoveredNodeId(nodeId);
       setContextMenu(null);
@@ -394,18 +381,23 @@ const App = () => {
     setHoveredNodeId((current) => (current === nodeId ? null : current));
     setHoveredEdgeKey(null);
     setContextMenu(null);
+    setConnectionForm(null);
   }, []);
 
-  const handleConnectionRelationChange = useCallback((key: string, relation: string) => {
-    setLinks((prev) =>
-      prev.map((link) => (makeLinkKey(link) === key ? { ...link, relation } : link))
-    );
-  }, []);
+  const handleConnectionRelationChange = useCallback(
+    (key: string, relation: string) => {
+      setLinks((prev) =>
+        prev.map((link) => (makeLinkKey(link) === key ? { ...link, relation } : link))
+      );
+    },
+    [setLinks]
+  );
 
-  const handleConnectionRemove = useCallback((key: string) => {
-    setLinks((prev) => prev.filter((link) => makeLinkKey(link) !== key));
-    setHoveredEdgeKey((current) => (current === key ? null : current));
-  }, []);
+  const removeConnectionByKey = useCallback(
+    (edgeKey: string) => {
+      setLinks((prev) => prev.filter((link) => makeLinkKey(link) !== edgeKey));
+      setHoveredEdgeKey((current) => (current === edgeKey ? null : current));
+      setConnectionForm((current) => (current?.linkKey === edgeKey ? null : current));
 
   const {
     nodeSelectionRef,
