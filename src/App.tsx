@@ -451,32 +451,6 @@ const App = () => {
     onCanvasClick: handleCanvasBackgroundClick,
     onContextMenuDismiss: handleContextMenuDismiss,
   });
-        const newId = createNodeId();
-        const newPosition = { x: originalPosition.x + 40, y: originalPosition.y + 40 };
-        nodePositionsRef.current[newId] = newPosition;
-        setNodes((prev) => [
-          ...prev,
-          {
-            ...original,
-            id: newId,
-            label: original.label ? `${original.label} Copy` : 'Node Copy',
-          },
-        ]);
-        setLinks((prev) => [
-          ...prev,
-          ...prev
-            .filter((link) => resolveId(link.source) === activeNodeId)
-            .map((link) => ({ ...link, source: newId })),
-        ]);
-        setActiveNodeId(newId);
-        setHoveredNodeId(newId);
-        setHoveredEdgeKey(null);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeNodeId, connectionDraft, contextMenu, handleContextMenuDismiss, nodeForm, nodes, removeNodeById]);
 
   const getGraphCoordinates = useCallback(
     (event: ReactMouseEvent<SVGSVGElement>) => {
@@ -552,12 +526,13 @@ const App = () => {
         type: overrides?.type ?? 'vm',
         group: overrides?.group ?? '',
       });
-      setNodeForm({
-        mode: 'create',
-        position,
-      });
-      handleContextMenuDismiss();
-      setPanelExpanded(false);
+    setNodeForm({
+      mode: 'create',
+      position,
+    });
+    handleContextMenuDismiss();
+    setConnectionForm(null);
+    setPanelExpanded(false);
       setPanelGeometry((prev) =>
         clampPanelGeometry({
           ...prev,
@@ -589,6 +564,37 @@ const App = () => {
     },
     [getGraphCenterPosition, openCreateNodeForm]
   );
+
+  const connectionEditorLink = useMemo(() => {
+    if (!connectionForm) {
+      return null;
+    }
+    return links.find((link) => makeLinkKey(link) === connectionForm.linkKey) ?? null;
+  }, [connectionForm, links]);
+
+  const connectionEditorSource = useMemo(() => {
+    if (!connectionEditorLink) {
+      return null;
+    }
+    const source = nodes.find((node) => node.id === connectionEditorLink.source);
+    return source ? { id: source.id, label: source.label, type: source.type } : null;
+  }, [connectionEditorLink, nodes]);
+
+  const connectionEditorTarget = useMemo(() => {
+    if (!connectionEditorLink) {
+      return null;
+    }
+    const target = nodes.find((node) => node.id === connectionEditorLink.target);
+    return target ? { id: target.id, label: target.label, type: target.type } : null;
+  }, [connectionEditorLink, nodes]);
+
+  useEffect(() => {
+    if (!connectionForm || !connectionEditorLink) {
+      return;
+    }
+    const edgeKey = makeLinkKey(connectionEditorLink);
+    if (connectionForm.linkKey !== edgeKey || connectionForm.relation === connectionEditorLink.relation) {
+      return;
 
   const nodeFormType = useMemo<NodeType>(() => {
     if (!nodeForm) {
