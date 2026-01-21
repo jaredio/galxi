@@ -595,6 +595,70 @@ const App = () => {
     const edgeKey = makeLinkKey(connectionEditorLink);
     if (connectionForm.linkKey !== edgeKey || connectionForm.relation === connectionEditorLink.relation) {
       return;
+    }
+    setConnectionForm((current) =>
+      current && current.linkKey === edgeKey
+        ? {
+            ...current,
+            relation: connectionEditorLink.relation,
+          }
+        : current
+    );
+  }, [connectionEditorLink, connectionForm]);
+
+  const openConnectionEditorByKey = useCallback(
+    (edgeKey: string) => {
+      const target = links.find((link) => makeLinkKey(link) === edgeKey);
+      if (!target) {
+        return;
+      }
+      setNodeForm(null);
+      setConnectionForm({
+        mode: 'edit',
+        linkKey: edgeKey,
+        relation: target.relation,
+      });
+      setHoveredEdgeKey(edgeKey);
+      handleContextMenuDismiss();
+      setPanelExpanded(false);
+      setPanelGeometry((prev) => clampPanelGeometry(prev));
+    },
+    [clampPanelGeometry, handleContextMenuDismiss, links]
+  );
+
+  const handleConnectionFormRelationChange = useCallback((value: string) => {
+    setConnectionForm((current) => (current ? { ...current, relation: value } : current));
+  }, []);
+
+  const handleConnectionFormClose = useCallback(() => {
+    setConnectionForm(null);
+  }, []);
+
+  const handleConnectionFormSubmit = useCallback(() => {
+    setConnectionForm((current) => {
+      if (!current) {
+        return current;
+      }
+      const nextRelation = current.relation.trim();
+      setLinks((prev) =>
+        prev.map((link) =>
+          makeLinkKey(link) === current.linkKey ? { ...link, relation: nextRelation } : link
+        )
+      );
+      return null;
+    });
+  }, [setLinks]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setConnectionDraft(null);
+        if (connectionForm) {
+          setConnectionForm(null);
+          return;
+        }
+        if (nodeForm) {
+          setNodeForm(null);
 
   const nodeFormType = useMemo<NodeType>(() => {
     if (!nodeForm) {
