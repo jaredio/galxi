@@ -723,6 +723,21 @@ const App = () => {
       }
     };
 
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    activeNodeId,
+    connectionDraft,
+    connectionEditorLink,
+    connectionForm,
+    contextMenu,
+    handleContextMenuDismiss,
+    handleConnectionFormSubmit,
+    nodeForm,
+    nodes,
+    removeConnectionByKey,
+    removeNodeById,
+  ]);
 
   const nodeFormType = useMemo<NodeType>(() => {
     if (!nodeForm) {
@@ -965,6 +980,24 @@ const App = () => {
       ];
     }
 
+    if (contextMenu.kind === 'connection') {
+      return [
+        {
+          id: 'edit-connection',
+          label: 'Edit connection',
+          icon: <EditIcon />,
+          onSelect: () => openConnectionEditorByKey(contextMenu.edgeKey),
+        },
+        {
+          id: 'delete-connection',
+          label: 'Delete connection',
+          icon: <TrashIcon />,
+          tone: 'danger' as const,
+          onSelect: () => removeConnectionByKey(contextMenu.edgeKey),
+        },
+      ];
+    }
+
     return [
       {
         id: 'edit-node',
@@ -980,7 +1013,14 @@ const App = () => {
         onSelect: () => removeNodeById(contextMenu.nodeId),
       },
     ];
-  }, [contextMenu, handleContextMenuAddNode, openNodeEditorById, removeNodeById]);
+  }, [
+    contextMenu,
+    handleContextMenuAddNode,
+    openConnectionEditorByKey,
+    openNodeEditorById,
+    removeConnectionByKey,
+    removeNodeById,
+  ]);
 
   const handlePanelMove = useCallback(
     (position: { x: number; y: number }) => {
@@ -1068,6 +1108,30 @@ const App = () => {
           connections={nodeEditorConnections}
           onConnectionRelationChange={handleConnectionRelationChange}
           onConnectionRemove={handleConnectionRemove}
+          position={{ x: panelGeometry.x, y: panelGeometry.y }}
+          size={{ width: panelGeometry.width, height: panelGeometry.height }}
+          onMove={handlePanelMove}
+          onResize={handlePanelResize}
+          onToggleExpand={handlePanelToggleExpand}
+          isExpanded={panelExpanded}
+        />
+      )}
+
+      {!nodeForm && connectionForm && connectionEditorLink && (
+        <ConnectionEditorPanel
+          relation={connectionForm.relation}
+          onRelationChange={handleConnectionFormRelationChange}
+          onSubmit={handleConnectionFormSubmit}
+          onClose={handleConnectionFormClose}
+          onDelete={() => removeConnectionByKey(connectionForm.linkKey)}
+          sourceNode={connectionEditorSource}
+          targetNode={connectionEditorTarget}
+          onOpenSourceNode={
+            connectionEditorSource ? () => openNodeEditorById(connectionEditorSource.id) : undefined
+          }
+          onOpenTargetNode={
+            connectionEditorTarget ? () => openNodeEditorById(connectionEditorTarget.id) : undefined
+          }
           position={{ x: panelGeometry.x, y: panelGeometry.y }}
           size={{ width: panelGeometry.width, height: panelGeometry.height }}
           onMove={handlePanelMove}
