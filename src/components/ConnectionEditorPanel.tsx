@@ -60,3 +60,66 @@ type ConnectionEditorPanelProps = {
   isExpanded: boolean;
 };
 
+export const ConnectionEditorPanel = ({
+  relation,
+  onRelationChange,
+  onSubmit,
+  onClose,
+  onDelete,
+  sourceNode,
+  targetNode,
+  onOpenSourceNode,
+  onOpenTargetNode,
+  position,
+  size,
+  onMove,
+  onResize,
+  onToggleExpand,
+  isExpanded,
+}: ConnectionEditorPanelProps) => {
+  const pointerCleanupRef = useRef<(() => void) | null>(null);
+
+  const stopTrackingPointer = useCallback(() => {
+    if (pointerCleanupRef.current) {
+      pointerCleanupRef.current();
+      pointerCleanupRef.current = null;
+    }
+  }, []);
+
+  const trackPointer = useCallback(
+    (pointerId: number, onPointerMove: (event: PointerEvent) => void) => {
+      stopTrackingPointer();
+      const handleMove = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) {
+          return;
+        }
+        onPointerMove(event);
+      };
+      const handleUp = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) {
+          return;
+        }
+        window.removeEventListener('pointermove', handleMove);
+        window.removeEventListener('pointerup', handleUp);
+        pointerCleanupRef.current = null;
+      };
+      window.addEventListener('pointermove', handleMove);
+      window.addEventListener('pointerup', handleUp);
+      pointerCleanupRef.current = () => {
+        window.removeEventListener('pointermove', handleMove);
+        window.removeEventListener('pointerup', handleUp);
+      };
+    },
+    [stopTrackingPointer]
+  );
+
+  useEffect(() => stopTrackingPointer, [stopTrackingPointer]);
+
+  const handleHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || event.detail > 1) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const { clientX, clientY, pointerId } = event;
+    const baseX = position.x;
