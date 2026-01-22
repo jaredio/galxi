@@ -659,6 +659,70 @@ const App = () => {
         }
         if (nodeForm) {
           setNodeForm(null);
+          return;
+        }
+        if (contextMenu) {
+          handleContextMenuDismiss();
+          return;
+        }
+        setActiveNodeId(null);
+        setHoveredNodeId(null);
+        setHoveredEdgeKey(null);
+      }
+
+      if (connectionForm) {
+        if (event.key === 'Delete' && connectionEditorLink) {
+          event.preventDefault();
+          removeConnectionByKey(connectionForm.linkKey);
+          return;
+        }
+        if (event.key === 'Enter' && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
+          event.preventDefault();
+          handleConnectionFormSubmit();
+          return;
+        }
+        return;
+      }
+
+      if (nodeForm) {
+        return;
+      }
+
+      if (event.key === 'Delete' && activeNodeId) {
+        event.preventDefault();
+        removeNodeById(activeNodeId);
+      }
+
+      if ((event.key === 'd' || event.key === 'D') && event.ctrlKey && activeNodeId) {
+        event.preventDefault();
+        const original = nodes.find((node) => node.id === activeNodeId);
+        if (!original) {
+          return;
+        }
+        const originalPosition = nodePositionsRef.current[activeNodeId] ?? { x: 0, y: 0 };
+        const newId = createNodeId();
+        const newPosition = { x: originalPosition.x + 40, y: originalPosition.y + 40 };
+        nodePositionsRef.current[newId] = newPosition;
+        setNodes((prev) => [
+          ...prev,
+          {
+            ...original,
+            id: newId,
+            label: original.label ? `${original.label} Copy` : 'Node Copy',
+          },
+        ]);
+        setLinks((prev) => [
+          ...prev,
+          ...prev
+            .filter((link) => resolveId(link.source) === activeNodeId)
+            .map((link) => ({ ...link, source: newId })),
+        ]);
+        setActiveNodeId(newId);
+        setHoveredNodeId(newId);
+        setHoveredEdgeKey(null);
+      }
+    };
+
 
   const nodeFormType = useMemo<NodeType>(() => {
     if (!nodeForm) {
