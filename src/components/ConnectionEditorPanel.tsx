@@ -249,3 +249,66 @@ export const ConnectionEditorPanel = ({
               onClick={onOpenTargetNode}
               disabled={!onOpenTargetNode}
             >
+              {targetIcon ? <img src={targetIcon} alt="" /> : <span className="connection-node-initial">?</span>}
+              <span className="connection-node-text">
+                <strong>{targetNode?.label ?? 'Unknown node'}</strong>
+                <small>{targetTypeLabel}</small>
+              </span>
+            </button>
+          </div>
+
+          <div className="node-editor-section-stack">
+            <div className="node-editor-section-header">
+              <span>Connection Details</span>
+            </div>
+            <section className="node-editor-section">
+              <label>
+                <span>Relation</span>
+                <input
+                  value={relation}
+                  onChange={(event) => onRelationChange(event.target.value)}
+                  placeholder="Describe relation"
+                  autoFocus
+                />
+              </label>
+            </section>
+          </div>
+
+          <div className="connection-editor-metadata">
+            <div>
+              <span className="connection-editor-meta-label">Source ID</span>
+              <span className="connection-editor-meta-value">{sourceNode?.id ?? 'Unknown'}</span>
+            </div>
+            <div>
+              <span className="connection-editor-meta-label">Target ID</span>
+              <span className="connection-editor-meta-value">{targetNode?.id ?? 'Unknown'}</span>
+            </div>
+          </div>
+        </div>
+
+        <footer className="node-editor-footer">
+          <div className="node-editor-footer-actions">
+            <button type="button" className="btn" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-accent">
+              Save Changes
+            </button>
+          </div>
+          <button type="button" className="danger-link" onClick={onDelete}>
+            <TrashIcon /> Delete connection
+          </button>
+        </footer>
+      </form>
+
+      {resizeHandles.map((handle) => (
+        <span
+          key={handle.key}
+          className={handle.className}
+          style={{ cursor: handle.cursor }}
+          onPointerDown={(event) => handleResizePointerDown(event, handle.key)}
+        />
+      ))}
+    </aside>
+  );
+};
