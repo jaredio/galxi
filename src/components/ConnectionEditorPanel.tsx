@@ -186,3 +186,66 @@ export const ConnectionEditorPanel = ({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit();
+  };
+
+  return (
+    <aside
+      className={`node-editor connection-editor${isExpanded ? ' is-expanded' : ''}`}
+      role="dialog"
+      aria-modal="false"
+      tabIndex={-1}
+      style={{
+        left: position.x,
+        top: position.y,
+        width: size.width,
+        height: size.height,
+      }}
+    >
+      <header
+        className="node-editor-header"
+        onPointerDown={handleHeaderPointerDown}
+        onDoubleClick={(event) => {
+          event.stopPropagation();
+          onToggleExpand();
+        }}
+      >
+        <div className="node-editor-title">
+          <span className="node-editor-icon">
+            <LinkIcon />
+          </span>
+          <div className="node-editor-title-text">
+            <h2>Connection</h2>
+            <span className="node-editor-eyebrow">
+              {sourceNode?.label ?? sourceNode?.id ?? 'Unknown'} → {targetNode?.label ?? targetNode?.id ?? 'Unknown'}
+            </span>
+          </div>
+        </div>
+        <button type="button" className="icon-button" onClick={onClose} aria-label="Close connection editor">
+          <CloseIcon />
+        </button>
+      </header>
+
+      <form className="node-editor-form" onSubmit={handleSubmit}>
+        <div className="connection-editor-body">
+          <div className="connection-editor-route">
+            <button
+              type="button"
+              className="connection-node-chip"
+              onClick={onOpenSourceNode}
+              disabled={!onOpenSourceNode}
+            >
+              {sourceIcon ? <img src={sourceIcon} alt="" /> : <span className="connection-node-initial">?</span>}
+              <span className="connection-node-text">
+                <strong>{sourceNode?.label ?? 'Unknown node'}</strong>
+                <small>{sourceTypeLabel}</small>
+              </span>
+            </button>
+            <span className="connection-route-arrow" aria-hidden="true">
+              →
+            </span>
+            <button
+              type="button"
+              className="connection-node-chip"
+              onClick={onOpenTargetNode}
+              disabled={!onOpenTargetNode}
+            >
