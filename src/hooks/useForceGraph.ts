@@ -353,16 +353,20 @@ export const useForceGraph = ({
             sourceY,
             targetX,
             targetY,
-          NODE_BASE_RADIUS + LINK_SOURCE_PADDING,
-          NODE_BASE_RADIUS + LINK_TARGET_PADDING
-        );
+            NODE_BASE_RADIUS + LINK_SOURCE_PADDING,
+            NODE_BASE_RADIUS + LINK_TARGET_PADDING
+          );
 
-        d3.select<SVGLineElement, SimulationLink>(this)
-          .attr('x1', sx)
-          .attr('y1', sy)
-          .attr('x2', tx)
-          .attr('y2', ty);
-      });
+          d3.select<SVGLineElement, SimulationLink>(this)
+            .attr('x1', sx)
+            .attr('y1', sy)
+            .attr('x2', tx)
+            .attr('y2', ty);
+        });
+      };
+
+      repositionLink(linkSelection);
+      repositionLink(linkHitSelection);
 
       linkLabelSelection
         .attr('x', (datum) => {
@@ -444,18 +448,39 @@ export const useForceGraph = ({
 
     nodesSelection.call(dragBehaviour);
 
-    linkSelection
-      .on('mouseenter', (_event: MouseEvent, datum: SimulationLink) => {
-        onEdgeHover(makeEdgeKey(datum));
+    const handleLinkEnter = (_event: MouseEvent, datum: SimulationLink) => {
+      onEdgeHover(makeEdgeKey(datum));
+    };
+    const handleLinkLeave = () => {
+      onEdgeHover(null);
+    };
+
+    linkSelection.on('mouseenter', handleLinkEnter).on('mouseleave', handleLinkLeave);
+
+    linkHitSelection
+      .on('mouseenter', handleLinkEnter)
+      .on('mouseleave', handleLinkLeave)
+      .on('contextmenu', (event: MouseEvent, datum: SimulationLink) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onContextMenuDismiss();
+        onLinkContextMenu(event, datum);
       })
-      .on('mouseleave', () => {
-        onEdgeHover(null);
+      .on('click', (event: MouseEvent) => {
+        event.stopPropagation();
+        onContextMenuDismiss();
       });
 
     updatePositions();
 
     nodeSelectionRef.current = nodesSelection as d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown>;
     linkSelectionRef.current = linkSelection as d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>;
+    linkHitSelectionRef.current = linkHitSelection as d3.Selection<
+      SVGLineElement,
+      SimulationLink,
+      SVGGElement,
+      unknown
+    >;
     linkLabelSelectionRef.current = linkLabelSelection as d3.Selection<
       SVGTextElement,
       SimulationLink,
@@ -471,6 +496,7 @@ export const useForceGraph = ({
     onNodeAuxClick,
     onNodeDoubleClick,
     onEdgeHover,
+    onLinkContextMenu,
     onContextMenuDismiss,
     onNodeContextMenu,
   ]);
