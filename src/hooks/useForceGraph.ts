@@ -26,6 +26,7 @@ type ForceGraphCallbacks = {
   onNodeDoubleClick: (node: SimulationNode) => void;
   onNodeAuxClick: (event: MouseEvent, node: SimulationNode) => void;
   onEdgeHover: (edgeKey: string | null) => void;
+  onLinkContextMenu: (event: MouseEvent, link: SimulationLink) => void;
   onCanvasClick: () => void;
   onContextMenuDismiss: () => void;
   onNodeContextMenu: (event: MouseEvent, node: SimulationNode) => void;
@@ -54,6 +55,7 @@ export const useForceGraph = ({
   onNodeDoubleClick,
   onNodeAuxClick,
   onEdgeHover,
+  onLinkContextMenu,
   onCanvasClick,
   onContextMenuDismiss,
   onNodeContextMenu,
@@ -61,6 +63,7 @@ export const useForceGraph = ({
   const svgSelectionRef = useRef<d3.Selection<SVGSVGElement, any, any, any> | null>(null);
   const containerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const nodeLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const linkHitLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkLabelLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const draftLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
@@ -68,6 +71,7 @@ export const useForceGraph = ({
 
   const nodeSelectionRef = useRef<d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown> | null>(null);
   const linkSelectionRef = useRef<d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
+  const linkHitSelectionRef = useRef<d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
   const linkLabelSelectionRef = useRef<d3.Selection<SVGTextElement, SimulationLink, SVGGElement, unknown> | null>(
     null
   );
@@ -95,10 +99,12 @@ export const useForceGraph = ({
 
     const container = svg.append('g').attr('class', 'graph-root');
     containerRef.current = container;
+    const linkHitLayer = container.append('g').attr('class', 'link-hit-layer');
     const linkLayer = container.append('g').attr('class', 'link-layer');
     const linkLabelLayer = container.append('g').attr('class', 'link-label-layer');
     const nodeLayer = container.append('g').attr('class', 'node-layer');
     const draftLayer = container.append('g').attr('class', 'draft-layer').style('pointer-events', 'none');
+    linkHitLayerRef.current = linkHitLayer;
     linkLayerRef.current = linkLayer;
     linkLabelLayerRef.current = linkLabelLayer;
     nodeLayerRef.current = nodeLayer;
@@ -177,9 +183,11 @@ export const useForceGraph = ({
       svg.selectAll('*').remove();
       nodeSelectionRef.current = null;
       linkSelectionRef.current = null;
+      linkHitSelectionRef.current = null;
       linkLabelSelectionRef.current = null;
       containerRef.current = null;
       nodeLayerRef.current = null;
+      linkHitLayerRef.current = null;
       linkLayerRef.current = null;
       linkLabelLayerRef.current = null;
       draftLayerRef.current = null;
@@ -190,11 +198,12 @@ export const useForceGraph = ({
 
   useEffect(() => {
     const nodeLayer = nodeLayerRef.current;
+    const linkHitLayer = linkHitLayerRef.current;
     const linkLayer = linkLayerRef.current;
     const linkLabelLayer = linkLabelLayerRef.current;
     const svgElement = svgRef.current;
 
-    if (!nodeLayer || !linkLayer || !linkLabelLayer || !svgElement) {
+    if (!nodeLayer || !linkHitLayer || !linkLayer || !linkLabelLayer || !svgElement) {
       return;
     }
 
@@ -278,6 +287,23 @@ export const useForceGraph = ({
       .attr('y', NODE_BASE_RADIUS + LABEL_OFFSET)
       .text((datum) => datum.label);
 
+    const linkHitSelection = linkHitLayer
+      .selectAll<SVGLineElement, SimulationLink>('line.link-hit')
+      .data(simLinks, (datum) => makeEdgeKey(datum))
+      .join(
+        (enter) =>
+          enter
+            .append('line')
+            .attr('class', 'link-hit')
+            .attr('stroke', 'transparent')
+            .attr('stroke-width', 14)
+            .attr('stroke-linecap', 'round')
+            .style('pointer-events', 'stroke')
+            .style('cursor', 'pointer'),
+        (update) => update,
+        (exit) => exit.remove()
+      );
+
     const linkSelection = linkLayer
       .selectAll<SVGLineElement, SimulationLink>('line.link-line')
       .data(simLinks, (datum) => makeEdgeKey(datum))
@@ -313,17 +339,20 @@ export const useForceGraph = ({
       .text((datum) => datum.relation);
 
     const updatePositions = () => {
-      linkSelection.each(function repositionLink(datum) {
-        const sourceX = resolveAxis(datum.source, 'x');
-        const sourceY = resolveAxis(datum.source, 'y');
-        const targetX = resolveAxis(datum.target, 'x');
-        const targetY = resolveAxis(datum.target, 'y');
+      const repositionLink = (
+        selection: d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>
+      ) => {
+        selection.each(function reposition(datum) {
+          const sourceX = resolveAxis(datum.source, 'x');
+          const sourceY = resolveAxis(datum.source, 'y');
+          const targetX = resolveAxis(datum.target, 'x');
+          const targetY = resolveAxis(datum.target, 'y');
 
-        const { sx, sy, tx, ty } = shortenSegment(
-          sourceX,
-          sourceY,
-          targetX,
-          targetY,
+          const { sx, sy, tx, ty } = shortenSegment(
+            sourceX,
+            sourceY,
+            targetX,
+            targetY,
           NODE_BASE_RADIUS + LINK_SOURCE_PADDING,
           NODE_BASE_RADIUS + LINK_TARGET_PADDING
         );
