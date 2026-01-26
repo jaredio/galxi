@@ -252,6 +252,50 @@
 }
 
 .canvas-group--subnet .canvas-group__title {
+  fill: #46e4b5;
+}
+
+.canvas-group--logical .canvas-group__frame {
+  stroke: rgba(156, 163, 175, 0.4);
+}
+
+.canvas-group--logical .canvas-group__title {
+  fill: #9ca3af;
+}
+
+.canvas-group--hovered .canvas-group__frame {
+  filter: drop-shadow(0 0 24px rgba(62, 207, 142, 0.16));
+}
+
+.canvas-group--selected .canvas-group__frame {
+  stroke: #3ecf8e;
+  filter: drop-shadow(0 0 26px rgba(62, 207, 142, 0.28));
+}
+
+.canvas-group__handles {
+  pointer-events: none;
+}
+
+.canvas-group__handle {
+  fill: rgba(62, 207, 142, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  rx: 4px;
+  ry: 4px;
+  transition: opacity 0.2s ease;
+}
+
+.canvas-group--selected .canvas-group__handle,
+.canvas-group--hovered .canvas-group__handle {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.group-editor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.3rem 1.5rem;
 }
 
 .node-label {
