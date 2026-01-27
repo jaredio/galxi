@@ -222,6 +222,7 @@ const App = () => {
       return;
     }
     setGroupFormValues({ title: target.title, type: target.type });
+  }, [groupForm, groups]);
 
   const clampPanelGeometry = useCallback(
     (geometry: { x: number; y: number; width: number; height: number }) => {
@@ -288,6 +289,9 @@ const App = () => {
     setHoveredEdgeKey(null);
     setContextMenu(null);
     setConnectionForm(null);
+    setSelectedGroupId(null);
+    setHoveredGroupId(null);
+    setGroupForm(null);
   }, []);
 
   const finalizeConnectionDraft = useCallback(
@@ -336,6 +340,9 @@ const App = () => {
       setHoveredNodeId(node.id);
       setContextMenu(null);
       setConnectionForm(null);
+      setSelectedGroupId(null);
+      setGroupForm(null);
+      setHoveredGroupId(null);
     },
     [finalizeConnectionDraft]
   );
@@ -357,6 +364,9 @@ const App = () => {
       setHoveredNodeId(node.id);
       setContextMenu(null);
       setConnectionForm(null);
+      setSelectedGroupId(null);
+      setGroupForm(null);
+      setHoveredGroupId(null);
     },
     [finalizeConnectionDraft]
   );
@@ -366,14 +376,18 @@ const App = () => {
     setConnectionDraft(null);
     setActiveNodeId(node.id);
     setHoveredNodeId(node.id);
+    setHoveredEdgeKey(null);
     setConnectionForm(null);
+    setSelectedGroupId(null);
+    setGroupForm(null);
+    setHoveredGroupId(null);
     setContextMenu({
       kind: 'node',
       screenX: event.clientX,
       screenY: event.clientY,
       nodeId: node.id,
     });
-  }, []);
+  }, [setHoveredEdgeKey, setSelectedGroupId, setGroupForm, setHoveredGroupId]);
 
   const openNodeEditorById = useCallback(
     (nodeId: string) => {
@@ -395,6 +409,9 @@ const App = () => {
       setHoveredNodeId(nodeId);
       setContextMenu(null);
       setPanelGeometry((prev) => clampPanelGeometry(prev));
+      setSelectedGroupId(null);
+      setGroupForm(null);
+      setHoveredGroupId(null);
     },
     [nodes, clampPanelGeometry]
   );
@@ -460,6 +477,47 @@ const App = () => {
     [setLinks]
   );
 
+  const updateGroupById = useCallback((groupId: string, updater: (group: CanvasGroup) => CanvasGroup) => {
+    setGroups((prev) => prev.map((group) => (group.id === groupId ? updater(group) : group)));
+  }, [setGroups]);
+
+  const removeGroupById = useCallback((groupId: string) => {
+    setGroups((prev) => prev.filter((group) => group.id !== groupId));
+    setSelectedGroupId((current) => (current === groupId ? null : current));
+    setHoveredGroupId((current) => (current === groupId ? null : current));
+    setGroupForm((current) => (current && current.groupId === groupId ? null : current));
+    setContextMenu((current) => {
+      if (current && current.kind === 'group' && current.groupId === groupId) {
+        return null;
+      }
+      return current;
+    });
+  }, [setGroups, setContextMenu]);
+
+  const handleGroupHover = useCallback((groupId: string | null) => {
+    setHoveredGroupId(groupId);
+  }, []);
+
+  const handleGroupSelect = useCallback(
+    (groupId: string | null) => {
+      setSelectedGroupId(groupId);
+      if (groupId) {
+        setActiveNodeId(null);
+        setNodeForm(null);
+        setConnectionForm(null);
+        setContextMenu(null);
+      } else {
+        setGroupForm(null);
+      }
+    },
+    [setActiveNodeId, setNodeForm, setConnectionForm, setContextMenu, setGroupForm]
+  );
+
+  const openGroupEditor = useCallback(
+    (groupId: string, mode: GroupFormState['mode'] = 'edit') => {
+      const target = groups.find((group) => group.id === groupId);
+      if (!target) {
+        return;
   const handleConnectionRemove = useCallback(
     (key: string) => {
       removeConnectionByKey(key);
