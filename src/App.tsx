@@ -518,6 +518,66 @@ const App = () => {
       const target = groups.find((group) => group.id === groupId);
       if (!target) {
         return;
+      }
+      setGroupFormValues({ title: target.title, type: target.type });
+      setGroupForm({ mode, groupId });
+      setSelectedGroupId(groupId);
+      setActiveNodeId(null);
+      setNodeForm(null);
+      setConnectionForm(null);
+      setContextMenu(null);
+      setPanelGeometry((prev) => clampPanelGeometry(prev));
+    },
+    [
+      groups,
+      setGroupFormValues,
+      setGroupForm,
+      setSelectedGroupId,
+      setActiveNodeId,
+      setNodeForm,
+      setConnectionForm,
+      setContextMenu,
+      setPanelGeometry,
+      clampPanelGeometry,
+    ]
+  );
+
+  const handleGroupContextMenu = useCallback(
+    (event: MouseEvent, group: CanvasGroup) => {
+      setContextMenu({
+        kind: 'group',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        groupId: group.id,
+      });
+      setSelectedGroupId(group.id);
+      setHoveredGroupId(group.id);
+      setActiveNodeId(null);
+      setNodeForm(null);
+      setConnectionForm(null);
+      setHoveredEdgeKey(null);
+    },
+    [
+      setContextMenu,
+      setSelectedGroupId,
+      setHoveredGroupId,
+      setActiveNodeId,
+      setNodeForm,
+      setConnectionForm,
+      setHoveredEdgeKey,
+    ]
+  );
+
+  const handleGroupDoubleClick = useCallback(
+    (group: CanvasGroup) => {
+      openGroupEditor(group.id);
+    },
+    [openGroupEditor]
+  );
+
+  const handleGroupMove = useCallback(
+    (groupId: string, position: { x: number; y: number }) => {
+      updateGroupById(groupId, (group) => ({
   const handleConnectionRemove = useCallback(
     (key: string) => {
       removeConnectionByKey(key);
