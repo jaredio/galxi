@@ -578,6 +578,24 @@ const App = () => {
   const handleGroupMove = useCallback(
     (groupId: string, position: { x: number; y: number }) => {
       updateGroupById(groupId, (group) => ({
+        ...group,
+        x: position.x,
+        y: position.y,
+      }));
+    },
+    [updateGroupById]
+  );
+
+  const handleGroupResize = useCallback(
+    (groupId: string, geometry: { x: number; y: number; width: number; height: number }) => {
+      updateGroupById(groupId, (group) => ({
+        ...group,
+        ...geometry,
+      }));
+    },
+    [updateGroupById]
+  );
+
   const handleConnectionRemove = useCallback(
     (key: string) => {
       removeConnectionByKey(key);
@@ -595,6 +613,7 @@ const App = () => {
     svgRef,
     nodes,
     links,
+    groups,
     nodePositionsRef,
     zoomTransformRef,
     connectionDraft,
@@ -620,6 +639,14 @@ const App = () => {
     },
     onCanvasClick: handleCanvasBackgroundClick,
     onContextMenuDismiss: handleContextMenuDismiss,
+    onGroupHover: handleGroupHover,
+    onGroupSelect: handleGroupSelect,
+    onGroupContextMenu: handleGroupContextMenu,
+    onGroupDoubleClick: handleGroupDoubleClick,
+    onGroupMove: handleGroupMove,
+    onGroupResize: handleGroupResize,
+    selectedGroupId,
+    hoveredGroupId,
   });
 
   const getGraphCoordinates = useCallback(
@@ -696,13 +723,16 @@ const App = () => {
         type: overrides?.type ?? 'vm',
         group: overrides?.group ?? '',
       });
-    setNodeForm({
-      mode: 'create',
-      position,
-    });
-    handleContextMenuDismiss();
-    setConnectionForm(null);
-    setPanelExpanded(false);
+      setNodeForm({
+        mode: 'create',
+        position,
+      });
+      handleContextMenuDismiss();
+      setConnectionForm(null);
+      setPanelExpanded(false);
+      setSelectedGroupId(null);
+      setHoveredGroupId(null);
+      setGroupForm(null);
       setPanelGeometry((prev) =>
         clampPanelGeometry({
           ...prev,
@@ -728,9 +758,29 @@ const App = () => {
 
   const handleSidebarCreateGroup = useCallback(
     (groupType: GroupDraftType) => {
-      const position = getGraphCenterPosition();
+      const center = getGraphCenterPosition();
       const preset = groupDraftPresets[groupType];
-      openCreateNodeForm(position, preset);
+      const width = 360;
+      const height = 240;
+      const id = createGroupId();
+      const nextGroup: CanvasGroup = {
+        id,
+        type: groupType,
+        title: preset.title,
+        x: center.x - width / 2,
+        y: center.y - height / 2,
+        width,
+        height,
+      };
+      setGroups((prev) => [...prev, nextGroup]);
+      setSelectedGroupId(id);
+      setHoveredGroupId(null);
+      setGroupFormValues({ title: nextGroup.title, type: groupType });
+      setGroupForm({ mode: 'create', groupId: id });
+      setNodeForm(null);
+      setConnectionForm(null);
+      setContextMenu(null);
+      setPanelGeometry((prev) => clampPanelGeometry(prev));
     },
     [getGraphCenterPosition, openCreateNodeForm]
   );
