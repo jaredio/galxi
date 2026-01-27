@@ -9,6 +9,7 @@ import { ContextMenu } from './components/ContextMenu';
 import { EmptyState } from './components/EmptyState';
 import { GalxiSidebar } from './components/GalxiSidebar';
 import { ConnectionEditorPanel } from './components/ConnectionEditorPanel';
+import { GroupEditorPanel } from './components/GroupEditorPanel';
 import { NodeEditorPanel, type NodeConnection, type NodeFormValues } from './components/NodeEditorPanel';
 import { EditIcon, PlusIcon, TrashIcon } from './components/icons';
 import { Topbar } from './components/Topbar';
@@ -20,13 +21,14 @@ import {
   LABEL_OFFSET,
   LINK_SOURCE_PADDING,
   LINK_TARGET_PADDING,
+  LINK_BASE_WIDTH,
 } from './constants/graph';
 import { nodeTypeOptions } from './constants/nodeOptions';
 import type { TabId } from './constants/tabs';
 import { accent, applyTheme, baseTheme, edgeBase, textPrimary, textSecondary } from './constants/theme';
 import { useForceGraph } from './hooks/useForceGraph';
 import { linkTouchesNode, makeEdgeKey, makeLinkKey, resolveAxis, resolveId, shortenSegment } from './lib/graph-utils';
-import type { NodePositionMap, NodeType, SimulationLink, SimulationNode } from './types/graph';
+import type { CanvasGroup, GroupType, NodePositionMap, NodeType, SimulationLink, SimulationNode } from './types/graph';
 import { useGraphStore } from './state/graphStore';
 
 type CanvasContextMenuState = {
@@ -51,7 +53,18 @@ type ConnectionContextMenuState = {
   edgeKey: string;
 };
 
-type ContextMenuState = CanvasContextMenuState | NodeContextMenuState | ConnectionContextMenuState;
+type GroupContextMenuState = {
+  kind: 'group';
+  screenX: number;
+  screenY: number;
+  groupId: string;
+};
+
+type ContextMenuState =
+  | CanvasContextMenuState
+  | NodeContextMenuState
+  | ConnectionContextMenuState
+  | GroupContextMenuState;
 
 type NodeFormState =
   | {
@@ -68,12 +81,27 @@ type ConnectionDraft = {
   cursor: { x: number; y: number };
 };
 
-type GroupDraftType = 'virtualNetwork' | 'subnet' | 'logicalGroup';
+type GroupFormState =
+  | {
+      mode: 'create';
+      groupId: string;
+    }
+  | {
+      mode: 'edit';
+      groupId: string;
+    };
 
-const groupDraftPresets: Record<GroupDraftType, { label: string; type: NodeType }> = {
-  virtualNetwork: { label: 'New Virtual Network', type: 'virtualNetwork' },
-  subnet: { label: 'New Subnet', type: 'subnet' },
-  logicalGroup: { label: 'Logical Group', type: 'logicalGroup' },
+type GroupFormValues = {
+  title: string;
+  type: GroupType;
+};
+
+type GroupDraftType = GroupType;
+
+const groupDraftPresets: Record<GroupDraftType, { title: string }> = {
+  virtualNetwork: { title: 'New Virtual Network' },
+  subnet: { title: 'New Subnet' },
+  logicalGroup: { title: 'New Logical Group' },
 };
 
 type UtilityToastState = { id: number; message: string };
@@ -87,6 +115,11 @@ const createNodeId = () =>
     ? globalThis.crypto.randomUUID()
     : `node-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
+const createGroupId = () =>
+  typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `group-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
 const App = () => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomTransformRef = useRef<ZoomTransform>(d3.zoomIdentity);
@@ -95,12 +128,16 @@ const App = () => {
 
   const nodes = useGraphStore((state) => state.nodes);
   const links = useGraphStore((state) => state.links);
+  const groups = useGraphStore((state) => state.groups);
   const setNodes = useGraphStore((state) => state.setNodes);
   const setLinks = useGraphStore((state) => state.setLinks);
+  const setGroups = useGraphStore((state) => state.setGroups);
   const [activeTab, setActiveTab] = useState<TabId>('canvas');
   const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [hoveredEdgeKey, setHoveredEdgeKey] = useState<string | null>(null);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+  const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [nodeForm, setNodeForm] = useState<NodeFormState | null>(null);
   const [formValues, setFormValues] = useState<NodeFormValues>({
@@ -109,6 +146,11 @@ const App = () => {
     group: '',
   });
   const [connectionDraft, setConnectionDraft] = useState<ConnectionDraft | null>(null);
+  const [groupForm, setGroupForm] = useState<GroupFormState | null>(null);
+  const [groupFormValues, setGroupFormValues] = useState<GroupFormValues>({
+    title: '',
+    type: 'virtualNetwork',
+  });
   const previousHighlightRef = useRef<{
     activeNodeId: string | null;
     hoveredNodeId: string | null;
@@ -170,6 +212,16 @@ const App = () => {
     }, 2600);
     return () => window.clearTimeout(timeoutId);
   }, [utilityToast]);
+
+  useEffect(() => {
+    if (!groupForm) {
+      return;
+    }
+    const target = groups.find((group) => group.id === groupForm.groupId);
+    if (!target) {
+      return;
+    }
+    setGroupFormValues({ title: target.title, type: target.type });
 
   const clampPanelGeometry = useCallback(
     (geometry: { x: number; y: number; width: number; height: number }) => {
