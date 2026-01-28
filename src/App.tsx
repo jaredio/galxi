@@ -782,8 +782,16 @@ const App = () => {
       setContextMenu(null);
       setPanelGeometry((prev) => clampPanelGeometry(prev));
     },
-    [getGraphCenterPosition, openCreateNodeForm]
+    [getGraphCenterPosition, setGroups, clampPanelGeometry, setPanelGeometry]
   );
+
+  const handleGroupTitleChange = useCallback((value: string) => {
+    setGroupFormValues((prev) => ({ ...prev, title: value }));
+  }, []);
+
+  const handleGroupTypeChange = useCallback((value: GroupType) => {
+    setGroupFormValues((prev) => ({ ...prev, type: value }));
+  }, []);
 
   const connectionEditorLink = useMemo(() => {
     if (!connectionForm) {
@@ -1019,6 +1027,34 @@ const App = () => {
     setNodeForm(null);
   }, []);
 
+  const handleGroupFormSubmit = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (!groupForm) {
+        return;
+      }
+      const title = groupFormValues.title.trim() || 'Untitled Group';
+      updateGroupById(groupForm.groupId, (group) => ({
+        ...group,
+        title,
+        type: groupFormValues.type,
+      }));
+      setGroupForm(null);
+    },
+    [groupForm, groupFormValues, updateGroupById]
+  );
+
+  const handleGroupFormClose = useCallback(() => {
+    setGroupForm(null);
+  }, []);
+
+  const handleGroupDelete = useCallback(() => {
+    if (!groupForm) {
+      return;
+    }
+    removeGroupById(groupForm.groupId);
+  }, [groupForm, removeGroupById]);
+
   const nodeEditorConnections = useMemo<NodeConnection[]>(() => {
     if (!nodeForm || nodeForm.mode !== 'edit') {
       return [];
@@ -1067,28 +1103,32 @@ const App = () => {
     };
 
     if (nodesToUpdate.size > 0) {
-      const subset = nodeSelection.filter((datum) => nodesToUpdate.has(datum.id));
+      const subset = nodeSelection.filter((datum: SimulationNode) => nodesToUpdate.has(datum.id));
       subset
-        .classed('node--active', (datum) => datum.id === activeNodeId)
-        .classed('node--hovered', (datum) => datum.id === hoveredNodeId);
+        .classed('node--active', (datum: SimulationNode) => datum.id === activeNodeId)
+        .classed('node--hovered', (datum: SimulationNode) => datum.id === hoveredNodeId);
+
+      subset
+        .select<SVGCircleElement>('circle.node-hit-area')
+        .attr('r', (datum: SimulationNode) => nodeRadiusFor(datum.id) + 12);
 
       subset
         .select<SVGImageElement>('image.node-icon')
-        .attr('x', (datum) => -nodeRadiusFor(datum.id))
-        .attr('y', (datum) => -nodeRadiusFor(datum.id))
-        .attr('width', (datum) => nodeRadiusFor(datum.id) * 2)
-        .attr('height', (datum) => nodeRadiusFor(datum.id) * 2)
-        .attr('filter', (datum) =>
+        .attr('x', (datum: SimulationNode) => -nodeRadiusFor(datum.id))
+        .attr('y', (datum: SimulationNode) => -nodeRadiusFor(datum.id))
+        .attr('width', (datum: SimulationNode) => nodeRadiusFor(datum.id) * 2)
+        .attr('height', (datum: SimulationNode) => nodeRadiusFor(datum.id) * 2)
+        .attr('filter', (datum: SimulationNode) =>
           datum.id === activeNodeId || datum.id === hoveredNodeId ? 'url(#node-active-glow)' : null
         );
 
       subset
         .select<SVGTextElement>('text.node-label')
-        .attr('y', (datum) => nodeRadiusFor(datum.id) + LABEL_OFFSET)
-        .attr('fill', (datum) => (datum.id === activeNodeId ? textPrimary : textSecondary));
+        .attr('y', (datum: SimulationNode) => nodeRadiusFor(datum.id) + LABEL_OFFSET)
+        .attr('fill', (datum: SimulationNode) => (datum.id === activeNodeId ? textPrimary : textSecondary));
     }
 
-    const edgeSubset = linkSelection.filter((datum) => {
+    const edgeSubset = linkSelection.filter((datum: SimulationLink) => {
       const sourceId = resolveId(datum.source);
       const targetId = resolveId(datum.target);
 
@@ -1100,11 +1140,14 @@ const App = () => {
       return edgeKey === hoveredEdgeKey || edgeKey === previous.hoveredEdgeKey;
     });
 
-    edgeSubset.each(function updateEdge(datum) {
+    edgeSubset.each(function updateEdge(this: SVGLineElement, datum: SimulationLink) {
       const sourceX = resolveAxis(datum.source, 'x');
       const sourceY = resolveAxis(datum.source, 'y');
       const targetX = resolveAxis(datum.target, 'x');
       const targetY = resolveAxis(datum.target, 'y');
+      const highlighted =
+        linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey;
+      const strokeWidth = LINK_BASE_WIDTH;
 
       const sourceRadius = nodeRadiusFor(resolveId(datum.source));
       const targetRadius = nodeRadiusFor(resolveId(datum.target));
@@ -1114,10 +1157,9 @@ const App = () => {
         sourceY,
         targetX,
         targetY,
-        sourceRadius + LINK_SOURCE_PADDING,
-        targetRadius + LINK_TARGET_PADDING
+        sourceRadius + LINK_SOURCE_PADDING + strokeWidth / 2,
+        targetRadius + LINK_TARGET_PADDING + strokeWidth / 2
       );
-
       const highlighted =
         linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey;
 
