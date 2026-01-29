@@ -196,3 +196,70 @@ export const GroupEditorPanel = ({
       >
         <div className="node-editor-title">
           <span className="node-editor-icon">
+            {groupIcon ? <img src={groupIcon} alt="" /> : <NetworkIcon />}
+          </span>
+          <div className="node-editor-title-text">
+            <h2>{mode === 'create' ? 'Create Group' : 'Edit Group'}</h2>
+            <span className="node-editor-eyebrow">
+              {groupTypeOptions.find((option) => option.value === values.type)?.label ?? 'Group'}
+            </span>
+          </div>
+        </div>
+        <button type="button" className="icon-button" onClick={onClose} aria-label="Close group editor">
+          <CloseIcon />
+        </button>
+      </header>
+
+      <form className="node-editor-form" onSubmit={handleSubmit}>
+        <div className="group-editor-body">
+          <section className="node-editor-section">
+            <label>
+              <span>Group Name</span>
+              <input
+                value={values.title}
+                onChange={(event) => onTitleChange(event.target.value)}
+                placeholder="Descriptive label"
+                autoFocus={mode === 'create'}
+              />
+            </label>
+            <label>
+              <span>Group Type</span>
+              <select value={values.type} onChange={(event) => onTypeChange(event.target.value as GroupType)}>
+                {groupTypeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </section>
+        </div>
+
+        <footer className="node-editor-footer">
+          <div className="node-editor-footer-actions">
+            <button type="button" className="btn" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-accent">
+              {saveButtonLabel}
+            </button>
+          </div>
+          {mode === 'edit' && onDelete && (
+            <button type="button" className="danger-link" onClick={onDelete}>
+              <TrashIcon /> Delete group
+            </button>
+          )}
+        </footer>
+      </form>
+
+      {resizeHandles.map((handle) => (
+        <span
+          key={handle.key}
+          className={handle.className}
+          style={{ cursor: handle.cursor }}
+          onPointerDown={(event) => handleResizePointerDown(event, handle.key)}
+        />
+      ))}
+    </aside>
+  );
+};
