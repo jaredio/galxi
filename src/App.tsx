@@ -1160,8 +1160,6 @@ const App = () => {
         sourceRadius + LINK_SOURCE_PADDING + strokeWidth / 2,
         targetRadius + LINK_TARGET_PADDING + strokeWidth / 2
       );
-      const highlighted =
-        linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey;
 
       d3.select<SVGLineElement, SimulationLink>(this)
         .attr('x1', sx)
@@ -1169,12 +1167,13 @@ const App = () => {
         .attr('x2', tx)
         .attr('y2', ty)
         .attr('stroke', highlighted ? accent : edgeBase)
-        .attr('stroke-width', highlighted ? 2.4 : 1.6)
+        .attr('stroke-width', strokeWidth)
         .attr('stroke-opacity', highlighted ? 0.95 : 0.35)
-        .attr('marker-end', highlighted ? 'url(#arrowhead-accent)' : 'url(#arrowhead-base)');
+        .attr('marker-end', highlighted ? 'url(#arrowhead-accent)' : 'url(#arrowhead-base)')
+        .classed('link-line--highlighted', highlighted);
     });
 
-    const labelSubset = linkLabelSelection.filter((datum) => {
+    const labelSubset = linkLabelSelection.filter((datum: SimulationLink) => {
       const sourceId = resolveId(datum.source);
       const targetId = resolveId(datum.target);
 
@@ -1187,28 +1186,38 @@ const App = () => {
     });
 
     labelSubset
-      .attr('x', (datum) => {
+      .attr('x', (datum: SimulationLink) => {
         const sourceX = resolveAxis(datum.source, 'x');
         const targetX = resolveAxis(datum.target, 'x');
         return (sourceX + targetX) / 2;
       })
-      .attr('y', (datum) => {
+      .attr('y', (datum: SimulationLink) => {
         const sourceY = resolveAxis(datum.source, 'y');
         const targetY = resolveAxis(datum.target, 'y');
         return (sourceY + targetY) / 2;
       })
-      .attr('fill', (datum) =>
+      .attr('fill', (datum: SimulationLink) =>
         linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? accent : textSecondary
       )
-      .attr('font-weight', (datum) =>
+      .attr('font-weight', (datum: SimulationLink) =>
         linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? 600 : 500
       )
-      .attr('opacity', (datum) =>
+      .attr('opacity', (datum: SimulationLink) =>
         linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? 1 : 0.35
       );
 
     previousHighlightRef.current = { activeNodeId, hoveredNodeId, hoveredEdgeKey };
-  }, [activeNodeId, hoveredNodeId, hoveredEdgeKey, nodes, links, accent, edgeBase, textPrimary, textSecondary]);
+  }, [
+    activeNodeId,
+    hoveredNodeId,
+    hoveredEdgeKey,
+    nodes,
+    links,
+    accent,
+    edgeBase,
+    textPrimary,
+    textSecondary,
+  ]);
 
   const handleZoomIn = useCallback(() => {
     applyZoomScalar(1.25);
@@ -1260,6 +1269,24 @@ const App = () => {
       ];
     }
 
+    if (contextMenu.kind === 'group') {
+      return [
+        {
+          id: 'edit-group',
+          label: 'Edit group',
+          icon: <EditIcon />,
+          onSelect: () => openGroupEditor(contextMenu.groupId),
+        },
+        {
+          id: 'delete-group',
+          label: 'Delete group',
+          icon: <TrashIcon />,
+          tone: 'danger' as const,
+          onSelect: () => removeGroupById(contextMenu.groupId),
+        },
+      ];
+    }
+
     return [
       {
         id: 'edit-node',
@@ -1282,6 +1309,8 @@ const App = () => {
     openNodeEditorById,
     removeConnectionByKey,
     removeNodeById,
+    openGroupEditor,
+    removeGroupById,
   ]);
 
   const handlePanelMove = useCallback(
@@ -1394,6 +1423,24 @@ const App = () => {
           onOpenTargetNode={
             connectionEditorTarget ? () => openNodeEditorById(connectionEditorTarget.id) : undefined
           }
+          position={{ x: panelGeometry.x, y: panelGeometry.y }}
+          size={{ width: panelGeometry.width, height: panelGeometry.height }}
+          onMove={handlePanelMove}
+          onResize={handlePanelResize}
+          onToggleExpand={handlePanelToggleExpand}
+          isExpanded={panelExpanded}
+        />
+      )}
+
+      {!nodeForm && !connectionForm && groupForm && (
+        <GroupEditorPanel
+          mode={groupForm.mode}
+          values={groupFormValues}
+          onTitleChange={handleGroupTitleChange}
+          onTypeChange={handleGroupTypeChange}
+          onClose={handleGroupFormClose}
+          onSubmit={handleGroupFormSubmit}
+          onDelete={groupForm.mode === 'edit' ? handleGroupDelete : undefined}
           position={{ x: panelGeometry.x, y: panelGeometry.y }}
           size={{ width: panelGeometry.width, height: panelGeometry.height }}
           onMove={handlePanelMove}
