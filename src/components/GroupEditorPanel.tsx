@@ -130,3 +130,69 @@ export const GroupEditorPanel = ({
     });
   };
 
+  const handleResizePointerDown = (event: ReactPointerEvent<HTMLSpanElement>, handle: ResizeHandle) => {
+    if (event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const { clientX, clientY, pointerId } = event;
+
+    trackPointer(pointerId, (moveEvent) => {
+      const deltaX = moveEvent.clientX - clientX;
+      const deltaY = moveEvent.clientY - clientY;
+
+      const geometry = { ...position, width: size.width, height: size.height };
+
+      if (handle.includes('left')) {
+        const nextWidth = Math.max(320, size.width - deltaX);
+        geometry.x = position.x + (size.width - nextWidth);
+        geometry.width = nextWidth;
+      }
+      if (handle.includes('right')) {
+        geometry.width = Math.max(320, size.width + deltaX);
+      }
+      if (handle.includes('top')) {
+        const nextHeight = Math.max(220, size.height - deltaY);
+        geometry.y = position.y + (size.height - nextHeight);
+        geometry.height = nextHeight;
+      }
+      if (handle.includes('bottom')) {
+        geometry.height = Math.max(220, size.height + deltaY);
+      }
+
+      onResize(geometry);
+    });
+  };
+
+  const groupIcon = useMemo(() => getGroupIcon(values.type), [values.type]);
+  const saveButtonLabel = mode === 'create' ? 'Create Group' : 'Save Changes';
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSubmit(event);
+  };
+
+  return (
+    <aside
+      className={`node-editor group-editor${isExpanded ? ' is-expanded' : ''}`}
+      role="dialog"
+      aria-modal="false"
+      tabIndex={-1}
+      style={{
+        left: position.x,
+        top: position.y,
+        width: size.width,
+        height: size.height,
+      }}
+    >
+      <header
+        className="node-editor-header"
+        onPointerDown={handleHeaderPointerDown}
+        onDoubleClick={(event) => {
+          event.stopPropagation();
+          onToggleExpand();
+        }}
+      >
+        <div className="node-editor-title">
+          <span className="node-editor-icon">
