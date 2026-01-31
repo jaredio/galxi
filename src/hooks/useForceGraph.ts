@@ -81,6 +81,57 @@ const computeGroupResize = (
       adjustHeight(dy, 'top');
       break;
     case 'top':
+      adjustHeight(dy, 'top');
+      break;
+    case 'top-right':
+      adjustWidth(dx, 'right');
+      adjustHeight(dy, 'top');
+      break;
+    case 'right':
+      adjustWidth(dx, 'right');
+      break;
+    case 'bottom-right':
+      adjustWidth(dx, 'right');
+      adjustHeight(dy, 'bottom');
+      break;
+    case 'bottom':
+      adjustHeight(dy, 'bottom');
+      break;
+    case 'bottom-left':
+      adjustWidth(dx, 'left');
+      adjustHeight(dy, 'bottom');
+      break;
+    case 'left':
+      adjustWidth(dx, 'left');
+      break;
+    default:
+      break;
+  }
+  return { x, y, width, height };
+};
+const computeHandlePosition = (handle: GroupResizeHandle, width: number, height: number) => {
+  const half = GROUP_HANDLE_SIZE / 2;
+  switch (handle) {
+    case 'top-left':
+      return { x: -half, y: -half };
+    case 'top':
+      return { x: width / 2 - half, y: -half };
+    case 'top-right':
+      return { x: width - half, y: -half };
+    case 'right':
+      return { x: width - half, y: height / 2 - half };
+    case 'bottom-right':
+      return { x: width - half, y: height - half };
+    case 'bottom':
+      return { x: width / 2 - half, y: height - half };
+    case 'bottom-left':
+      return { x: -half, y: height - half };
+    case 'left':
+      return { x: -half, y: height / 2 - half };
+    default:
+      return { x: -half, y: -half };
+  }
+};
 type ForceGraphCallbacks = {
   onNodeHover: (nodeId: string | null) => void;
   onNodeClick: (node: SimulationNode) => void;
@@ -91,19 +142,28 @@ type ForceGraphCallbacks = {
   onCanvasClick: () => void;
   onContextMenuDismiss: () => void;
   onNodeContextMenu: (event: MouseEvent, node: SimulationNode) => void;
+  onGroupHover: (groupId: string | null) => void;
+  onGroupSelect: (groupId: string | null) => void;
+  onGroupContextMenu: (event: MouseEvent, group: CanvasGroup) => void;
+  onGroupDoubleClick: (group: CanvasGroup) => void;
+  onGroupMove: (groupId: string, position: { x: number; y: number }) => void;
+  onGroupResize: (
+    groupId: string,
+    geometry: { x: number; y: number; width: number; height: number }
+  ) => void;
 };
-
 type UseForceGraphArgs = ForceGraphCallbacks & {
   svgRef: MutableRefObject<SVGSVGElement | null>;
   nodes: NetworkNode[];
   links: NetworkLink[];
+  groups: CanvasGroup[];
   nodePositionsRef: MutableRefObject<NodePositionMap>;
   zoomTransformRef: MutableRefObject<ZoomTransform>;
   connectionDraft: ConnectionDraft;
+  selectedGroupId: string | null;
+  hoveredGroupId: string | null;
 };
-
 const makeSimulationLink = (link: NetworkLink): SimulationLink => ({ ...link });
-
 export const useForceGraph = ({
   svgRef,
   nodes,
