@@ -264,38 +264,43 @@ export const useForceGraph = ({
     group
       .selectAll<SVGRectElement, { key: GroupResizeHandle; cursor: string }>(
         'g.canvas-group__handles rect.canvas-group__handle'
+      )
+      .attr('x', (handle: { key: GroupResizeHandle; cursor: string }) =>
+        computeHandlePosition(handle.key, datum.width, datum.height).x
+      )
+      .attr('y', (handle: { key: GroupResizeHandle; cursor: string }) =>
+        computeHandlePosition(handle.key, datum.width, datum.height).y
+      );
+  };
   useEffect(() => {
     const svgElement = svgRef.current;
     if (!svgElement) {
       return;
     }
-
     const svg = d3.select(svgElement);
     svgSelectionRef.current = svg;
     svg.attr('data-theme', 'galxi').style('touch-action', 'none');
-
     const updateViewBox = () => {
       const width = svgElement.clientWidth || window.innerWidth;
       const height = svgElement.clientHeight || window.innerHeight;
       viewDimensionsRef.current = { width, height };
       svg.attr('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
     };
-
     updateViewBox();
-
     const container = svg.append('g').attr('class', 'graph-root');
     containerRef.current = container;
+    const groupLayer = container.append('g').attr('class', 'group-layer');
     const linkHitLayer = container.append('g').attr('class', 'link-hit-layer');
     const linkLayer = container.append('g').attr('class', 'link-layer');
     const linkLabelLayer = container.append('g').attr('class', 'link-label-layer');
     const nodeLayer = container.append('g').attr('class', 'node-layer');
     const draftLayer = container.append('g').attr('class', 'draft-layer').style('pointer-events', 'none');
+    groupLayerRef.current = groupLayer;
     linkHitLayerRef.current = linkHitLayer;
     linkLayerRef.current = linkLayer;
     linkLabelLayerRef.current = linkLabelLayer;
     nodeLayerRef.current = nodeLayer;
     draftLayerRef.current = draftLayer;
-
     const draftLine = draftLayer
       .append('line')
       .attr('class', 'draft-link')
@@ -306,27 +311,31 @@ export const useForceGraph = ({
       .attr('marker-end', 'url(#arrowhead-accent)')
       .attr('visibility', 'hidden');
     draftLineRef.current = draftLine;
-
     const defs = svg.append('defs');
     const markerData = [
       { id: 'arrowhead-base', color: edgeBase },
       { id: 'arrowhead-accent', color: accent },
     ];
-
+    const ARROW_HEAD_LENGTH = 10;
+    const ARROW_HEAD_RADIUS = 5;
     const markers = defs
       .selectAll<SVGMarkerElement, { id: string; color: string }>('marker')
       .data(markerData)
       .join('marker')
       .attr('id', (datum) => datum.id)
-      .attr('viewBox', '0 -5 10 10')
-      .attr('refX', 10)
+      .attr('viewBox', `-${ARROW_HEAD_LENGTH} ${-ARROW_HEAD_RADIUS} ${ARROW_HEAD_LENGTH} ${ARROW_HEAD_RADIUS * 2}`)
+      .attr('refX', 0)
       .attr('refY', 0)
-      .attr('markerWidth', 5)
-      .attr('markerHeight', 5)
+      .attr('markerWidth', ARROW_HEAD_LENGTH)
+      .attr('markerHeight', ARROW_HEAD_RADIUS * 2)
+      .attr('markerUnits', 'userSpaceOnUse')
       .attr('orient', 'auto');
-
-    markers.append('path').attr('d', 'M0,-5L10,0L0,5').attr('fill', (datum) => datum.color);
-
+    markers
+      .selectAll<SVGPathElement, { id: string; color: string }>('path')
+      .data((datum) => [datum])
+      .join('path')
+      .attr('d', `M0,0 L-${ARROW_HEAD_LENGTH},${ARROW_HEAD_RADIUS} L-${ARROW_HEAD_LENGTH},-${ARROW_HEAD_RADIUS} Z`)
+      .attr('fill', (datum) => datum.color);
     const glow = defs
       .append('filter')
       .attr('id', 'node-active-glow')
@@ -334,13 +343,10 @@ export const useForceGraph = ({
       .attr('y', '-50%')
       .attr('width', '200%')
       .attr('height', '200%');
-
     glow.append('feGaussianBlur').attr('stdDeviation', 6).attr('result', 'coloredBlur');
-
     const glowMerge = glow.append('feMerge');
     glowMerge.append('feMergeNode').attr('in', 'coloredBlur');
     glowMerge.append('feMergeNode').attr('in', 'SourceGraphic');
-
     const zoom = d3
       .zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.5, 2.5])
@@ -348,20 +354,16 @@ export const useForceGraph = ({
         container.attr('transform', event.transform.toString());
         zoomTransformRef.current = event.transform;
       });
-
     zoomBehaviourRef.current = zoom;
     svg.call(zoom).call(zoom.transform, zoomTransformRef.current);
-
     svg.on('click', (event: MouseEvent) => {
       if (event.target === svgElement) {
         onContextMenuDismiss();
         onCanvasClick();
       }
     });
-
     const handleResize = () => updateViewBox();
     window.addEventListener('resize', handleResize);
-
     return () => {
       window.removeEventListener('resize', handleResize);
       svg.on('.zoom', null);
@@ -381,22 +383,18 @@ export const useForceGraph = ({
       svgSelectionRef.current = null;
     };
   }, [svgRef, zoomTransformRef, onCanvasClick, onContextMenuDismiss]);
-
   useEffect(() => {
     const nodeLayer = nodeLayerRef.current;
     const linkHitLayer = linkHitLayerRef.current;
     const linkLayer = linkLayerRef.current;
     const linkLabelLayer = linkLabelLayerRef.current;
     const svgElement = svgRef.current;
-
     if (!nodeLayer || !linkHitLayer || !linkLayer || !linkLabelLayer || !svgElement) {
       return;
     }
-
     const { width, height } = viewDimensionsRef.current;
     const viewWidth = width || svgElement.clientWidth || window.innerWidth;
     const viewHeight = height || svgElement.clientHeight || window.innerHeight;
-
     const simNodes: SimulationNode[] = nodes.map((node) => {
       if (!nodePositionsRef.current[node.id]) {
         nodePositionsRef.current[node.id] = {
@@ -413,9 +411,32 @@ export const useForceGraph = ({
         fy: y,
       };
     });
-
     const simLinks = links.map(makeSimulationLink);
-
+    const groupLayer = groupLayerRef.current;
+    if (!groupLayer) {
+      return;
+    }
+    const groupDragBehaviour = d3
+      .drag<SVGGElement, CanvasGroup>()
+      .on('start', (event, datum) => {
+        event.sourceEvent?.stopPropagation();
+        groupDragStateRef.current = { id: datum.id, x: datum.x, y: datum.y };
+        onGroupSelect(datum.id);
+      })
+      .on('drag', function (event) {
+        const dragState = groupDragStateRef.current;
+        if (!dragState) {
+          return;
+        }
+        dragState.x += event.dx;
+        dragState.y += event.dy;
+        const group = d3.select<SVGGElement, CanvasGroup>(this);
+        const datum = group.datum();
+        datum.x = dragState.x;
+        datum.y = dragState.y;
+        applyGroupLayout(group, datum);
+      })
+      .on('end', () => {
     const simulation = d3
       .forceSimulation<SimulationNode>(simNodes)
       .force(
