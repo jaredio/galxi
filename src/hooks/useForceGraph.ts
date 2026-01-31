@@ -168,6 +168,7 @@ export const useForceGraph = ({
   svgRef,
   nodes,
   links,
+  groups,
   nodePositionsRef,
   zoomTransformRef,
   connectionDraft,
@@ -180,25 +181,89 @@ export const useForceGraph = ({
   onCanvasClick,
   onContextMenuDismiss,
   onNodeContextMenu,
+  onGroupHover,
+  onGroupSelect,
+  onGroupContextMenu,
+  onGroupDoubleClick,
+  onGroupMove,
+  onGroupResize,
+  selectedGroupId,
+  hoveredGroupId,
 }: UseForceGraphArgs) => {
   const svgSelectionRef = useRef<d3.Selection<SVGSVGElement, any, any, any> | null>(null);
   const containerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const groupLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const nodeLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkHitLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkLabelLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const draftLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const draftLineRef = useRef<d3.Selection<SVGLineElement, any, any, any> | null>(null);
-
+  const groupSelectionRef = useRef<
+    d3.Selection<SVGGElement, CanvasGroup, SVGGElement, unknown> | null
+  >(null);
   const nodeSelectionRef = useRef<d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown> | null>(null);
   const linkSelectionRef = useRef<d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
   const linkHitSelectionRef = useRef<d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
   const linkLabelSelectionRef = useRef<d3.Selection<SVGTextElement, SimulationLink, SVGGElement, unknown> | null>(
     null
   );
+  const groupDragStateRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const groupResizeStateRef = useRef<
+    | {
+        id: string;
+        handle: GroupResizeHandle;
+        origin: { x: number; y: number; width: number; height: number };
+        dx: number;
+        dy: number;
+        next: { x: number; y: number; width: number; height: number };
+      }
+    | null
+  >(null);
   const zoomBehaviourRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const viewDimensionsRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
-
+  const nodeDragStateRef = useRef<{
+    id: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  const applyGroupLayout = (
+    group: d3.Selection<SVGGElement, CanvasGroup, any, any>,
+    datum: CanvasGroup
+  ) => {
+    const iconSize = 16;
+    group
+      .attr('transform', `translate(${datum.x},${datum.y})`)
+      .classed('canvas-group--virtual-network', datum.type === 'virtualNetwork')
+      .classed('canvas-group--subnet', datum.type === 'subnet')
+      .classed('canvas-group--logical', datum.type === 'logicalGroup');
+    group
+      .select<SVGRectElement>('rect.canvas-group__frame')
+      .attr('width', datum.width)
+      .attr('height', datum.height)
+      .attr('rx', GROUP_CORNER_RADIUS)
+      .attr('ry', GROUP_CORNER_RADIUS);
+    group
+      .select<SVGRectElement>('rect.canvas-group__header')
+      .attr('width', datum.width)
+      .attr('height', GROUP_HEADER_HEIGHT)
+      .attr('rx', GROUP_CORNER_RADIUS)
+      .attr('ry', GROUP_CORNER_RADIUS);
+    group
+      .select<SVGImageElement>('image.canvas-group__icon')
+      .attr('href', getGroupIcon(datum.type))
+      .attr('width', iconSize)
+      .attr('height', iconSize)
+      .attr('x', 12)
+      .attr('y', (GROUP_HEADER_HEIGHT - iconSize) / 2);
+    group
+      .select<SVGTextElement>('text.canvas-group__title')
+      .attr('x', 12 + iconSize + 8)
+      .attr('y', GROUP_HEADER_HEIGHT / 2)
+      .text(datum.title);
+    group
+      .selectAll<SVGRectElement, { key: GroupResizeHandle; cursor: string }>(
+        'g.canvas-group__handles rect.canvas-group__handle'
   useEffect(() => {
     const svgElement = svgRef.current;
     if (!svgElement) {
