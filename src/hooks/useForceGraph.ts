@@ -792,21 +792,40 @@ export const useForceGraph = ({
       .on('drag', function (event: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>) {
         const dragState = nodeDragStateRef.current;
         if (!dragState) {
+          return;
+        }
+
+        dragState.x += event.dx;
+        dragState.y += event.dy;
+
+        const node = d3.select<SVGGElement, SimulationNode>(this);
+        const datum = node.datum();
+
+        datum.x = dragState.x;
+        datum.y = dragState.y;
+        datum.fx = dragState.x;
+        datum.fy = dragState.y;
         datum.vx = 0;
         datum.vy = 0;
-        updatePositions();
+
+        nodePositionsRef.current[datum.id] = { x: dragState.x, y: dragState.y };
+        node
+          .attr('transform', `translate(${dragState.x},${dragState.y})`)
+          .style('cursor', 'grabbing')
+          .raise();
+        schedulePositionsUpdate();
       })
-      .on('end', (dragEvent: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>, datum: SimulationNode) => {
-        datum.x = dragEvent.x;
-        datum.y = dragEvent.y;
-        datum.fx = dragEvent.x;
-        datum.fy = dragEvent.y;
-        datum.vx = 0;
-        datum.vy = 0;
-        updatePositions();
+      .on('end', function () {
+        nodeDragStateRef.current = null;
+        d3.select(this as SVGGElement).style('cursor', 'grab');
+        schedulePositionsUpdate();
       });
 
     nodesSelection.call(dragBehaviour);
+
+
+
+
 
     const handleLinkEnter = (_event: MouseEvent, datum: SimulationLink) => {
       onEdgeHover(makeEdgeKey(datum));
@@ -814,9 +833,7 @@ export const useForceGraph = ({
     const handleLinkLeave = () => {
       onEdgeHover(null);
     };
-
     linkSelection.on('mouseenter', handleLinkEnter).on('mouseleave', handleLinkLeave);
-
     linkHitSelection
       .on('mouseenter', handleLinkEnter)
       .on('mouseleave', handleLinkLeave)
@@ -830,9 +847,7 @@ export const useForceGraph = ({
         event.stopPropagation();
         onContextMenuDismiss();
       });
-
-    updatePositions();
-
+    applyPositions();
     nodeSelectionRef.current = nodesSelection as d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown>;
     linkSelectionRef.current = linkSelection as d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>;
     linkHitSelectionRef.current = linkHitSelection as d3.Selection<
@@ -847,9 +862,15 @@ export const useForceGraph = ({
       SVGGElement,
       unknown
     >;
+    return () => {
+      if (positionFrame !== null) {
+        window.cancelAnimationFrame(positionFrame);
+      }
+    };
   }, [
     nodes,
     links,
+    groups,
     nodePositionsRef,
     onNodeHover,
     onNodeClick,
@@ -859,25 +880,36 @@ export const useForceGraph = ({
     onLinkContextMenu,
     onContextMenuDismiss,
     onNodeContextMenu,
+    onGroupHover,
+    onGroupSelect,
+    onGroupContextMenu,
+    onGroupDoubleClick,
+    onGroupMove,
+    onGroupResize,
   ]);
-
+  useEffect(() => {
+    const selection = groupSelectionRef.current;
+    if (!selection) {
+      return;
+    }
+    selection
+      .classed('canvas-group--selected', (datum: CanvasGroup) => datum.id === selectedGroupId)
+      .classed('canvas-group--hovered', (datum: CanvasGroup) => datum.id === hoveredGroupId);
+  }, [selectedGroupId, hoveredGroupId]);
   useEffect(() => {
     const draftLine = draftLineRef.current;
     if (!draftLine) {
       return;
     }
-
     if (!connectionDraft) {
       draftLine.attr('visibility', 'hidden');
       return;
     }
-
     const sourcePosition = nodePositionsRef.current[connectionDraft.sourceNodeId];
     if (!sourcePosition) {
       draftLine.attr('visibility', 'hidden');
       return;
     }
-
     draftLine
       .attr('visibility', 'visible')
       .attr('x1', sourcePosition.x ?? 0)
@@ -885,31 +917,26 @@ export const useForceGraph = ({
       .attr('x2', connectionDraft.cursor.x)
       .attr('y2', connectionDraft.cursor.y);
   }, [connectionDraft, nodePositionsRef, nodes]);
-
   const applyZoomScalar = (scalar: number) => {
     const svgElement = svgRef.current;
     const zoomBehaviour = zoomBehaviourRef.current;
     if (!svgElement || !zoomBehaviour) {
       return;
     }
-
     const svg = d3.select(svgElement);
     svg.interrupt();
     svg.call(zoomBehaviour.scaleBy, scalar);
   };
-
   const resetZoom = () => {
     const svgElement = svgRef.current;
     const zoomBehaviour = zoomBehaviourRef.current;
     if (!svgElement || !zoomBehaviour) {
       return;
     }
-
     const svg = d3.select(svgElement);
     svg.interrupt();
     svg.call(zoomBehaviour.transform, d3.zoomIdentity);
   };
-
   return {
     nodeSelectionRef,
     linkSelectionRef,
@@ -918,3 +945,4 @@ export const useForceGraph = ({
     resetZoom,
   };
 };
+
