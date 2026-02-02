@@ -437,6 +437,72 @@ export const useForceGraph = ({
         applyGroupLayout(group, datum);
       })
       .on('end', () => {
+        const dragState = groupDragStateRef.current;
+        if (dragState) {
+          onGroupMove(dragState.id, { x: dragState.x, y: dragState.y });
+        }
+        groupDragStateRef.current = null;
+      });
+    const groupResizeBehaviour = d3
+      .drag<SVGRectElement, { key: GroupResizeHandle; cursor: string }>()
+      .on('start', function (event, handle) {
+        event.sourceEvent?.stopPropagation();
+        const parentGroup = this.parentNode?.parentNode as SVGGElement | null;
+        if (!parentGroup) {
+          return;
+        }
+        const datum = d3.select<SVGGElement, CanvasGroup>(parentGroup).datum();
+        groupResizeStateRef.current = {
+          id: datum.id,
+          handle: handle.key,
+          origin: { x: datum.x, y: datum.y, width: datum.width, height: datum.height },
+          dx: 0,
+          dy: 0,
+          next: { x: datum.x, y: datum.y, width: datum.width, height: datum.height },
+        };
+        onGroupSelect(datum.id);
+      })
+      .on('drag', function (event) {
+        const resizeState = groupResizeStateRef.current;
+        if (!resizeState) {
+          return;
+        }
+        resizeState.dx += event.dx;
+        resizeState.dy += event.dy;
+        const next = computeGroupResize(resizeState.handle, resizeState.origin, resizeState.dx, resizeState.dy);
+        resizeState.next = next;
+        const parentGroup = this.parentNode?.parentNode as SVGGElement | null;
+        if (!parentGroup) {
+          return;
+        }
+        const group = d3.select<SVGGElement, CanvasGroup>(parentGroup);
+        const datum = group.datum();
+        datum.x = next.x;
+        datum.y = next.y;
+        datum.width = next.width;
+        datum.height = next.height;
+        applyGroupLayout(group, datum);
+      })
+      .on('end', () => {
+        const resizeState = groupResizeStateRef.current;
+        if (resizeState) {
+          onGroupResize(resizeState.id, resizeState.next);
+        }
+        groupResizeStateRef.current = null;
+      });
+    const groupSelection = groupLayer
+      .selectAll<SVGGElement, CanvasGroup>('g.canvas-group')
+      .data(groups, (datum) => datum.id)
+      .join(
+        (enter) => {
+          const group = enter.append('g').attr('class', 'canvas-group').style('cursor', 'move');
+          group.append('rect').attr('class', 'canvas-group__frame');
+          group.append('rect').attr('class', 'canvas-group__header');
+          group
+            .append('image')
+            .attr('class', 'canvas-group__icon')
+            .attr('preserveAspectRatio', 'xMidYMid meet');
+          group
     const simulation = d3
       .forceSimulation<SimulationNode>(simNodes)
       .force(
