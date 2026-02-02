@@ -503,6 +503,73 @@ export const useForceGraph = ({
             .attr('class', 'canvas-group__icon')
             .attr('preserveAspectRatio', 'xMidYMid meet');
           group
+            .append('text')
+            .attr('class', 'canvas-group__title')
+            .attr('text-anchor', 'start')
+            .attr('dominant-baseline', 'middle');
+          const handlesGroup = group.append('g').attr('class', 'canvas-group__handles');
+          handlesGroup
+            .selectAll<SVGRectElement, { key: GroupResizeHandle; cursor: string }>('rect.canvas-group__handle')
+            .data(groupHandleDefinitions, (handle) => handle.key)
+            .join('rect')
+            .attr('class', (handle) => `canvas-group__handle canvas-group__handle--${handle.key}`)
+            .attr('width', GROUP_HANDLE_SIZE)
+            .attr('height', GROUP_HANDLE_SIZE)
+            .attr('rx', GROUP_HANDLE_SIZE / 2)
+            .attr('ry', GROUP_HANDLE_SIZE / 2)
+            .style('cursor', (handle: { key: GroupResizeHandle; cursor: string }) => handle.cursor);
+          return group;
+        },
+        (update) => update,
+        (exit) => exit.remove()
+      );
+    const typedGroupSelection = groupSelection as d3.Selection<
+      SVGGElement,
+      CanvasGroup,
+      SVGGElement,
+      unknown
+    >;
+    typedGroupSelection
+      .on('mouseenter', (_event: MouseEvent, datum: CanvasGroup) => {
+        onGroupHover(datum.id);
+      })
+      .on('mouseleave', () => {
+        onGroupHover(null);
+      })
+      .on('click', (event: MouseEvent, datum: CanvasGroup) => {
+        event.stopPropagation();
+        onContextMenuDismiss();
+        onGroupSelect(datum.id);
+      })
+      .on('dblclick', (event: MouseEvent, datum: CanvasGroup) => {
+        event.stopPropagation();
+        onGroupDoubleClick(datum);
+      })
+      .on('contextmenu', (event: MouseEvent, datum: CanvasGroup) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onGroupContextMenu(event, datum);
+      });
+    (typedGroupSelection as unknown as d3.Selection<SVGGElement, CanvasGroup, any, any>).call(
+      groupDragBehaviour as unknown as (
+        selection: d3.Selection<SVGGElement, CanvasGroup, any, any>,
+        ...args: unknown[]
+      ) => void
+    );
+    const resizeHandleSelection = typedGroupSelection.selectAll<
+      SVGRectElement,
+      { key: GroupResizeHandle; cursor: string }
+    >('g.canvas-group__handles rect.canvas-group__handle');
+    (resizeHandleSelection as unknown as d3.Selection<SVGRectElement, { key: GroupResizeHandle; cursor: string }, any, any>).call(
+      groupResizeBehaviour as unknown as (
+        selection: d3.Selection<SVGRectElement, { key: GroupResizeHandle; cursor: string }, any, any>,
+        ...args: unknown[]
+      ) => void
+    );
+    typedGroupSelection.each(function applyGroupStyles(this: SVGGElement, datum: CanvasGroup) {
+      const group = d3.select<SVGGElement, CanvasGroup>(this);
+      applyGroupLayout(group, datum);
+    });
     const simulation = d3
       .forceSimulation<SimulationNode>(simNodes)
       .force(
