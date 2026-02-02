@@ -570,6 +570,7 @@ export const useForceGraph = ({
       const group = d3.select<SVGGElement, CanvasGroup>(this);
       applyGroupLayout(group, datum);
     });
+    groupSelectionRef.current = typedGroupSelection;
     const simulation = d3
       .forceSimulation<SimulationNode>(simNodes)
       .force(
@@ -585,48 +586,62 @@ export const useForceGraph = ({
       .force('collision', d3.forceCollide<SimulationNode>().radius(44))
       .alphaDecay(0.12)
       .stop();
-
     for (let tick = 0; tick < 200; tick += 1) {
       simulation.tick();
     }
-
     const nodesSelection = nodeLayer
       .selectAll<SVGGElement, SimulationNode>('g.node')
       .data(simNodes, (datum) => datum.id)
       .join(
         (enter) => {
-          const group = enter.append('g').attr('class', 'node').style('cursor', 'pointer');
-
+          const group = enter.append('g').attr('class', 'node').style('cursor', 'grab');
+          group
+            .append('circle')
+            .attr('class', 'node-hit-area')
+            .attr('fill', 'transparent')
+            .attr('pointer-events', 'all')
+            .attr('r', NODE_BASE_RADIUS + 12);
           group
             .append('image')
             .attr('class', 'node-icon')
-            .attr('preserveAspectRatio', 'xMidYMid meet');
-
+            .attr('preserveAspectRatio', 'xMidYMid meet')
+            .style('pointer-events', 'none');
           group
             .append('text')
             .attr('class', 'node-label')
-            .attr('text-anchor', 'middle');
-
+            .attr('text-anchor', 'middle')
+            .style('pointer-events', 'none');
           return group;
         },
-        (update) => update,
+        (update) => update.style('cursor', 'grab'),
         (exit) => exit.remove()
       );
-
+    let positionFrame: number | null = null;
+    let updateQueued = false;
+    const schedulePositionsUpdate = () => {
+      if (updateQueued) {
+        return;
+      }
+      updateQueued = true;
+      positionFrame = window.requestAnimationFrame(() => {
+        updateQueued = false;
+        applyPositions();
+      });
+    };
     nodesSelection
       .select<SVGImageElement>('image.node-icon')
       .attr('href', (datum) => getNodeIcon(datum.type))
       .attr('width', NODE_BASE_RADIUS * 2)
       .attr('height', NODE_BASE_RADIUS * 2)
       .attr('x', -NODE_BASE_RADIUS)
-      .attr('y', -NODE_BASE_RADIUS);
-
+      .attr('y', -NODE_BASE_RADIUS)
+      .style('pointer-events', 'none');
     nodesSelection
       .select<SVGTextElement>('text.node-label')
       .attr('fill', textSecondary)
       .attr('y', NODE_BASE_RADIUS + LABEL_OFFSET)
-      .text((datum) => datum.label);
-
+      .text((datum) => datum.label)
+      .style('pointer-events', 'none');
     const linkHitSelection = linkHitLayer
       .selectAll<SVGLineElement, SimulationLink>('line.link-hit')
       .data(simLinks, (datum) => makeEdgeKey(datum))
@@ -643,7 +658,6 @@ export const useForceGraph = ({
         (update) => update,
         (exit) => exit.remove()
       );
-
     const linkSelection = linkLayer
       .selectAll<SVGLineElement, SimulationLink>('line.link-line')
       .data(simLinks, (datum) => makeEdgeKey(datum))
@@ -658,10 +672,9 @@ export const useForceGraph = ({
         (exit) => exit.remove()
       )
       .attr('stroke', edgeBase)
-      .attr('stroke-width', 1.6)
+      .attr('stroke-width', LINK_BASE_WIDTH)
       .attr('stroke-opacity', 0.45)
       .attr('marker-end', 'url(#arrowhead-base)');
-
     const linkLabelSelection = linkLabelLayer
       .selectAll<SVGTextElement, SimulationLink>('text.link-label')
       .data(simLinks, (datum) => makeEdgeKey(datum))
@@ -677,8 +690,7 @@ export const useForceGraph = ({
       .attr('opacity', 0.35)
       .attr('fill', textSecondary)
       .text((datum) => datum.relation);
-
-    const updatePositions = () => {
+    const applyPositions = () => {
       const repositionLink = (
         selection: d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>
       ) => {
@@ -687,16 +699,14 @@ export const useForceGraph = ({
           const sourceY = resolveAxis(datum.source, 'y');
           const targetX = resolveAxis(datum.target, 'x');
           const targetY = resolveAxis(datum.target, 'y');
-
           const { sx, sy, tx, ty } = shortenSegment(
             sourceX,
             sourceY,
             targetX,
             targetY,
-            NODE_BASE_RADIUS + LINK_SOURCE_PADDING,
-            NODE_BASE_RADIUS + LINK_TARGET_PADDING
+            NODE_BASE_RADIUS + LINK_SOURCE_PADDING + LINK_BASE_WIDTH / 2,
+            NODE_BASE_RADIUS + LINK_TARGET_PADDING + LINK_BASE_WIDTH / 2
           );
-
           d3.select<SVGLineElement, SimulationLink>(this)
             .attr('x1', sx)
             .attr('y1', sy)
@@ -704,10 +714,8 @@ export const useForceGraph = ({
             .attr('y2', ty);
         });
       };
-
       repositionLink(linkSelection);
       repositionLink(linkHitSelection);
-
       linkLabelSelection
         .attr('x', (datum) => {
           const sourceX = resolveAxis(datum.source, 'x');
@@ -719,9 +727,10 @@ export const useForceGraph = ({
           const targetY = resolveAxis(datum.target, 'y');
           return (sourceY + targetY) / 2;
         });
-
       nodesSelection.attr('transform', (datum) => `translate(${datum.x ?? 0},${datum.y ?? 0})`);
-
+      nodesSelection
+        .select<SVGCircleElement>('circle.node-hit-area')
+        .attr('r', NODE_BASE_RADIUS + 12);
       nodesSelection.each((datum) => {
         nodePositionsRef.current[datum.id] = {
           x: datum.x ?? 0,
@@ -729,7 +738,6 @@ export const useForceGraph = ({
         };
       });
     };
-
     nodesSelection
       .on('mouseenter', (_event: MouseEvent, datum: SimulationNode) => {
         onNodeHover(datum.id);
@@ -764,14 +772,26 @@ export const useForceGraph = ({
         event.stopPropagation();
         onNodeContextMenu(event, datum);
       });
-
-    const dragBehaviour = d3
+                    const dragBehaviour = d3
       .drag<SVGGElement, SimulationNode>()
-      .on('drag', (dragEvent: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>, datum: SimulationNode) => {
-        datum.x = dragEvent.x;
-        datum.y = dragEvent.y;
-        datum.fx = dragEvent.x;
-        datum.fy = dragEvent.y;
+      .on('start', function (
+        event: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>,
+        datum: SimulationNode
+      ) {
+        event.sourceEvent?.stopPropagation();
+        event.sourceEvent?.preventDefault?.();
+
+        nodeDragStateRef.current = {
+          id: datum.id,
+          x: datum.x ?? 0,
+          y: datum.y ?? 0,
+        };
+
+        d3.select(this as SVGGElement).raise().style('cursor', 'grabbing');
+      })
+      .on('drag', function (event: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>) {
+        const dragState = nodeDragStateRef.current;
+        if (!dragState) {
         datum.vx = 0;
         datum.vy = 0;
         updatePositions();
