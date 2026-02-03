@@ -355,37 +355,65 @@ const App = () => {
         setContextMenu(null);
         setConnectionForm(null);
         setSelectedGroupId(null);
+        setHoveredGroupId(null);
         return true;
       }
 
-      const sourceId = connectionDraft.sourceNodeId;
-      const linkExists = links.some((link) => link.source === sourceId && link.target === targetNodeId);
+      if (connectionDraft.kind === 'group' && target.kind === 'group') {
+        const targetGroupId = target.groupId;
+        if (connectionDraft.sourceGroupId === targetGroupId) {
+          setConnectionDraft(null);
+          return true;
+        }
 
-      if (!linkExists) {
-        setLinks((prev) => [
-          ...prev,
-          {
-            source: sourceId,
-            target: targetNodeId,
-            relation: 'linked',
-          },
-        ]);
+        const sourceGroupId = connectionDraft.sourceGroupId;
+        const linkExists = groupLinks.some(
+          (link) => link.sourceGroupId === sourceGroupId && link.targetGroupId === targetGroupId
+        );
+
+        if (!linkExists) {
+          setGroupLinks((prev) => [
+            ...prev,
+            {
+              sourceGroupId,
+              targetGroupId,
+              relation: 'linked',
+            },
+          ]);
+        }
+
+        setConnectionDraft(null);
+        setSelectedGroupId(targetGroupId);
+        setHoveredGroupId(targetGroupId);
+        setActiveNodeId(null);
+        setHoveredNodeId(null);
+        setHoveredEdgeKey(null);
+        setContextMenu(null);
+        setConnectionForm(null);
+        return true;
       }
 
-      setConnectionDraft(null);
-      setActiveNodeId(targetNodeId);
-      setHoveredNodeId(targetNodeId);
-      setHoveredEdgeKey(null);
-      setContextMenu(null);
-      setConnectionForm(null);
-      return true;
+      return false;
     },
-    [connectionDraft, links, setLinks]
+    [
+      connectionDraft,
+      links,
+      setLinks,
+      groupLinks,
+      setGroupLinks,
+      setActiveNodeId,
+      setHoveredNodeId,
+      setHoveredEdgeKey,
+      setContextMenu,
+      setConnectionForm,
+      setSelectedGroupId,
+      setHoveredGroupId,
+    ]
   );
 
   const handleNodeClick = useCallback(
     (node: SimulationNode) => {
-      if (finalizeConnectionDraft(node.id)) {
+      if (finalizeConnectionDraft({ kind: 'node', nodeId: node.id })) {
         return;
       }
 
@@ -403,7 +431,7 @@ const App = () => {
 
   const handleNodeAuxClick = useCallback(
     (_event: MouseEvent, node: SimulationNode) => {
-      if (finalizeConnectionDraft(node.id)) {
+      if (finalizeConnectionDraft({ kind: 'node', nodeId: node.id })) {
         return;
       }
 
@@ -411,6 +439,7 @@ const App = () => {
         nodePositionsRef.current[node.id] ?? { x: node.x ?? 0, y: node.y ?? 0 };
 
       setConnectionDraft({
+        kind: 'node',
         sourceNodeId: node.id,
         cursor: { x: sourcePosition.x, y: sourcePosition.y },
       });
@@ -492,7 +521,11 @@ const App = () => {
   const removeNodeById = useCallback((nodeId: string) => {
     setNodes((prev) => prev.filter((node) => node.id !== nodeId));
     setLinks((prev) => prev.filter((link) => link.source !== nodeId && link.target !== nodeId));
-    setConnectionDraft((current) => (current?.sourceNodeId === nodeId ? null : current));
+    setConnectionDraft((current) => {
+      if (current?.kind === 'node' && current.sourceNodeId === nodeId) {
+        return null;
+      }
+      return current;
     setNodeForm((current) => {
       if (current && current.mode === 'edit' && current.nodeId === nodeId) {
         return null;
