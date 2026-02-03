@@ -28,7 +28,15 @@ import type { TabId } from './constants/tabs';
 import { accent, applyTheme, baseTheme, edgeBase, textPrimary, textSecondary } from './constants/theme';
 import { useForceGraph } from './hooks/useForceGraph';
 import { linkTouchesNode, makeEdgeKey, makeLinkKey, resolveAxis, resolveId, shortenSegment } from './lib/graph-utils';
-import type { CanvasGroup, GroupType, NodePositionMap, NodeType, SimulationLink, SimulationNode } from './types/graph';
+import type {
+  CanvasGroup,
+  GroupPositionMap,
+  GroupType,
+  NodePositionMap,
+  NodeType,
+  SimulationLink,
+  SimulationNode,
+} from './types/graph';
 import { useGraphStore } from './state/graphStore';
 
 type CanvasContextMenuState = {
@@ -76,10 +84,17 @@ type NodeFormState =
       nodeId: string;
     };
 
-type ConnectionDraft = {
-  sourceNodeId: string;
-  cursor: { x: number; y: number };
-};
+type ConnectionDraft =
+  | {
+      kind: 'node';
+      sourceNodeId: string;
+      cursor: { x: number; y: number };
+    }
+  | {
+      kind: 'group';
+      sourceGroupId: string;
+      cursor: { x: number; y: number };
+    };
 
 type GroupFormState =
   | {
@@ -124,13 +139,16 @@ const App = () => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomTransformRef = useRef<ZoomTransform>(d3.zoomIdentity);
   const nodePositionsRef = useRef<NodePositionMap>({});
+  const groupPositionsRef = useRef<GroupPositionMap>({});
   const panelViewportRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
 
   const nodes = useGraphStore((state) => state.nodes);
   const links = useGraphStore((state) => state.links);
+  const groupLinks = useGraphStore((state) => state.groupLinks);
   const groups = useGraphStore((state) => state.groups);
   const setNodes = useGraphStore((state) => state.setNodes);
   const setLinks = useGraphStore((state) => state.setLinks);
+  const setGroupLinks = useGraphStore((state) => state.setGroupLinks);
   const setGroups = useGraphStore((state) => state.setGroups);
   const [activeTab, setActiveTab] = useState<TabId>('canvas');
   const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
@@ -178,6 +196,15 @@ const App = () => {
       }
     });
   }, [nodes]);
+
+  useEffect(() => {
+    const existingIds = new Set(groups.map((group) => group.id));
+    Object.keys(groupPositionsRef.current).forEach((id) => {
+      if (!existingIds.has(id)) {
+        delete groupPositionsRef.current[id];
+      }
+    });
+  }, [groups]);
 
   useEffect(() => {
     const handleGlobalClick = (event: MouseEvent) => {
@@ -295,12 +322,39 @@ const App = () => {
   }, []);
 
   const finalizeConnectionDraft = useCallback(
-    (targetNodeId: string) => {
+    (target: { kind: 'node'; nodeId: string } | { kind: 'group'; groupId: string }) => {
       if (!connectionDraft) {
         return false;
       }
-      if (connectionDraft.sourceNodeId === targetNodeId) {
+
+      if (connectionDraft.kind === 'node' && target.kind === 'node') {
+        const targetNodeId = target.nodeId;
+        if (connectionDraft.sourceNodeId === targetNodeId) {
+          setConnectionDraft(null);
+          return true;
+        }
+
+        const sourceId = connectionDraft.sourceNodeId;
+        const linkExists = links.some((link) => link.source === sourceId && link.target === targetNodeId);
+
+        if (!linkExists) {
+          setLinks((prev) => [
+            ...prev,
+            {
+              source: sourceId,
+              target: targetNodeId,
+              relation: 'linked',
+            },
+          ]);
+        }
+
         setConnectionDraft(null);
+        setActiveNodeId(targetNodeId);
+        setHoveredNodeId(targetNodeId);
+        setHoveredEdgeKey(null);
+        setContextMenu(null);
+        setConnectionForm(null);
+        setSelectedGroupId(null);
         return true;
       }
 
