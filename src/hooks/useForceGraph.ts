@@ -280,6 +280,57 @@ export const useForceGraph = ({
     if (almostZero) {
       return {
         sx: sourceCenterX,
+        sy: sourceCenterY,
+        tx: targetCenterX,
+        ty: targetCenterY,
+      };
+    }
+    const sourceEndpoint = computeRectEdgeIntersection(
+      sourceCenterX,
+      sourceCenterY,
+      source.width / 2,
+      source.height / 2,
+      dx,
+      dy
+    );
+    const targetEndpoint = computeRectEdgeIntersection(
+      targetCenterX,
+      targetCenterY,
+      target.width / 2,
+      target.height / 2,
+      -dx,
+      -dy
+    );
+    return {
+      sx: sourceEndpoint.x,
+      sy: sourceEndpoint.y,
+      tx: targetEndpoint.x,
+      ty: targetEndpoint.y,
+    };
+  };
+  const updateGroupLinkPositions = () => {
+    const selection = groupLinkSelectionRef.current;
+    if (!selection) {
+      return;
+    }
+    const geometry = groupGeometryRef.current;
+    selection.each(function positionLink(datum) {
+      const source = geometry[datum.sourceGroupId];
+      const target = geometry[datum.targetGroupId];
+      const line = d3.select<SVGLineElement, GroupLink>(this);
+      if (!source || !target) {
+        line.attr('visibility', 'hidden');
+        return;
+      }
+      const { sx, sy, tx, ty } = resolveGroupLinkSegment(source, target);
+      line
+        .attr('visibility', 'visible')
+        .attr('x1', sx)
+        .attr('y1', sy)
+        .attr('x2', tx)
+        .attr('y2', ty);
+    });
+  };
   const applyGroupLayout = (
     group: d3.Selection<SVGGElement, CanvasGroup, any, any>,
     datum: CanvasGroup
@@ -324,6 +375,13 @@ export const useForceGraph = ({
       .attr('y', (handle: { key: GroupResizeHandle; cursor: string }) =>
         computeHandlePosition(handle.key, datum.width, datum.height).y
       );
+    groupGeometryRef.current[datum.id] = {
+      x: datum.x,
+      y: datum.y,
+      width: datum.width,
+      height: datum.height,
+    };
+    groupPositionsRef.current[datum.id] = {
   };
   useEffect(() => {
     const svgElement = svgRef.current;
