@@ -526,6 +526,7 @@ const App = () => {
         return null;
       }
       return current;
+    });
     setNodeForm((current) => {
       if (current && current.mode === 'edit' && current.nodeId === nodeId) {
         return null;
@@ -573,20 +574,75 @@ const App = () => {
     setSelectedGroupId((current) => (current === groupId ? null : current));
     setHoveredGroupId((current) => (current === groupId ? null : current));
     setGroupForm((current) => (current && current.groupId === groupId ? null : current));
+    setGroupLinks((prev) =>
+      prev.filter((link) => link.sourceGroupId !== groupId && link.targetGroupId !== groupId)
+    );
+    setConnectionDraft((current) => {
+      if (current?.kind === 'group' && current.sourceGroupId === groupId) {
+        return null;
+      }
+      return current;
+    });
+    delete groupPositionsRef.current[groupId];
     setContextMenu((current) => {
       if (current && current.kind === 'group' && current.groupId === groupId) {
         return null;
       }
       return current;
     });
-  }, [setGroups, setContextMenu]);
+  }, [setGroups, setGroupLinks, groupPositionsRef, setConnectionDraft, setContextMenu]);
 
   const handleGroupHover = useCallback((groupId: string | null) => {
     setHoveredGroupId(groupId);
   }, []);
 
+  const handleGroupAuxClick = useCallback(
+    (_event: MouseEvent, group: CanvasGroup) => {
+      if (finalizeConnectionDraft({ kind: 'group', groupId: group.id })) {
+        return;
+      }
+
+      const sourcePosition =
+        groupPositionsRef.current[group.id] ?? {
+          x: group.x + group.width / 2,
+          y: group.y + group.height / 2,
+        };
+
+      setConnectionDraft({
+        kind: 'group',
+        sourceGroupId: group.id,
+        cursor: { x: sourcePosition.x, y: sourcePosition.y },
+      });
+      setSelectedGroupId(group.id);
+      setHoveredGroupId(group.id);
+      setActiveNodeId(null);
+      setHoveredNodeId(null);
+      setHoveredEdgeKey(null);
+      setContextMenu(null);
+      setConnectionForm(null);
+      setGroupForm(null);
+    },
+    [
+      finalizeConnectionDraft,
+      groupPositionsRef,
+      setConnectionDraft,
+      setSelectedGroupId,
+      setHoveredGroupId,
+      setActiveNodeId,
+      setHoveredNodeId,
+      setHoveredEdgeKey,
+      setContextMenu,
+      setConnectionForm,
+      setGroupForm,
+    ]
+  );
+
   const handleGroupSelect = useCallback(
     (groupId: string | null) => {
+      if (groupId && finalizeConnectionDraft({ kind: 'group', groupId })) {
+        return;
+      }
+
       setSelectedGroupId(groupId);
       if (groupId) {
         setActiveNodeId(null);
@@ -597,7 +653,7 @@ const App = () => {
         setGroupForm(null);
       }
     },
-    [setActiveNodeId, setNodeForm, setConnectionForm, setContextMenu, setGroupForm]
+    [finalizeConnectionDraft, setActiveNodeId, setNodeForm, setConnectionForm, setContextMenu, setGroupForm]
   );
 
   const openGroupEditor = useCallback(
@@ -700,8 +756,10 @@ const App = () => {
     svgRef,
     nodes,
     links,
+    groupLinks,
     groups,
     nodePositionsRef,
+    groupPositionsRef,
     zoomTransformRef,
     connectionDraft,
     onNodeHover: handleNodeHover,
@@ -728,6 +786,7 @@ const App = () => {
     onContextMenuDismiss: handleContextMenuDismiss,
     onGroupHover: handleGroupHover,
     onGroupSelect: handleGroupSelect,
+    onGroupAuxClick: handleGroupAuxClick,
     onGroupContextMenu: handleGroupContextMenu,
     onGroupDoubleClick: handleGroupDoubleClick,
     onGroupMove: handleGroupMove,
