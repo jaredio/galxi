@@ -15,16 +15,26 @@ import { accent, edgeBase, textSecondary } from '../constants/theme';
 import { makeEdgeKey, resolveAxis, shortenSegment } from '../lib/graph-utils';
 import type {
   CanvasGroup,
+  GroupLink,
+  GroupPositionMap,
   NetworkLink,
   NetworkNode,
   NodePositionMap,
   SimulationLink,
   SimulationNode,
 } from '../types/graph';
-type ConnectionDraft = {
-  sourceNodeId: string;
-  cursor: { x: number; y: number };
-} | null;
+type ConnectionDraft =
+  | {
+      kind: 'node';
+      sourceNodeId: string;
+      cursor: { x: number; y: number };
+    }
+  | {
+      kind: 'group';
+      sourceGroupId: string;
+      cursor: { x: number; y: number };
+    }
+  | null;
 type GroupResizeHandle =
   | 'top-left'
   | 'top'
@@ -144,6 +154,7 @@ type ForceGraphCallbacks = {
   onNodeContextMenu: (event: MouseEvent, node: SimulationNode) => void;
   onGroupHover: (groupId: string | null) => void;
   onGroupSelect: (groupId: string | null) => void;
+  onGroupAuxClick: (event: MouseEvent, group: CanvasGroup) => void;
   onGroupContextMenu: (event: MouseEvent, group: CanvasGroup) => void;
   onGroupDoubleClick: (group: CanvasGroup) => void;
   onGroupMove: (groupId: string, position: { x: number; y: number }) => void;
@@ -156,8 +167,10 @@ type UseForceGraphArgs = ForceGraphCallbacks & {
   svgRef: MutableRefObject<SVGSVGElement | null>;
   nodes: NetworkNode[];
   links: NetworkLink[];
+  groupLinks: GroupLink[];
   groups: CanvasGroup[];
   nodePositionsRef: MutableRefObject<NodePositionMap>;
+  groupPositionsRef: MutableRefObject<GroupPositionMap>;
   zoomTransformRef: MutableRefObject<ZoomTransform>;
   connectionDraft: ConnectionDraft;
   selectedGroupId: string | null;
@@ -168,8 +181,10 @@ export const useForceGraph = ({
   svgRef,
   nodes,
   links,
+  groupLinks,
   groups,
   nodePositionsRef,
+  groupPositionsRef,
   zoomTransformRef,
   connectionDraft,
   onNodeHover,
@@ -183,6 +198,7 @@ export const useForceGraph = ({
   onNodeContextMenu,
   onGroupHover,
   onGroupSelect,
+  onGroupAuxClick,
   onGroupContextMenu,
   onGroupDoubleClick,
   onGroupMove,
@@ -193,12 +209,14 @@ export const useForceGraph = ({
   const svgSelectionRef = useRef<d3.Selection<SVGSVGElement, any, any, any> | null>(null);
   const containerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const groupLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const groupLinkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const nodeLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkHitLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkLabelLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const draftLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const draftLineRef = useRef<d3.Selection<SVGLineElement, any, any, any> | null>(null);
+  const groupLinkSelectionRef = useRef<d3.Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null>(null);
   const groupSelectionRef = useRef<
     d3.Selection<SVGGElement, CanvasGroup, SVGGElement, unknown> | null
   >(null);
@@ -227,6 +245,41 @@ export const useForceGraph = ({
     x: number;
     y: number;
   } | null>(null);
+  const groupGeometryRef = useRef<Record<string, { x: number; y: number; width: number; height: number }>>({});
+  const computeRectEdgeIntersection = (
+    centerX: number,
+    centerY: number,
+    halfWidth: number,
+    halfHeight: number,
+    dx: number,
+    dy: number
+  ) => {
+    const epsilon = 1e-6;
+    const safeHalfWidth = Math.max(halfWidth, epsilon);
+    const safeHalfHeight = Math.max(halfHeight, epsilon);
+    const scale = Math.max(Math.abs(dx) / safeHalfWidth, Math.abs(dy) / safeHalfHeight);
+    if (!Number.isFinite(scale) || scale <= epsilon) {
+      return { x: centerX, y: centerY };
+    }
+    return {
+      x: centerX + dx / scale,
+      y: centerY + dy / scale,
+    };
+  };
+  const resolveGroupLinkSegment = (
+    source: { x: number; y: number; width: number; height: number },
+    target: { x: number; y: number; width: number; height: number }
+  ) => {
+    const sourceCenterX = source.x + source.width / 2;
+    const sourceCenterY = source.y + source.height / 2;
+    const targetCenterX = target.x + target.width / 2;
+    const targetCenterY = target.y + target.height / 2;
+    const dx = targetCenterX - sourceCenterX;
+    const dy = targetCenterY - sourceCenterY;
+    const almostZero = Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6;
+    if (almostZero) {
+      return {
+        sx: sourceCenterX,
   const applyGroupLayout = (
     group: d3.Selection<SVGGElement, CanvasGroup, any, any>,
     datum: CanvasGroup
