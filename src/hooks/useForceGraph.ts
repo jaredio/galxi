@@ -382,6 +382,10 @@ export const useForceGraph = ({
       height: datum.height,
     };
     groupPositionsRef.current[datum.id] = {
+      x: datum.x + datum.width / 2,
+      y: datum.y + datum.height / 2,
+    };
+    updateGroupLinkPositions();
   };
   useEffect(() => {
     const svgElement = svgRef.current;
@@ -401,12 +405,17 @@ export const useForceGraph = ({
     const container = svg.append('g').attr('class', 'graph-root');
     containerRef.current = container;
     const groupLayer = container.append('g').attr('class', 'group-layer');
+    const groupLinkLayer = container
+      .append('g')
+      .attr('class', 'group-link-layer')
+      .style('pointer-events', 'none');
     const linkHitLayer = container.append('g').attr('class', 'link-hit-layer');
     const linkLayer = container.append('g').attr('class', 'link-layer');
     const linkLabelLayer = container.append('g').attr('class', 'link-label-layer');
     const nodeLayer = container.append('g').attr('class', 'node-layer');
     const draftLayer = container.append('g').attr('class', 'draft-layer').style('pointer-events', 'none');
     groupLayerRef.current = groupLayer;
+    groupLinkLayerRef.current = groupLinkLayer;
     linkHitLayerRef.current = linkHitLayer;
     linkLayerRef.current = linkLayer;
     linkLabelLayerRef.current = linkLabelLayer;
@@ -652,6 +661,13 @@ export const useForceGraph = ({
         onContextMenuDismiss();
         onGroupSelect(datum.id);
       })
+      .on('auxclick', (event: MouseEvent, datum: CanvasGroup) => {
+        if (event.button === 1) {
+          event.preventDefault();
+          event.stopPropagation();
+          onGroupAuxClick(event, datum);
+        }
+      })
       .on('dblclick', (event: MouseEvent, datum: CanvasGroup) => {
         event.stopPropagation();
         onGroupDoubleClick(datum);
@@ -677,10 +693,43 @@ export const useForceGraph = ({
         ...args: unknown[]
       ) => void
     );
+    groupGeometryRef.current = {};
     typedGroupSelection.each(function applyGroupStyles(this: SVGGElement, datum: CanvasGroup) {
       const group = d3.select<SVGGElement, CanvasGroup>(this);
       applyGroupLayout(group, datum);
     });
+    const groupLinkLayer = groupLinkLayerRef.current;
+    if (groupLinkLayer) {
+      const availableGroupIds = new Set(groups.map((group) => group.id));
+      const sanitizedGroupLinks = groupLinks.filter(
+        (link) => availableGroupIds.has(link.sourceGroupId) && availableGroupIds.has(link.targetGroupId)
+      );
+      const groupLinkSelection = groupLinkLayer
+        .selectAll<SVGLineElement, GroupLink>('line.group-link')
+        .data(sanitizedGroupLinks, (datum) => `${datum.sourceGroupId}->${datum.targetGroupId}`)
+        .join(
+          (enter) =>
+            enter
+              .append('line')
+              .attr('class', 'group-link')
+              .attr('stroke-linecap', 'round')
+              .attr('visibility', 'hidden'),
+          (update) => update,
+          (exit) => exit.remove()
+        )
+        .attr('stroke', edgeBase)
+        .attr('stroke-width', 3.5)
+        .attr('opacity', 0.32);
+      groupLinkSelectionRef.current = groupLinkSelection as d3.Selection<
+        SVGLineElement,
+        GroupLink,
+        SVGGElement,
+        unknown
+      >;
+      updateGroupLinkPositions();
+    } else {
+      groupLinkSelectionRef.current = null;
+    }
     groupSelectionRef.current = typedGroupSelection;
     const simulation = d3
       .forceSimulation<SimulationNode>(simNodes)
@@ -981,8 +1030,10 @@ export const useForceGraph = ({
   }, [
     nodes,
     links,
+    groupLinks,
     groups,
     nodePositionsRef,
+    groupPositionsRef,
     onNodeHover,
     onNodeClick,
     onNodeAuxClick,
@@ -993,6 +1044,7 @@ export const useForceGraph = ({
     onNodeContextMenu,
     onGroupHover,
     onGroupSelect,
+    onGroupAuxClick,
     onGroupContextMenu,
     onGroupDoubleClick,
     onGroupMove,
@@ -1016,7 +1068,10 @@ export const useForceGraph = ({
       draftLine.attr('visibility', 'hidden');
       return;
     }
-    const sourcePosition = nodePositionsRef.current[connectionDraft.sourceNodeId];
+    const sourcePosition =
+      connectionDraft.kind === 'node'
+        ? nodePositionsRef.current[connectionDraft.sourceNodeId]
+        : groupPositionsRef.current[connectionDraft.sourceGroupId];
     if (!sourcePosition) {
       draftLine.attr('visibility', 'hidden');
       return;
@@ -1027,7 +1082,7 @@ export const useForceGraph = ({
       .attr('y1', sourcePosition.y ?? 0)
       .attr('x2', connectionDraft.cursor.x)
       .attr('y2', connectionDraft.cursor.y);
-  }, [connectionDraft, nodePositionsRef, nodes]);
+  }, [connectionDraft, groupPositionsRef, nodePositionsRef, nodes, groups]);
   const applyZoomScalar = (scalar: number) => {
     const svgElement = svgRef.current;
     const zoomBehaviour = zoomBehaviourRef.current;
@@ -1056,4 +1111,3 @@ export const useForceGraph = ({
     resetZoom,
   };
 };
-
