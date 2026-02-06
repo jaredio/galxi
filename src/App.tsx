@@ -400,6 +400,20 @@ const App = () => {
         if (created) {
           setPanelExpanded(false);
           setPanelGeometry((prev) => clampPanelGeometry(prev));
+          lastSyncedConnectionRef.current = {
+            kind: 'node',
+            key: linkKey,
+            relation: '',
+          };
+          setConnectionForm({
+            mode: 'edit',
+            kind: 'node',
+            linkKey,
+            relation: '',
+          });
+        } else {
+          setConnectionForm(null);
+        }
         return true;
       }
 
@@ -411,17 +425,20 @@ const App = () => {
         }
 
         const sourceGroupId = connectionDraft.sourceGroupId;
+        const linkKey = `${sourceGroupId}->${targetGroupId}`;
         const linkExists = groupLinks.some(
           (link) => link.sourceGroupId === sourceGroupId && link.targetGroupId === targetGroupId
         );
 
-        if (!linkExists) {
+        const created = !linkExists;
+
+        if (created) {
           setGroupLinks((prev) => [
             ...prev,
             {
               sourceGroupId,
               targetGroupId,
-              relation: 'linked',
+              relation: '',
             },
           ]);
         }
@@ -432,8 +449,25 @@ const App = () => {
         setActiveNodeId(null);
         setHoveredNodeId(null);
         setHoveredEdgeKey(null);
+        setHoveredGroupLinkKey(created ? linkKey : null);
         setContextMenu(null);
-        setConnectionForm(null);
+        if (created) {
+          setPanelExpanded(false);
+          setPanelGeometry((prev) => clampPanelGeometry(prev));
+          lastSyncedConnectionRef.current = {
+            kind: 'group',
+            key: linkKey,
+            relation: '',
+          };
+          setConnectionForm({
+            mode: 'edit',
+            kind: 'group',
+            linkKey,
+            relation: '',
+          });
+        } else {
+          setConnectionForm(null);
+        }
         return true;
       }
 
@@ -448,10 +482,14 @@ const App = () => {
       setActiveNodeId,
       setHoveredNodeId,
       setHoveredEdgeKey,
+      setHoveredGroupLinkKey,
       setContextMenu,
       setConnectionForm,
       setSelectedGroupId,
       setHoveredGroupId,
+      clampPanelGeometry,
+      setPanelGeometry,
+      setPanelExpanded,
     ]
   );
 
@@ -465,6 +503,7 @@ const App = () => {
       setActiveNodeId(node.id);
       setHoveredNodeId(node.id);
       setContextMenu(null);
+      setHoveredGroupLinkKey(null);
       setConnectionForm(null);
       setSelectedGroupId(null);
       setGroupForm(null);
@@ -490,6 +529,7 @@ const App = () => {
       setActiveNodeId(node.id);
       setHoveredNodeId(node.id);
       setContextMenu(null);
+      setHoveredGroupLinkKey(null);
       setConnectionForm(null);
       setSelectedGroupId(null);
       setGroupForm(null);
@@ -504,6 +544,7 @@ const App = () => {
     setActiveNodeId(node.id);
     setHoveredNodeId(node.id);
     setHoveredEdgeKey(null);
+    setHoveredGroupLinkKey(null);
     setConnectionForm(null);
     setSelectedGroupId(null);
     setGroupForm(null);
@@ -581,6 +622,7 @@ const App = () => {
     setActiveNodeId((current) => (current === nodeId ? null : current));
     setHoveredNodeId((current) => (current === nodeId ? null : current));
     setHoveredEdgeKey(null);
+    setHoveredGroupLinkKey(null);
     setContextMenu(null);
     setConnectionForm(null);
   }, []);
@@ -598,7 +640,7 @@ const App = () => {
     (edgeKey: string) => {
       setLinks((prev) => prev.filter((link) => makeLinkKey(link) !== edgeKey));
       setHoveredEdgeKey((current) => (current === edgeKey ? null : current));
-      setConnectionForm((current) => (current?.linkKey === edgeKey ? null : current));
+      setConnectionForm((current) => (current?.kind === 'node' && current.linkKey === edgeKey ? null : current));
       setContextMenu((current) => {
         if (current && current.kind === 'connection' && current.edgeKey === edgeKey) {
           return null;
@@ -607,6 +649,17 @@ const App = () => {
       });
     },
     [setLinks]
+  );
+
+  const removeGroupConnectionByKey = useCallback(
+    (linkKey: string) => {
+      setGroupLinks((prev) => prev.filter((link) => makeGroupLinkKey(link) !== linkKey));
+      setHoveredGroupLinkKey((current) => (current === linkKey ? null : current));
+      setConnectionForm((current) =>
+        current?.kind === 'group' && current.linkKey === linkKey ? null : current
+      );
+      setContextMenu((current) => {
+        if (current && current.kind === 'group-connection' && current.linkKey === linkKey) {
   );
 
   const updateGroupById = useCallback((groupId: string, updater: (group: CanvasGroup) => CanvasGroup) => {
