@@ -27,9 +27,18 @@ import { nodeTypeOptions } from './constants/nodeOptions';
 import type { TabId } from './constants/tabs';
 import { accent, applyTheme, baseTheme, edgeBase, textPrimary, textSecondary } from './constants/theme';
 import { useForceGraph } from './hooks/useForceGraph';
-import { linkTouchesNode, makeEdgeKey, makeLinkKey, resolveAxis, resolveId, shortenSegment } from './lib/graph-utils';
+import {
+  linkTouchesNode,
+  makeEdgeKey,
+  makeGroupLinkKey,
+  makeLinkKey,
+  resolveAxis,
+  resolveId,
+  shortenSegment,
+} from './lib/graph-utils';
 import type {
   CanvasGroup,
+  GroupLink,
   GroupPositionMap,
   GroupType,
   NodePositionMap,
@@ -61,6 +70,13 @@ type ConnectionContextMenuState = {
   edgeKey: string;
 };
 
+type GroupConnectionContextMenuState = {
+  kind: 'group-connection';
+  screenX: number;
+  screenY: number;
+  linkKey: string;
+};
+
 type GroupContextMenuState = {
   kind: 'group';
   screenX: number;
@@ -72,6 +88,7 @@ type ContextMenuState =
   | CanvasContextMenuState
   | NodeContextMenuState
   | ConnectionContextMenuState
+  | GroupConnectionContextMenuState
   | GroupContextMenuState;
 
 type NodeFormState =
@@ -120,11 +137,19 @@ const groupDraftPresets: Record<GroupDraftType, { title: string }> = {
 };
 
 type UtilityToastState = { id: number; message: string };
-type ConnectionFormState = {
-  mode: 'edit';
-  linkKey: string;
-  relation: string;
-};
+type ConnectionFormState =
+  | {
+      mode: 'edit';
+      kind: 'node';
+      linkKey: string;
+      relation: string;
+    }
+  | {
+      mode: 'edit';
+      kind: 'group';
+      linkKey: string;
+      relation: string;
+    };
 const createNodeId = () =>
   typeof globalThis.crypto?.randomUUID === 'function'
     ? globalThis.crypto.randomUUID()
@@ -154,6 +179,7 @@ const App = () => {
   const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [hoveredEdgeKey, setHoveredEdgeKey] = useState<string | null>(null);
+  const [hoveredGroupLinkKey, setHoveredGroupLinkKey] = useState<string | null>(null);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
@@ -183,6 +209,11 @@ const App = () => {
   const [panelExpanded, setPanelExpanded] = useState(false);
   const [utilityToast, setUtilityToast] = useState<UtilityToastState | null>(null);
   const [connectionForm, setConnectionForm] = useState<ConnectionFormState | null>(null);
+  const lastSyncedConnectionRef = useRef<{
+    kind: ConnectionFormState['kind'];
+    key: string;
+    relation: string;
+  } | null>(null);
 
   useEffect(() => {
     applyTheme(baseTheme);
@@ -224,11 +255,18 @@ const App = () => {
     if (!connectionForm) {
       return;
     }
-    const exists = links.some((link) => makeLinkKey(link) === connectionForm.linkKey);
+    if (connectionForm.kind === 'node') {
+      const exists = links.some((link) => makeLinkKey(link) === connectionForm.linkKey);
+      if (!exists) {
+        setConnectionForm(null);
+      }
+      return;
+    }
+    const exists = groupLinks.some((link) => makeGroupLinkKey(link) === connectionForm.linkKey);
     if (!exists) {
       setConnectionForm(null);
     }
-  }, [connectionForm, links]);
+  }, [connectionForm, links, groupLinks]);
 
   useEffect(() => {
     if (!utilityToast) {
@@ -314,6 +352,7 @@ const App = () => {
     setActiveNodeId(null);
     setHoveredNodeId(null);
     setHoveredEdgeKey(null);
+    setHoveredGroupLinkKey(null);
     setContextMenu(null);
     setConnectionForm(null);
     setSelectedGroupId(null);
@@ -335,15 +374,17 @@ const App = () => {
         }
 
         const sourceId = connectionDraft.sourceNodeId;
+        const linkKey = `${sourceId}->${targetNodeId}`;
         const linkExists = links.some((link) => link.source === sourceId && link.target === targetNodeId);
+        const created = !linkExists;
 
-        if (!linkExists) {
+        if (created) {
           setLinks((prev) => [
             ...prev,
             {
               source: sourceId,
               target: targetNodeId,
-              relation: 'linked',
+              relation: '',
             },
           ]);
         }
@@ -351,11 +392,14 @@ const App = () => {
         setConnectionDraft(null);
         setActiveNodeId(targetNodeId);
         setHoveredNodeId(targetNodeId);
-        setHoveredEdgeKey(null);
+        setHoveredEdgeKey(created ? linkKey : null);
+        setHoveredGroupLinkKey(null);
         setContextMenu(null);
-        setConnectionForm(null);
         setSelectedGroupId(null);
         setHoveredGroupId(null);
+        if (created) {
+          setPanelExpanded(false);
+          setPanelGeometry((prev) => clampPanelGeometry(prev));
         return true;
       }
 
