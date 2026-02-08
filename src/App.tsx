@@ -860,6 +860,7 @@ const App = () => {
       setNodeForm,
       setConnectionForm,
       setHoveredEdgeKey,
+      setHoveredGroupLinkKey,
     ]
   );
 
@@ -914,6 +915,7 @@ const App = () => {
     groupPositionsRef,
     zoomTransformRef,
     connectionDraft,
+    hoveredGroupLinkKey,
     onNodeHover: handleNodeHover,
     onNodeClick: handleNodeClick,
     onNodeDoubleClick: openEditNodeForm,
@@ -925,6 +927,7 @@ const App = () => {
       const edgeKey = makeEdgeKey(link);
       setConnectionDraft(null);
       setActiveNodeId(null);
+       setHoveredGroupLinkKey(null);
       setConnectionForm(null);
       setHoveredEdgeKey(edgeKey);
       setContextMenu({
@@ -934,6 +937,8 @@ const App = () => {
         edgeKey,
       });
     },
+    onGroupLinkHover: handleGroupLinkHover,
+    onGroupLinkContextMenu: handleGroupLinkContextMenu,
     onCanvasClick: handleCanvasBackgroundClick,
     onContextMenuDismiss: handleContextMenuDismiss,
     onGroupHover: handleGroupHover,
@@ -984,6 +989,7 @@ const App = () => {
       setActiveNodeId(null);
       setHoveredNodeId(null);
       setHoveredEdgeKey(null);
+      setHoveredGroupLinkKey(null);
       setContextMenu({
         kind: 'canvas',
         screenX: event.clientX,
@@ -1091,28 +1097,65 @@ const App = () => {
     setGroupFormValues((prev) => ({ ...prev, type: value }));
   }, []);
 
-  const connectionEditorLink = useMemo(() => {
+  const connectionEditorSelection = useMemo(() => {
     if (!connectionForm) {
       return null;
     }
-    return links.find((link) => makeLinkKey(link) === connectionForm.linkKey) ?? null;
-  }, [connectionForm, links]);
-
-  const connectionEditorSource = useMemo(() => {
-    if (!connectionEditorLink) {
+    if (connectionForm.kind === 'node') {
+      const link = links.find((candidate) => makeLinkKey(candidate) === connectionForm.linkKey);
+      if (!link) {
+        return null;
+      }
+      const source = nodes.find((node) => node.id === link.source);
+      const target = nodes.find((node) => node.id === link.target);
+      return {
+        kind: 'node' as const,
+        key: makeLinkKey(link),
+        relation: link.relation,
+        source: source
+          ? { kind: 'node' as const, id: source.id, label: source.label, type: source.type }
+          : null,
+        target: target
+          ? { kind: 'node' as const, id: target.id, label: target.label, type: target.type }
+          : null,
+      };
+    }
+    const link = groupLinks.find((candidate) => makeGroupLinkKey(candidate) === connectionForm.linkKey);
+    if (!link) {
       return null;
     }
-    const source = nodes.find((node) => node.id === connectionEditorLink.source);
-    return source ? { id: source.id, label: source.label, type: source.type } : null;
-  }, [connectionEditorLink, nodes]);
+    const sourceGroup = groups.find((group) => group.id === link.sourceGroupId);
+    const targetGroup = groups.find((group) => group.id === link.targetGroupId);
+    return {
+      kind: 'group' as const,
+      key: makeGroupLinkKey(link),
+      relation: link.relation,
+      source: sourceGroup
+        ? { kind: 'group' as const, id: sourceGroup.id, label: sourceGroup.title, type: sourceGroup.type }
+        : null,
+      target: targetGroup
+        ? { kind: 'group' as const, id: targetGroup.id, label: targetGroup.title, type: targetGroup.type }
+        : null,
+    };
+  }, [connectionForm, links, groupLinks, nodes, groups]);
 
-  const connectionEditorTarget = useMemo(() => {
-    if (!connectionEditorLink) {
-      return null;
+  const connectionEditorSourceOpen = useMemo<(() => void) | undefined>(() => {
+    const source = connectionEditorSelection?.source;
+    if (!source) {
+      return undefined;
     }
-    const target = nodes.find((node) => node.id === connectionEditorLink.target);
-    return target ? { id: target.id, label: target.label, type: target.type } : null;
-  }, [connectionEditorLink, nodes]);
+    if (source.kind === 'node') {
+      const { id } = source;
+      return () => openNodeEditorById(id);
+    }
+    const { id } = source;
+    return () => openGroupEditor(id);
+  }, [connectionEditorSelection, openGroupEditor, openNodeEditorById]);
+
+  const connectionEditorTargetOpen = useMemo<(() => void) | undefined>(() => {
+    const target = connectionEditorSelection?.target;
+    if (!target) {
+      return undefined;
 
   useEffect(() => {
     if (!connectionEditorLink) {
