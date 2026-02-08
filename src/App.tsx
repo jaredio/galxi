@@ -660,6 +660,12 @@ const App = () => {
       );
       setContextMenu((current) => {
         if (current && current.kind === 'group-connection' && current.linkKey === linkKey) {
+          return null;
+        }
+        return current;
+      });
+    },
+    [setGroupLinks]
   );
 
   const updateGroupById = useCallback((groupId: string, updater: (group: CanvasGroup) => CanvasGroup) => {
@@ -680,6 +686,7 @@ const App = () => {
       }
       return current;
     });
+    setHoveredGroupLinkKey(null);
     delete groupPositionsRef.current[groupId];
     setContextMenu((current) => {
       if (current && current.kind === 'group' && current.groupId === groupId) {
@@ -687,11 +694,45 @@ const App = () => {
       }
       return current;
     });
-  }, [setGroups, setGroupLinks, groupPositionsRef, setConnectionDraft, setContextMenu]);
+  }, [setGroups, setGroupLinks, groupPositionsRef, setConnectionDraft, setHoveredGroupLinkKey, setContextMenu]);
 
   const handleGroupHover = useCallback((groupId: string | null) => {
     setHoveredGroupId(groupId);
   }, []);
+
+  const handleGroupLinkHover = useCallback((linkKey: string | null) => {
+    setHoveredGroupLinkKey(linkKey);
+  }, []);
+
+  const handleGroupLinkContextMenu = useCallback(
+    (event: MouseEvent, link: GroupLink) => {
+      const linkKey = makeGroupLinkKey(link);
+      setConnectionDraft(null);
+      setActiveNodeId(null);
+      setHoveredNodeId(null);
+      setHoveredEdgeKey(null);
+      setSelectedGroupId(null);
+      setHoveredGroupId(null);
+      setConnectionForm(null);
+      setHoveredGroupLinkKey(linkKey);
+      setContextMenu({
+        kind: 'group-connection',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        linkKey,
+      });
+    },
+    [
+      setConnectionDraft,
+      setActiveNodeId,
+      setHoveredNodeId,
+      setHoveredEdgeKey,
+      setSelectedGroupId,
+      setHoveredGroupId,
+      setConnectionForm,
+      setContextMenu,
+    ]
+  );
 
   const handleGroupAuxClick = useCallback(
     (_event: MouseEvent, group: CanvasGroup) => {
@@ -715,6 +756,7 @@ const App = () => {
       setActiveNodeId(null);
       setHoveredNodeId(null);
       setHoveredEdgeKey(null);
+      setHoveredGroupLinkKey(null);
       setContextMenu(null);
       setConnectionForm(null);
       setGroupForm(null);
@@ -728,6 +770,7 @@ const App = () => {
       setActiveNodeId,
       setHoveredNodeId,
       setHoveredEdgeKey,
+      setHoveredGroupLinkKey,
       setContextMenu,
       setConnectionForm,
       setGroupForm,
@@ -746,11 +789,22 @@ const App = () => {
         setNodeForm(null);
         setConnectionForm(null);
         setContextMenu(null);
+        setHoveredEdgeKey(null);
+        setHoveredGroupLinkKey(null);
       } else {
         setGroupForm(null);
       }
     },
-    [finalizeConnectionDraft, setActiveNodeId, setNodeForm, setConnectionForm, setContextMenu, setGroupForm]
+    [
+      finalizeConnectionDraft,
+      setActiveNodeId,
+      setNodeForm,
+      setConnectionForm,
+      setContextMenu,
+      setHoveredEdgeKey,
+      setHoveredGroupLinkKey,
+      setGroupForm,
+    ]
   );
 
   const openGroupEditor = useCallback(
@@ -796,6 +850,7 @@ const App = () => {
       setNodeForm(null);
       setConnectionForm(null);
       setHoveredEdgeKey(null);
+      setHoveredGroupLinkKey(null);
     },
     [
       setContextMenu,
