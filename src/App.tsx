@@ -1219,19 +1219,29 @@ const App = () => {
         if (!target) {
           return;
         }
+        setGroupForm(null);
+        setConnectionForm({
+          mode: 'edit',
+          kind: 'group',
+          linkKey,
+          relation: target.relation,
+        });
+        setHoveredEdgeKey(null);
+        setHoveredGroupLinkKey(linkKey);
       }
-      setNodeForm(null);
-      setConnectionForm({
-        mode: 'edit',
-        linkKey: edgeKey,
-        relation: target.relation,
-      });
-      setHoveredEdgeKey(edgeKey);
       handleContextMenuDismiss();
       setPanelExpanded(false);
       setPanelGeometry((prev) => clampPanelGeometry(prev));
     },
-    [clampPanelGeometry, handleContextMenuDismiss, links]
+    [
+      links,
+      groupLinks,
+      handleContextMenuDismiss,
+      clampPanelGeometry,
+      setPanelGeometry,
+      setNodeForm,
+      setGroupForm,
+    ]
   );
 
   const handleConnectionFormRelationChange = useCallback((value: string) => {
@@ -1239,8 +1249,17 @@ const App = () => {
   }, []);
 
   const handleConnectionFormClose = useCallback(() => {
+    const selection = connectionEditorSelection;
     setConnectionForm(null);
-  }, []);
+    if (!selection || selection.relation.trim().length > 0) {
+      return;
+    }
+    if (selection.kind === 'node') {
+      removeConnectionByKey(selection.key);
+    } else {
+      removeGroupConnectionByKey(selection.key);
+    }
+  }, [connectionEditorSelection, removeConnectionByKey, removeGroupConnectionByKey]);
 
   const handleConnectionFormSubmit = useCallback(() => {
     setConnectionForm((current) => {
@@ -1248,14 +1267,26 @@ const App = () => {
         return current;
       }
       const nextRelation = current.relation.trim();
-      setLinks((prev) =>
-        prev.map((link) =>
-          makeLinkKey(link) === current.linkKey ? { ...link, relation: nextRelation } : link
-        )
-      );
+      if (nextRelation.length === 0) {
+        showUtilityToast('Relation name is required.');
+        return current;
+      }
+      if (current.kind === 'node') {
+        setLinks((prev) =>
+          prev.map((link) =>
+            makeLinkKey(link) === current.linkKey ? { ...link, relation: nextRelation } : link
+          )
+        );
+      } else {
+        setGroupLinks((prev) =>
+          prev.map((link) =>
+            makeGroupLinkKey(link) === current.linkKey ? { ...link, relation: nextRelation } : link
+          )
+        );
+      }
       return null;
     });
-  }, [setLinks]);
+  }, [setLinks, setGroupLinks, showUtilityToast]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -1269,9 +1300,10 @@ const App = () => {
           setNodeForm(null);
           return;
         }
-        if (contextMenu) {
-          handleContextMenuDismiss();
-          return;
+      if (contextMenu) {
+        handleContextMenuDismiss();
+        return;
+      }
         }
         setActiveNodeId(null);
         setHoveredNodeId(null);
