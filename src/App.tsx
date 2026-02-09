@@ -1156,28 +1156,69 @@ const App = () => {
     const target = connectionEditorSelection?.target;
     if (!target) {
       return undefined;
+    }
+    if (target.kind === 'node') {
+      const { id } = target;
+      return () => openNodeEditorById(id);
+    }
+    const { id } = target;
+    return () => openGroupEditor(id);
+  }, [connectionEditorSelection, openGroupEditor, openNodeEditorById]);
 
   useEffect(() => {
-    if (!connectionEditorLink) {
+    if (!connectionEditorSelection) {
+      lastSyncedConnectionRef.current = null;
       return;
     }
+    const nextSignature = {
+      kind: connectionEditorSelection.kind,
+      key: connectionEditorSelection.key,
+      relation: connectionEditorSelection.relation,
+    };
+    const previousSignature = lastSyncedConnectionRef.current;
+    if (
+      previousSignature &&
+      previousSignature.kind === nextSignature.kind &&
+      previousSignature.key === nextSignature.key &&
+      previousSignature.relation === nextSignature.relation
+    ) {
+      return;
+    }
+    lastSyncedConnectionRef.current = nextSignature;
     setConnectionForm((current) => {
-      if (!current) {
+      if (
+        !current ||
+        current.kind !== nextSignature.kind ||
+        current.linkKey !== nextSignature.key ||
+        current.relation === nextSignature.relation
+      ) {
         return current;
       }
-      const edgeKey = makeLinkKey(connectionEditorLink);
-      if (current.linkKey !== edgeKey || current.relation === connectionEditorLink.relation) {
-        return current;
-      }
-      return { ...current, relation: connectionEditorLink.relation };
+      return { ...current, relation: nextSignature.relation };
     });
-  }, [connectionEditorLink]);
+  }, [connectionEditorSelection]);
 
   const openConnectionEditorByKey = useCallback(
-    (edgeKey: string) => {
-      const target = links.find((link) => makeLinkKey(link) === edgeKey);
-      if (!target) {
-        return;
+    (linkKey: string, kind: ConnectionFormState['kind']) => {
+      if (kind === 'node') {
+        const target = links.find((link) => makeLinkKey(link) === linkKey);
+        if (!target) {
+          return;
+        }
+        setNodeForm(null);
+        setConnectionForm({
+          mode: 'edit',
+          kind: 'node',
+          linkKey,
+          relation: target.relation,
+        });
+        setHoveredGroupLinkKey(null);
+        setHoveredEdgeKey(linkKey);
+      } else {
+        const target = groupLinks.find((link) => makeGroupLinkKey(link) === linkKey);
+        if (!target) {
+          return;
+        }
       }
       setNodeForm(null);
       setConnectionForm({
