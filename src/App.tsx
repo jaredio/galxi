@@ -1304,21 +1304,25 @@ const App = () => {
         handleContextMenuDismiss();
         return;
       }
-        }
-        setActiveNodeId(null);
-        setHoveredNodeId(null);
-        setHoveredEdgeKey(null);
-      }
+      setActiveNodeId(null);
+      setHoveredNodeId(null);
+      setHoveredEdgeKey(null);
+      setHoveredGroupLinkKey(null);
+    }
 
-      if (connectionForm) {
-        if (event.key === 'Delete' && connectionEditorLink) {
-          event.preventDefault();
+    if (connectionForm) {
+      if (event.key === 'Delete' && connectionEditorSelection) {
+        event.preventDefault();
+        if (connectionForm.kind === 'node') {
           removeConnectionByKey(connectionForm.linkKey);
-          return;
+        } else {
+          removeGroupConnectionByKey(connectionForm.linkKey);
         }
-        if (event.key === 'Enter' && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
-          event.preventDefault();
-          handleConnectionFormSubmit();
+        return;
+      }
+      if (event.key === 'Enter' && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        handleConnectionFormSubmit();
           return;
         }
         return;
@@ -1368,7 +1372,7 @@ const App = () => {
   }, [
     activeNodeId,
     connectionDraft,
-    connectionEditorLink,
+    connectionEditorSelection,
     connectionForm,
     contextMenu,
     handleContextMenuDismiss,
@@ -1376,6 +1380,7 @@ const App = () => {
     nodeForm,
     nodes,
     removeConnectionByKey,
+    removeGroupConnectionByKey,
     removeNodeById,
   ]);
 
@@ -1669,7 +1674,7 @@ const App = () => {
           id: 'edit-connection',
           label: 'Edit connection',
           icon: <EditIcon />,
-          onSelect: () => openConnectionEditorByKey(contextMenu.edgeKey),
+          onSelect: () => openConnectionEditorByKey(contextMenu.edgeKey, 'node'),
         },
         {
           id: 'delete-connection',
@@ -1677,6 +1682,24 @@ const App = () => {
           icon: <TrashIcon />,
           tone: 'danger' as const,
           onSelect: () => removeConnectionByKey(contextMenu.edgeKey),
+        },
+      ];
+    }
+
+    if (contextMenu.kind === 'group-connection') {
+      return [
+        {
+          id: 'edit-group-connection',
+          label: 'Edit group link',
+          icon: <EditIcon />,
+          onSelect: () => openConnectionEditorByKey(contextMenu.linkKey, 'group'),
+        },
+        {
+          id: 'delete-group-connection',
+          label: 'Delete group link',
+          icon: <TrashIcon />,
+          tone: 'danger' as const,
+          onSelect: () => removeGroupConnectionByKey(contextMenu.linkKey),
         },
       ];
     }
@@ -1720,6 +1743,7 @@ const App = () => {
     openConnectionEditorByKey,
     openNodeEditorById,
     removeConnectionByKey,
+    removeGroupConnectionByKey,
     removeNodeById,
     openGroupEditor,
     removeGroupById,
@@ -1820,21 +1844,21 @@ const App = () => {
         />
       )}
 
-      {!nodeForm && connectionForm && connectionEditorLink && (
+      {!nodeForm && connectionForm && connectionEditorSelection && (
         <ConnectionEditorPanel
           relation={connectionForm.relation}
           onRelationChange={handleConnectionFormRelationChange}
           onSubmit={handleConnectionFormSubmit}
           onClose={handleConnectionFormClose}
-          onDelete={() => removeConnectionByKey(connectionForm.linkKey)}
-          sourceNode={connectionEditorSource}
-          targetNode={connectionEditorTarget}
-          onOpenSourceNode={
-            connectionEditorSource ? () => openNodeEditorById(connectionEditorSource.id) : undefined
+          onDelete={() =>
+            connectionForm.kind === 'node'
+              ? removeConnectionByKey(connectionForm.linkKey)
+              : removeGroupConnectionByKey(connectionForm.linkKey)
           }
-          onOpenTargetNode={
-            connectionEditorTarget ? () => openNodeEditorById(connectionEditorTarget.id) : undefined
-          }
+          sourceEndpoint={connectionEditorSelection.source}
+          targetEndpoint={connectionEditorSelection.target}
+          onOpenSourceEndpoint={connectionEditorSourceOpen}
+          onOpenTargetEndpoint={connectionEditorTargetOpen}
           position={{ x: panelGeometry.x, y: panelGeometry.y }}
           size={{ width: panelGeometry.width, height: panelGeometry.height }}
           onMove={handlePanelMove}
