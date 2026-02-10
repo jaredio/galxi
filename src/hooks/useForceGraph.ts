@@ -12,7 +12,7 @@ import {
 import { getGroupIcon } from '../constants/groupIcons';
 import { getNodeIcon } from '../constants/nodeIcons';
 import { accent, edgeBase, textSecondary } from '../constants/theme';
-import { makeEdgeKey, resolveAxis, shortenSegment } from '../lib/graph-utils';
+import { makeEdgeKey, makeGroupLinkKey, resolveAxis, shortenSegment } from '../lib/graph-utils';
 import type {
   CanvasGroup,
   GroupLink,
@@ -153,6 +153,8 @@ type ForceGraphCallbacks = {
   onContextMenuDismiss: () => void;
   onNodeContextMenu: (event: MouseEvent, node: SimulationNode) => void;
   onGroupHover: (groupId: string | null) => void;
+  onGroupLinkHover: (linkKey: string | null) => void;
+  onGroupLinkContextMenu: (event: MouseEvent, link: GroupLink) => void;
   onGroupSelect: (groupId: string | null) => void;
   onGroupAuxClick: (event: MouseEvent, group: CanvasGroup) => void;
   onGroupContextMenu: (event: MouseEvent, group: CanvasGroup) => void;
@@ -173,6 +175,7 @@ type UseForceGraphArgs = ForceGraphCallbacks & {
   groupPositionsRef: MutableRefObject<GroupPositionMap>;
   zoomTransformRef: MutableRefObject<ZoomTransform>;
   connectionDraft: ConnectionDraft;
+  hoveredGroupLinkKey: string | null;
   selectedGroupId: string | null;
   hoveredGroupId: string | null;
 };
@@ -187,6 +190,7 @@ export const useForceGraph = ({
   groupPositionsRef,
   zoomTransformRef,
   connectionDraft,
+  hoveredGroupLinkKey,
   onNodeHover,
   onNodeClick,
   onNodeDoubleClick,
@@ -197,6 +201,8 @@ export const useForceGraph = ({
   onContextMenuDismiss,
   onNodeContextMenu,
   onGroupHover,
+  onGroupLinkHover,
+  onGroupLinkContextMenu,
   onGroupSelect,
   onGroupAuxClick,
   onGroupContextMenu,
@@ -210,6 +216,7 @@ export const useForceGraph = ({
   const containerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const groupLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const groupLinkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const groupLinkHitLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const nodeLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkHitLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const linkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
@@ -217,6 +224,7 @@ export const useForceGraph = ({
   const draftLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const draftLineRef = useRef<d3.Selection<SVGLineElement, any, any, any> | null>(null);
   const groupLinkSelectionRef = useRef<d3.Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null>(null);
+  const groupLinkHitSelectionRef = useRef<d3.Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null>(null);
   const groupSelectionRef = useRef<
     d3.Selection<SVGGElement, CanvasGroup, SVGGElement, unknown> | null
   >(null);
@@ -309,27 +317,32 @@ export const useForceGraph = ({
     };
   };
   const updateGroupLinkPositions = () => {
-    const selection = groupLinkSelectionRef.current;
-    if (!selection) {
-      return;
-    }
     const geometry = groupGeometryRef.current;
-    selection.each(function positionLink(datum) {
-      const source = geometry[datum.sourceGroupId];
-      const target = geometry[datum.targetGroupId];
-      const line = d3.select<SVGLineElement, GroupLink>(this);
-      if (!source || !target) {
-        line.attr('visibility', 'hidden');
+    const positionSelection = (
+      selection: d3.Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null
+    ) => {
+      if (!selection) {
         return;
       }
-      const { sx, sy, tx, ty } = resolveGroupLinkSegment(source, target);
-      line
-        .attr('visibility', 'visible')
-        .attr('x1', sx)
-        .attr('y1', sy)
-        .attr('x2', tx)
-        .attr('y2', ty);
-    });
+      selection.each(function positionLink(datum) {
+        const source = geometry[datum.sourceGroupId];
+        const target = geometry[datum.targetGroupId];
+        const line = d3.select<SVGLineElement, GroupLink>(this);
+        if (!source || !target) {
+          line.attr('visibility', 'hidden');
+          return;
+        }
+        const { sx, sy, tx, ty } = resolveGroupLinkSegment(source, target);
+        line
+          .attr('visibility', 'visible')
+          .attr('x1', sx)
+          .attr('y1', sy)
+          .attr('x2', tx)
+          .attr('y2', ty);
+      });
+    };
+    positionSelection(groupLinkSelectionRef.current);
+    positionSelection(groupLinkHitSelectionRef.current);
   };
   const applyGroupLayout = (
     group: d3.Selection<SVGGElement, CanvasGroup, any, any>,
@@ -402,14 +415,14 @@ export const useForceGraph = ({
       svg.attr('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
     };
     updateViewBox();
-    const container = svg.append('g').attr('class', 'graph-root');
-    containerRef.current = container;
-    const groupLayer = container.append('g').attr('class', 'group-layer');
-    const groupLinkLayer = container
-      .append('g')
-      .attr('class', 'group-link-layer')
-      .style('pointer-events', 'none');
-    const linkHitLayer = container.append('g').attr('class', 'link-hit-layer');
+  const container = svg.append('g').attr('class', 'graph-root');
+  containerRef.current = container;
+  const groupLayer = container.append('g').attr('class', 'group-layer');
+  const groupLinkLayer = container
+    .append('g')
+    .attr('class', 'group-link-layer')
+    .style('pointer-events', 'none');
+  const groupLinkHitLayer = container.append('g').attr('class', 'group-link-hit-layer');
     const linkLayer = container.append('g').attr('class', 'link-layer');
     const linkLabelLayer = container.append('g').attr('class', 'link-label-layer');
     const nodeLayer = container.append('g').attr('class', 'node-layer');
