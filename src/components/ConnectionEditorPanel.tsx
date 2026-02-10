@@ -205,6 +205,36 @@ export const ConnectionEditorPanel = ({
     if (!targetEndpoint) {
       return null;
     }
+    return targetEndpoint.kind === 'node'
+      ? getNodeIcon(targetEndpoint.type)
+      : getGroupIcon(targetEndpoint.type);
+  }, [targetEndpoint]);
+  const sourceTypeLabel = useMemo(() => {
+    if (!sourceEndpoint) {
+      return 'Unknown';
+    }
+    if (sourceEndpoint.kind === 'node') {
+      return nodeTypeLabelMap[sourceEndpoint.type] ?? sourceEndpoint.type;
+    }
+    return groupTypeLabelMap[sourceEndpoint.type] ?? sourceEndpoint.type;
+  }, [sourceEndpoint]);
+  const targetTypeLabel = useMemo(() => {
+    if (!targetEndpoint) {
+      return 'Unknown';
+    }
+    if (targetEndpoint.kind === 'node') {
+      return nodeTypeLabelMap[targetEndpoint.type] ?? targetEndpoint.type;
+    }
+    return groupTypeLabelMap[targetEndpoint.type] ?? targetEndpoint.type;
+  }, [targetEndpoint]);
+  const resolveDisplayLabel = useCallback((endpoint: ConnectionEndpoint | null) => {
+    if (!endpoint) {
+      return 'Unknown';
+    }
+    return endpoint.label || endpoint.id || 'Unknown';
+  }, []);
+  const sourceDisplayLabel = resolveDisplayLabel(sourceEndpoint);
+  const targetDisplayLabel = resolveDisplayLabel(targetEndpoint);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -239,7 +269,7 @@ export const ConnectionEditorPanel = ({
           <div className="node-editor-title-text">
             <h2>Connection</h2>
             <span className="node-editor-eyebrow">
-              {sourceNode?.label ?? sourceNode?.id ?? 'Unknown'} → {targetNode?.label ?? targetNode?.id ?? 'Unknown'}
+              {sourceDisplayLabel} {'->'} {targetDisplayLabel}
             </span>
           </div>
         </div>
@@ -254,27 +284,27 @@ export const ConnectionEditorPanel = ({
             <button
               type="button"
               className="connection-node-chip"
-              onClick={onOpenSourceNode}
-              disabled={!onOpenSourceNode}
+              onClick={onOpenSourceEndpoint}
+              disabled={!onOpenSourceEndpoint}
             >
               {sourceIcon ? <img src={sourceIcon} alt="" /> : <span className="connection-node-initial">?</span>}
               <span className="connection-node-text">
-                <strong>{sourceNode?.label ?? 'Unknown node'}</strong>
+                <strong>{sourceDisplayLabel}</strong>
                 <small>{sourceTypeLabel}</small>
               </span>
             </button>
             <span className="connection-route-arrow" aria-hidden="true">
-              →
+              {'->'}
             </span>
             <button
               type="button"
               className="connection-node-chip"
-              onClick={onOpenTargetNode}
-              disabled={!onOpenTargetNode}
+              onClick={onOpenTargetEndpoint}
+              disabled={!onOpenTargetEndpoint}
             >
               {targetIcon ? <img src={targetIcon} alt="" /> : <span className="connection-node-initial">?</span>}
               <span className="connection-node-text">
-                <strong>{targetNode?.label ?? 'Unknown node'}</strong>
+                <strong>{targetDisplayLabel}</strong>
                 <small>{targetTypeLabel}</small>
               </span>
             </button>
@@ -300,11 +330,11 @@ export const ConnectionEditorPanel = ({
           <div className="connection-editor-metadata">
             <div>
               <span className="connection-editor-meta-label">Source ID</span>
-              <span className="connection-editor-meta-value">{sourceNode?.id ?? 'Unknown'}</span>
+              <span className="connection-editor-meta-value">{sourceEndpoint?.id ?? 'Unknown'}</span>
             </div>
             <div>
               <span className="connection-editor-meta-label">Target ID</span>
-              <span className="connection-editor-meta-value">{targetNode?.id ?? 'Unknown'}</span>
+              <span className="connection-editor-meta-value">{targetEndpoint?.id ?? 'Unknown'}</span>
             </div>
           </div>
         </div>
