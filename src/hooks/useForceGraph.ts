@@ -423,12 +423,14 @@ export const useForceGraph = ({
     .attr('class', 'group-link-layer')
     .style('pointer-events', 'none');
   const groupLinkHitLayer = container.append('g').attr('class', 'group-link-hit-layer');
+  const linkHitLayer = container.append('g').attr('class', 'link-hit-layer');
     const linkLayer = container.append('g').attr('class', 'link-layer');
     const linkLabelLayer = container.append('g').attr('class', 'link-label-layer');
     const nodeLayer = container.append('g').attr('class', 'node-layer');
     const draftLayer = container.append('g').attr('class', 'draft-layer').style('pointer-events', 'none');
-    groupLayerRef.current = groupLayer;
-    groupLinkLayerRef.current = groupLinkLayer;
+  groupLayerRef.current = groupLayer;
+  groupLinkLayerRef.current = groupLinkLayer;
+  groupLinkHitLayerRef.current = groupLinkHitLayer;
     linkHitLayerRef.current = linkHitLayer;
     linkLayerRef.current = linkLayer;
     linkLabelLayerRef.current = linkLabelLayer;
@@ -500,15 +502,20 @@ export const useForceGraph = ({
     return () => {
       window.removeEventListener('resize', handleResize);
       svg.on('.zoom', null);
-      svg.on('click', null);
-      svg.selectAll('*').remove();
-      nodeSelectionRef.current = null;
-      linkSelectionRef.current = null;
-      linkHitSelectionRef.current = null;
-      linkLabelSelectionRef.current = null;
-      containerRef.current = null;
-      nodeLayerRef.current = null;
-      linkHitLayerRef.current = null;
+    svg.on('click', null);
+    svg.selectAll('*').remove();
+    groupLayerRef.current = null;
+    groupLinkLayerRef.current = null;
+    groupLinkHitLayerRef.current = null;
+    nodeSelectionRef.current = null;
+    linkSelectionRef.current = null;
+    linkHitSelectionRef.current = null;
+    linkLabelSelectionRef.current = null;
+    groupLinkSelectionRef.current = null;
+    groupLinkHitSelectionRef.current = null;
+    containerRef.current = null;
+    nodeLayerRef.current = null;
+    linkHitLayerRef.current = null;
       linkLayerRef.current = null;
       linkLabelLayerRef.current = null;
       draftLayerRef.current = null;
@@ -712,14 +719,15 @@ export const useForceGraph = ({
       applyGroupLayout(group, datum);
     });
     const groupLinkLayer = groupLinkLayerRef.current;
-    if (groupLinkLayer) {
+    const groupLinkHitLayer = groupLinkHitLayerRef.current;
+    if (groupLinkLayer && groupLinkHitLayer) {
       const availableGroupIds = new Set(groups.map((group) => group.id));
       const sanitizedGroupLinks = groupLinks.filter(
         (link) => availableGroupIds.has(link.sourceGroupId) && availableGroupIds.has(link.targetGroupId)
       );
       const groupLinkSelection = groupLinkLayer
         .selectAll<SVGLineElement, GroupLink>('line.group-link')
-        .data(sanitizedGroupLinks, (datum) => `${datum.sourceGroupId}->${datum.targetGroupId}`)
+        .data(sanitizedGroupLinks, (datum) => makeGroupLinkKey(datum))
         .join(
           (enter) =>
             enter
@@ -733,6 +741,31 @@ export const useForceGraph = ({
         .attr('stroke', edgeBase)
         .attr('stroke-width', 3.5)
         .attr('opacity', 0.32);
+      const groupLinkHitSelection = groupLinkHitLayer
+        .selectAll<SVGLineElement, GroupLink>('line.group-link-hit')
+        .data(sanitizedGroupLinks, (datum) => makeGroupLinkKey(datum))
+        .join(
+          (enter) =>
+            enter
+              .append('line')
+              .attr('class', 'group-link-hit')
+              .attr('stroke', 'transparent')
+              .attr('stroke-width', 18)
+              .attr('stroke-linecap', 'round')
+              .style('pointer-events', 'stroke')
+              .style('cursor', 'pointer'),
+          (update) => update,
+          (exit) => exit.remove()
+        );
+      groupLinkHitSelection
+        .on('mouseenter', (_event, datum) => {
+          onGroupLinkHover(makeGroupLinkKey(datum));
+        })
+        .on('mouseleave', () => {
+          onGroupLinkHover(null);
+        })
+        .on('contextmenu', (event: MouseEvent, datum: GroupLink) => {
+          event.preventDefault();
       groupLinkSelectionRef.current = groupLinkSelection as d3.Selection<
         SVGLineElement,
         GroupLink,
