@@ -3,9 +3,10 @@ import type { FormEvent, PointerEvent as ReactPointerEvent } from 'react';
 
 import { CloseIcon, LinkIcon, TrashIcon } from './icons';
 
+import { getGroupIcon } from '../constants/groupIcons';
 import { getNodeIcon } from '../constants/nodeIcons';
 import { nodeTypeLabelMap } from '../constants/nodeTypeLabels';
-import type { NodeType } from '../types/graph';
+import type { GroupType, NodeType } from '../types/graph';
 
 type ResizeHandle =
   | 'top'
@@ -36,11 +37,25 @@ const resizeHandles: Array<{ key: ResizeHandle; className: string; cursor: strin
   },
 ];
 
-type NodeSummary = {
-  id: string;
-  label: string;
-  type: NodeType;
+const groupTypeLabelMap: Record<GroupType, string> = {
+  virtualNetwork: 'Virtual Network',
+  subnet: 'Subnet',
+  logicalGroup: 'Logical Grouping',
 };
+
+type ConnectionEndpoint =
+  | {
+      kind: 'node';
+      id: string;
+      label: string;
+      type: NodeType;
+    }
+  | {
+      kind: 'group';
+      id: string;
+      label: string;
+      type: GroupType;
+    };
 
 type ConnectionEditorPanelProps = {
   relation: string;
@@ -48,10 +63,10 @@ type ConnectionEditorPanelProps = {
   onSubmit: () => void;
   onClose: () => void;
   onDelete: () => void;
-  sourceNode: NodeSummary | null;
-  targetNode: NodeSummary | null;
-  onOpenSourceNode?: () => void;
-  onOpenTargetNode?: () => void;
+  sourceEndpoint: ConnectionEndpoint | null;
+  targetEndpoint: ConnectionEndpoint | null;
+  onOpenSourceEndpoint?: () => void;
+  onOpenTargetEndpoint?: () => void;
   position: { x: number; y: number };
   size: { width: number; height: number };
   onMove: (position: { x: number; y: number }) => void;
@@ -66,10 +81,10 @@ export const ConnectionEditorPanel = ({
   onSubmit,
   onClose,
   onDelete,
-  sourceNode,
-  targetNode,
-  onOpenSourceNode,
-  onOpenTargetNode,
+  sourceEndpoint,
+  targetEndpoint,
+  onOpenSourceEndpoint,
+  onOpenTargetEndpoint,
   position,
   size,
   onMove,
@@ -178,10 +193,18 @@ export const ConnectionEditorPanel = ({
     });
   };
 
-  const sourceIcon = useMemo(() => (sourceNode ? getNodeIcon(sourceNode.type) : null), [sourceNode]);
-  const targetIcon = useMemo(() => (targetNode ? getNodeIcon(targetNode.type) : null), [targetNode]);
-  const sourceTypeLabel = sourceNode ? nodeTypeLabelMap[sourceNode.type] ?? sourceNode.type : 'Unknown';
-  const targetTypeLabel = targetNode ? nodeTypeLabelMap[targetNode.type] ?? targetNode.type : 'Unknown';
+  const sourceIcon = useMemo(() => {
+    if (!sourceEndpoint) {
+      return null;
+    }
+    return sourceEndpoint.kind === 'node'
+      ? getNodeIcon(sourceEndpoint.type)
+      : getGroupIcon(sourceEndpoint.type);
+  }, [sourceEndpoint]);
+  const targetIcon = useMemo(() => {
+    if (!targetEndpoint) {
+      return null;
+    }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
