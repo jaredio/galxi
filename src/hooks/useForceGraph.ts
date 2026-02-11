@@ -766,7 +766,21 @@ export const useForceGraph = ({
         })
         .on('contextmenu', (event: MouseEvent, datum: GroupLink) => {
           event.preventDefault();
+          event.stopPropagation();
+          onContextMenuDismiss();
+          onGroupLinkContextMenu(event, datum);
+        })
+        .on('click', (event: MouseEvent) => {
+          event.stopPropagation();
+          onContextMenuDismiss();
+        });
       groupLinkSelectionRef.current = groupLinkSelection as d3.Selection<
+        SVGLineElement,
+        GroupLink,
+        SVGGElement,
+        unknown
+      >;
+      groupLinkHitSelectionRef.current = groupLinkHitSelection as d3.Selection<
         SVGLineElement,
         GroupLink,
         SVGGElement,
@@ -775,6 +789,7 @@ export const useForceGraph = ({
       updateGroupLinkPositions();
     } else {
       groupLinkSelectionRef.current = null;
+      groupLinkHitSelectionRef.current = null;
     }
     groupSelectionRef.current = typedGroupSelection;
     const simulation = d3
@@ -1089,6 +1104,8 @@ export const useForceGraph = ({
     onContextMenuDismiss,
     onNodeContextMenu,
     onGroupHover,
+    onGroupLinkHover,
+    onGroupLinkContextMenu,
     onGroupSelect,
     onGroupAuxClick,
     onGroupContextMenu,
@@ -1105,6 +1122,35 @@ export const useForceGraph = ({
       .classed('canvas-group--selected', (datum: CanvasGroup) => datum.id === selectedGroupId)
       .classed('canvas-group--hovered', (datum: CanvasGroup) => datum.id === hoveredGroupId);
   }, [selectedGroupId, hoveredGroupId]);
+  useEffect(() => {
+    const selection = groupLinkSelectionRef.current;
+    if (!selection) {
+      return;
+    }
+    selection
+      .attr('stroke', (datum: GroupLink) => {
+        const key = makeGroupLinkKey(datum);
+        const touchesSelected =
+          !!selectedGroupId &&
+          (datum.sourceGroupId === selectedGroupId || datum.targetGroupId === selectedGroupId);
+        const touchesHovered =
+          !!hoveredGroupId &&
+          (datum.sourceGroupId === hoveredGroupId || datum.targetGroupId === hoveredGroupId);
+        const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
+        return highlighted ? accent : edgeBase;
+      })
+      .attr('opacity', (datum: GroupLink) => {
+        const key = makeGroupLinkKey(datum);
+        const touchesSelected =
+          !!selectedGroupId &&
+          (datum.sourceGroupId === selectedGroupId || datum.targetGroupId === selectedGroupId);
+        const touchesHovered =
+          !!hoveredGroupId &&
+          (datum.sourceGroupId === hoveredGroupId || datum.targetGroupId === hoveredGroupId);
+        const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
+        return highlighted ? 0.6 : 0.32;
+      });
+  }, [hoveredGroupLinkKey, selectedGroupId, hoveredGroupId]);
   useEffect(() => {
     const draftLine = draftLineRef.current;
     if (!draftLine) {
