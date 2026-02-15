@@ -542,9 +542,11 @@ export const useForceGraph = ({
       linkHitSelectionRef.current = null;
       linkLabelSelectionRef.current = null;
       groupLinkSelectionRef.current = null;
-    containerRef.current = null;
-    nodeLayerRef.current = null;
-    linkHitLayerRef.current = null;
+      groupLinkHitSelectionRef.current = null;
+      groupLinkLabelSelectionRef.current = null;
+      containerRef.current = null;
+      nodeLayerRef.current = null;
+      linkHitLayerRef.current = null;
       linkLayerRef.current = null;
       linkLabelLayerRef.current = null;
       draftLayerRef.current = null;
@@ -749,7 +751,8 @@ export const useForceGraph = ({
     });
     const groupLinkLayer = groupLinkLayerRef.current;
     const groupLinkHitLayer = groupLinkHitLayerRef.current;
-    if (groupLinkLayer && groupLinkHitLayer) {
+    const groupLinkLabelLayer = groupLinkLabelLayerRef.current;
+    if (groupLinkLayer && groupLinkHitLayer && groupLinkLabelLayer) {
       const availableGroupIds = new Set(groups.map((group) => group.id));
       const sanitizedGroupLinks = groupLinks.filter(
         (link) => availableGroupIds.has(link.sourceGroupId) && availableGroupIds.has(link.targetGroupId)
@@ -803,6 +806,16 @@ export const useForceGraph = ({
           event.stopPropagation();
           onContextMenuDismiss();
         });
+      const groupLinkLabelSelection = groupLinkLabelLayer
+        .selectAll<SVGTextElement, GroupLink>('text.group-link-label')
+        .data(sanitizedGroupLinks, (datum) => makeGroupLinkKey(datum))
+        .join('text')
+        .attr('class', 'group-link-label')
+        .attr('font-size', 11)
+        .attr('text-anchor', 'middle')
+        .attr('opacity', 0.35)
+        .attr('fill', textSecondary)
+        .text((datum: GroupLink) => datum.relation || '');
       groupLinkSelectionRef.current = groupLinkSelection as d3.Selection<
         SVGLineElement,
         GroupLink,
@@ -815,10 +828,17 @@ export const useForceGraph = ({
         SVGGElement,
         unknown
       >;
+      groupLinkLabelSelectionRef.current = groupLinkLabelSelection as d3.Selection<
+        SVGTextElement,
+        GroupLink,
+        SVGGElement,
+        unknown
+      >;
       updateGroupLinkPositions();
     } else {
       groupLinkSelectionRef.current = null;
       groupLinkHitSelectionRef.current = null;
+      groupLinkLabelSelectionRef.current = null;
     }
     groupSelectionRef.current = typedGroupSelection;
     const simulation = d3
@@ -1179,6 +1199,34 @@ export const useForceGraph = ({
         const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
         return highlighted ? 0.6 : 0.32;
       });
+    const labelSelection = groupLinkLabelSelectionRef.current;
+    if (!labelSelection) {
+      return;
+    }
+    labelSelection
+      .attr('fill', (datum: GroupLink) => {
+        const key = makeGroupLinkKey(datum);
+        const touchesSelected =
+          !!selectedGroupId &&
+          (datum.sourceGroupId === selectedGroupId || datum.targetGroupId === selectedGroupId);
+        const touchesHovered =
+          !!hoveredGroupId &&
+          (datum.sourceGroupId === hoveredGroupId || datum.targetGroupId === hoveredGroupId);
+        const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
+        return highlighted ? accent : textSecondary;
+      })
+      .attr('opacity', (datum: GroupLink) => {
+        const key = makeGroupLinkKey(datum);
+        const touchesSelected =
+          !!selectedGroupId &&
+          (datum.sourceGroupId === selectedGroupId || datum.targetGroupId === selectedGroupId);
+        const touchesHovered =
+          !!hoveredGroupId &&
+          (datum.sourceGroupId === hoveredGroupId || datum.targetGroupId === hoveredGroupId);
+        const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
+        return highlighted ? 0.8 : 0.4;
+      })
+      .text((datum: GroupLink) => datum.relation || '');
   }, [hoveredGroupLinkKey, selectedGroupId, hoveredGroupId]);
   useEffect(() => {
     const draftLine = draftLineRef.current;
