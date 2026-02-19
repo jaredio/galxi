@@ -867,7 +867,7 @@
   background: rgba(18, 20, 26, 0.8);
   border: 1px solid rgba(60, 65, 75, 0.55);
   border-radius: 0.55rem;
-  padding: 0.4rem 0.9rem;
+  padding: 0.4rem 0.95rem;
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--textSecondary);
@@ -877,14 +877,14 @@
 
 .node-editor-tab:not(:disabled):hover {
   color: var(--textPrimary);
-  border-color: rgba(62, 207, 142, 0.45);
+  border-color: rgba(62, 207, 142, 0.4);
   background: rgba(62, 207, 142, 0.08);
 }
 
 .node-editor-tab.active {
-  color: var(--accent);
+  color: var(--textPrimary);
   border-color: rgba(62, 207, 142, 0.6);
-  background: rgba(62, 207, 142, 0.14);
+  background: rgba(62, 207, 142, 0.12);
 }
 
 .node-editor-tab:disabled {
@@ -894,9 +894,9 @@
 
 .node-editor-tab-count {
   margin-left: 0.45rem;
-  padding: 0.08rem 0.4rem;
+  padding: 0.06rem 0.4rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   background: rgba(62, 207, 142, 0.15);
   color: var(--accent);
 }
@@ -905,9 +905,10 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
-  padding: 1.05rem 1.25rem 1rem;
+  gap: 1rem;
+  padding: 1.1rem 1.3rem 1rem;
   overflow-y: auto;
+  background: rgba(14, 16, 20, 0.95);
 }
 
 .node-editor-section-stack {
@@ -926,19 +927,22 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  font-size: 0.82rem;
+  font-size: 0.75rem;
   color: var(--textSecondary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .node-editor-section input,
 .node-editor-section select,
 .connection-details input {
-  background-color: rgba(15, 17, 23, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
-  padding: 0.52rem 0.75rem;
+  background-color: rgba(20, 22, 27, 0.75);
+  border: 1px solid rgba(60, 65, 75, 0.55);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.8rem;
   color: var(--textPrimary);
   font-size: 0.9rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .node-editor-section input:focus,
@@ -946,7 +950,7 @@
 .connection-details input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  background-color: rgba(24, 26, 32, 0.9);
 }
 
 .node-editor-section-header {
@@ -954,9 +958,12 @@
   align-items: center;
   justify-content: space-between;
   text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  color: var(--textSecondary);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  border-bottom: 1px solid rgba(50, 55, 65, 0.4);
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.5rem;
 }
 
 .node-editor-section-icon {
@@ -972,9 +979,9 @@
 
 .connection-group {
   margin-top: 0.6rem;
-  padding: 0.6rem;
-  background: rgba(18, 20, 26, 0.6);
-  border: 1px solid rgba(45, 50, 60, 0.6);
+  padding: 0.75rem;
+  background: rgba(18, 20, 26, 0.75);
+  border: 1px solid rgba(60, 65, 75, 0.5);
   border-radius: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -992,14 +999,16 @@
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
-  padding: 0.45rem 0.5rem;
-  background: rgba(26, 28, 34, 0.5);
+  padding: 0.5rem 0.6rem;
+  background: rgba(20, 22, 27, 0.6);
   border-radius: 0.6rem;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .connection-item:hover {
   background: rgba(62, 207, 142, 0.08);
+  border-color: rgba(62, 207, 142, 0.25);
 }
 
 .connection-details {
@@ -1023,11 +1032,12 @@
 
 .node-editor-footer {
   margin-top: auto;
-  border-top: 1px solid rgba(43, 47, 54, 0.6);
-  padding: 0.85rem 1.25rem 1.1rem;
+  border-top: 1px solid rgba(50, 55, 65, 0.45);
+  padding: 0.9rem 1.25rem 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  background: rgba(16, 18, 24, 0.94);
 }
 
 .node-editor-footer-actions {
@@ -1037,32 +1047,32 @@
 
 .btn {
   flex: 1;
-  border-radius: 0.65rem;
+  border-radius: 0.55rem;
   font-size: 0.9rem;
   font-weight: 600;
-  padding: 0.6rem 0.9rem;
+  padding: 0.6rem 0.95rem;
   cursor: pointer;
-  border: 1px solid transparent;
-  background: rgba(20, 22, 28, 0.7);
-  border-color: rgba(50, 55, 65, 0.6);
-  color: var(--textSecondary);
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  border: 1px solid rgba(60, 65, 75, 0.55);
+  background: rgba(16, 18, 22, 0.75);
+  color: var(--textPrimary);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn:hover {
   color: var(--textPrimary);
   border-color: var(--accent);
+  background: rgba(62, 207, 142, 0.08);
 }
 
 .btn-accent {
-  background: var(--accent);
-  color: var(--background);
-  border-color: var(--accent);
+  background: #3ecf8e;
+  color: #0e1014;
+  border-color: rgba(62, 207, 142, 0.5);
 }
 
 .btn-accent:hover {
-  background: var(--accentHover);
-  border-color: var(--accentHover);
+  background: #2eb67d;
+  border-color: rgba(62, 207, 142, 0.7);
 }
 
 .danger-link {
@@ -1070,13 +1080,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: none;
-  border: none;
+  background: transparent;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 0.5rem;
   color: #f87171;
   font-size: 0.82rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  padding: 0;
+  padding: 0.35rem 0.7rem;
 }
 
 .danger-link svg {
@@ -1086,6 +1097,7 @@
 
 .danger-link:hover {
   color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.55);
 }
 
 .node-editor-resize {
