@@ -818,6 +818,59 @@
 .profile-kv-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0;
+}
+
+.profile-kv {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-kv dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.profile-kv dd {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--textPrimary);
+}
+
+.profile-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(60, 65, 75, 0.6);
+  background: rgba(14, 16, 20, 0.9);
+  color: var(--textPrimary);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.profile-input:focus,
+.profile-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(8, 10, 16, 0.95);
+}
+
+.profile-select {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(60, 65, 75, 0.6);
+  background: rgba(14, 16, 20, 0.9);
+  color: var(--textPrimary);
+  padding: 0.42rem 0.5rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  appearance: none;
+}
+
 .node-editor-header {
   display: flex;
   align-items: center;
@@ -1119,6 +1172,16 @@
   color: var(--textSecondary);
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+.node-editor-placement-value {
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(60, 65, 75, 0.6);
+  background: rgba(18, 20, 26, 0.75);
+  color: var(--textPrimary);
+  font-size: 0.85rem;
 }
 
 .node-editor-section input,
