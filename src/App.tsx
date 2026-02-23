@@ -339,6 +339,66 @@ const App = () => {
     const maxY = Math.max(paddingY, viewportHeight - 200);
     return {
       x: Math.min(Math.max(paddingX, position.x), maxX),
+      y: Math.min(Math.max(paddingY, position.y), maxY),
+    };
+  }, []);
+
+  const getProfileSpawnPosition = useCallback(() => {
+    const offset = profileSpawnIndexRef.current++;
+    const column = offset % 3;
+    const row = Math.floor(offset / 3);
+    return clampProfilePosition({
+      x: 320 + column * 40,
+      y: 110 + row * 32,
+    });
+  }, [clampProfilePosition]);
+
+  const getNextProfileZIndex = useCallback(() => {
+    profileZIndexRef.current += 1;
+    return profileZIndexRef.current;
+  }, []);
+
+  const openProfileWindow = useCallback(
+    (kind: ProfileWindowState['kind'], resourceId: string) => {
+      const windowId = `${kind}:${resourceId}`;
+      setProfileWindows((prev) => {
+        const existing = prev.find((win) => win.id === windowId);
+        const zIndex = getNextProfileZIndex();
+        if (existing) {
+          return prev.map((win) => (win.id === windowId ? { ...win, zIndex } : win));
+        }
+        return [
+          ...prev,
+          {
+            id: windowId,
+            kind,
+            resourceId,
+            position: getProfileSpawnPosition(),
+            zIndex,
+          },
+        ];
+      });
+    },
+    [getNextProfileZIndex, getProfileSpawnPosition]
+  );
+
+  const focusProfileWindow = useCallback(
+    (windowId: string) => {
+      setProfileWindows((prev) => {
+        if (!prev.some((win) => win.id === windowId)) {
+          return prev;
+        }
+        const zIndex = getNextProfileZIndex();
+        return prev.map((win) => (win.id === windowId ? { ...win, zIndex } : win));
+      });
+    },
+    [getNextProfileZIndex]
+  );
+
+  const moveProfileWindow = useCallback(
+    (windowId: string, position: { x: number; y: number }) => {
+      setProfileWindows((prev) =>
+        prev.map((win) =>
 
   useEffect(() => {
     const existingIds = new Set(nodes.map((node) => node.id));
