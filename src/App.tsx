@@ -194,6 +194,33 @@ const determineGroupParentId = (group: CanvasGroup, groups: CanvasGroup[]) => {
   const candidates = groups.filter(
     (candidate) =>
       candidate.id !== group.id &&
+      allowedParents.includes(candidate.type) &&
+      groupContainsGroup(group, candidate)
+  );
+  if (candidates.length === 0) {
+    return undefined;
+  }
+  candidates.sort((a, b) => {
+    const priorityDiff = (GROUP_PARENT_PRIORITY[b.type] ?? 0) - (GROUP_PARENT_PRIORITY[a.type] ?? 0);
+    if (priorityDiff !== 0) {
+      return priorityDiff;
+    }
+    return groupArea(a) - groupArea(b);
+  });
+  return candidates[0].id;
+};
+
+const applyParentAssignments = (groups: CanvasGroup[]) => {
+  let changed = false;
+  const next = groups.map((group, _, arr) => {
+    const parentGroupId = determineGroupParentId(group, arr);
+    if (group.parentGroupId === parentGroupId) {
+      return group;
+    }
+    changed = true;
+    return { ...group, parentGroupId };
+  });
+  return changed ? next : groups;
 };
 
 type UtilityToastState = { id: number; message: string };
@@ -249,6 +276,17 @@ const App = () => {
     type: 'vm',
     group: '',
   });
+  useEffect(() => {
+    if (!nodeForm || nodeForm.mode !== 'edit') {
+      return;
+    }
+    const currentNode = nodes.find((node) => node.id === nodeForm.nodeId);
+    if (!currentNode) {
+      return;
+    }
+    const normalizedGroup = currentNode.group ?? '';
+    setFormValues((prev) => (prev.group === normalizedGroup ? prev : { ...prev, group: normalizedGroup }));
+  }, [nodeForm, nodes]);
   const [connectionDraft, setConnectionDraft] = useState<ConnectionDraft | null>(null);
   const [groupForm, setGroupForm] = useState<GroupFormState | null>(null);
   const [groupFormValues, setGroupFormValues] = useState<GroupFormValues>({
@@ -275,10 +313,32 @@ const App = () => {
     relation: string;
   } | null>(null);
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const [profileWindows, setProfileWindows] = useState<ProfileWindowState[]>([]);
+  const profileSpawnIndexRef = useRef(0);
+  const profileZIndexRef = useRef(60);
+  const profileContext = useMemo(
+    () => ({
+      nodes,
+      groups,
+      links,
+    }),
+    [nodes, groups, links]
+  );
 
   useEffect(() => {
     applyTheme(baseTheme);
   }, []);
+
+  const clampProfilePosition = useCallback((position: { x: number; y: number }) => {
+    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1440;
+    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 900;
+    const width = 420;
+    const paddingX = 24;
+    const paddingY = 80;
+    const maxX = Math.max(paddingX, viewportWidth - width - paddingX);
+    const maxY = Math.max(paddingY, viewportHeight - 200);
+    return {
+      x: Math.min(Math.max(paddingX, position.x), maxX),
 
   useEffect(() => {
     const existingIds = new Set(nodes.map((node) => node.id));
