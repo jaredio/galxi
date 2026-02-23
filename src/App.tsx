@@ -11,6 +11,7 @@ import { GalxiSidebar } from './components/GalxiSidebar';
 import { ConnectionEditorPanel } from './components/ConnectionEditorPanel';
 import { GroupEditorPanel } from './components/GroupEditorPanel';
 import { NodeEditorPanel, type NodeConnection, type NodeFormValues } from './components/NodeEditorPanel';
+import { ProfileWindow } from './components/ProfileWindow';
 import { EditIcon, PlusIcon, TrashIcon } from './components/icons';
 import { Topbar } from './components/Topbar';
 import { ZoomControls } from './components/ZoomControls';
@@ -24,6 +25,7 @@ import {
   LINK_BASE_WIDTH,
 } from './constants/graph';
 import { nodeTypeOptions } from './constants/nodeOptions';
+import { groupTypeLabelMap } from './constants/groupLabels';
 import type { TabId } from './constants/tabs';
 import { accent, applyTheme, baseTheme, edgeBase, textPrimary, textSecondary } from './constants/theme';
 import { useForceGraph } from './hooks/useForceGraph';
@@ -36,6 +38,14 @@ import {
   resolveId,
   shortenSegment,
 } from './lib/graph-utils';
+import { buildGroupProfileContent, buildNodeProfileContent } from './lib/profileData';
+import {
+  createDefaultGroupProfile,
+  createDefaultNodeProfile,
+  getGroupProfileSchema,
+  getNodeProfileSchema,
+  mergeProfileWithSchema,
+} from './schemas/resources';
 import type {
   CanvasGroup,
   GroupLink,
@@ -128,12 +138,62 @@ type GroupFormValues = {
   type: GroupType;
 };
 
+type ProfileWindowState = {
+  id: string;
+  kind: 'node' | 'group';
+  resourceId: string;
+  position: { x: number; y: number };
+  zIndex: number;
+};
+
 type GroupDraftType = GroupType;
 
 const groupDraftPresets: Record<GroupDraftType, { title: string }> = {
   virtualNetwork: { title: 'New Virtual Network' },
   subnet: { title: 'New Subnet' },
   logicalGroup: { title: 'New Logical Group' },
+};
+
+const NODE_GROUP_PRIORITY_SCORE: Record<GroupType, number> = {
+  subnet: 3,
+  virtualNetwork: 2,
+  logicalGroup: 1,
+};
+
+const GROUP_PARENT_RULES: Record<GroupType, GroupType[]> = {
+  virtualNetwork: ['logicalGroup'],
+  subnet: ['virtualNetwork', 'logicalGroup'],
+  logicalGroup: ['logicalGroup'],
+};
+
+const GROUP_PARENT_PRIORITY: Record<GroupType, number> = {
+  logicalGroup: 1,
+  virtualNetwork: 2,
+  subnet: 3,
+};
+
+const groupArea = (group: CanvasGroup) => group.width * group.height;
+
+const pointWithinGroup = (point: { x: number; y: number }, group: CanvasGroup) =>
+  point.x >= group.x &&
+  point.x <= group.x + group.width &&
+  point.y >= group.y &&
+  point.y <= group.y + group.height;
+
+const groupContainsGroup = (child: CanvasGroup, parent: CanvasGroup) =>
+  child.x >= parent.x &&
+  child.y >= parent.y &&
+  child.x + child.width <= parent.x + parent.width &&
+  child.y + child.height <= parent.y + parent.height;
+
+const determineGroupParentId = (group: CanvasGroup, groups: CanvasGroup[]) => {
+  const allowedParents = GROUP_PARENT_RULES[group.type] ?? [];
+  if (allowedParents.length === 0) {
+    return undefined;
+  }
+  const candidates = groups.filter(
+    (candidate) =>
+      candidate.id !== group.id &&
 };
 
 type UtilityToastState = { id: number; message: string };
