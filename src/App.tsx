@@ -399,6 +399,66 @@ const App = () => {
     (windowId: string, position: { x: number; y: number }) => {
       setProfileWindows((prev) =>
         prev.map((win) =>
+          win.id === windowId ? { ...win, position: clampProfilePosition(position) } : win
+        )
+      );
+    },
+    [clampProfilePosition]
+  );
+
+  const closeProfileWindowById = useCallback((windowId: string) => {
+    setProfileWindows((prev) => prev.filter((win) => win.id !== windowId));
+  }, []);
+
+  const closeProfileWindowsByResource = useCallback(
+    (kind: ProfileWindowState['kind'], resourceId: string) => {
+      setProfileWindows((prev) =>
+        prev.filter((win) => !(win.kind === kind && win.resourceId === resourceId))
+      );
+    },
+    []
+  );
+
+  const closeTopProfileWindow = useCallback(() => {
+    setProfileWindows((prev) => {
+      if (prev.length === 0) {
+        return prev;
+      }
+      const topWindow = prev.reduce((highest, next) =>
+        next.zIndex > highest.zIndex ? next : highest
+      );
+      return prev.filter((win) => win.id !== topWindow.id);
+    });
+  }, []);
+
+  const handleProfileFieldChange = useCallback(
+    (kind: ProfileWindowState['kind'], resourceId: string, fieldKey: string, value: string) => {
+      if (kind === 'node') {
+        setNodes((prev) =>
+          prev.map((node) => {
+            if (node.id !== resourceId) {
+              return node;
+            }
+            const schema = getNodeProfileSchema(node.type);
+            const profile = mergeProfileWithSchema(
+              schema,
+              node.profile ?? createDefaultNodeProfile(node.type)
+            );
+            return {
+              ...node,
+              profile: {
+                ...profile,
+                [fieldKey]: value,
+              },
+            };
+          })
+        );
+        return;
+      }
+
+      setGroups((prev) =>
+        prev.map((group) => {
+          if (group.id !== resourceId) {
 
   useEffect(() => {
     const existingIds = new Set(nodes.map((node) => node.id));
