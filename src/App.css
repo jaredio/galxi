@@ -755,6 +755,69 @@
 .profile-button {
   border-radius: 0.55rem;
   border: 1px solid rgba(60, 65, 75, 0.6);
+  background: rgba(18, 20, 26, 0.8);
+  color: var(--textPrimary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.profile-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.profile-button--subtle {
+  background: rgba(16, 18, 24, 0.6);
+}
+
+.profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.profile-meta-chip {
+  font-size: 0.78rem;
+  color: var(--textSecondary);
+  border: 1px solid rgba(60, 65, 75, 0.5);
+  border-radius: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  background: rgba(14, 16, 20, 0.8);
+}
+
+.profile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.profile-section {
+  border: 1px solid rgba(60, 65, 75, 0.5);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+  background: rgba(16, 18, 22, 0.82);
+}
+
+.profile-section-title {
+  margin: 0 0 0.65rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.profile-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 .node-editor-header {
   display: flex;
   align-items: center;
