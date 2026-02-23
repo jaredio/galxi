@@ -459,6 +459,25 @@ const App = () => {
       setGroups((prev) =>
         prev.map((group) => {
           if (group.id !== resourceId) {
+            return group;
+          }
+          const schema = getGroupProfileSchema(group.type);
+          const profile = mergeProfileWithSchema(
+            schema,
+            group.profile ?? createDefaultGroupProfile(group.type)
+          );
+          return {
+            ...group,
+            profile: {
+              ...profile,
+              [fieldKey]: value,
+            },
+          };
+        })
+      );
+    },
+    [setNodes, setGroups]
+  );
 
   useEffect(() => {
     const existingIds = new Set(nodes.map((node) => node.id));
@@ -477,6 +496,7 @@ const App = () => {
       }
     });
   }, [groups]);
+
   useEffect(() => {
     if (nodes.length > 0 || groups.length > 0) {
       setWelcomeDismissed(true);
@@ -575,6 +595,46 @@ const App = () => {
   const handleSettingsUtilities = useCallback(() => {
     showUtilityToast('Settings panel coming soon.');
   }, [showUtilityToast]);
+
+  const findBestGroupForPoint = useCallback(
+    (point: { x: number; y: number }) => {
+      const candidates = groups
+        .filter((group) => pointWithinGroup(point, group))
+        .sort((a, b) => {
+          const priorityDiff =
+            (NODE_GROUP_PRIORITY_SCORE[b.type] ?? 0) - (NODE_GROUP_PRIORITY_SCORE[a.type] ?? 0);
+          if (priorityDiff !== 0) {
+            return priorityDiff;
+          }
+          return groupArea(a) - groupArea(b);
+        });
+      return candidates[0]?.id ?? '';
+    },
+    [groups]
+  );
+
+  const assignNodeToGroupByPosition = useCallback(
+    (nodeId: string, position?: { x: number; y: number }) => {
+      const targetPosition = position ?? nodePositionsRef.current[nodeId];
+      if (!targetPosition) {
+        return;
+      }
+      const nextGroupId = findBestGroupForPoint(targetPosition) ?? '';
+      setNodes((prev) => {
+        let changed = false;
+        const next = prev.map((node) => {
+          if (node.id !== nodeId) {
+            return node;
+          }
+          if ((node.group ?? '') === nextGroupId) {
+            return node;
+          }
+          changed = true;
+          return { ...node, group: nextGroupId };
+        });
+        return changed ? next : prev;
+      });
+    },
 
   const handleCanvasBackgroundClick = useCallback(() => {
     setConnectionDraft(null);
