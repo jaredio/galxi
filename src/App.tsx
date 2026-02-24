@@ -635,6 +635,47 @@ const App = () => {
         return changed ? next : prev;
       });
     },
+    [findBestGroupForPoint, setNodes]
+  );
+
+  const describePlacement = useCallback(
+    (groupId: string | undefined) => {
+      if (!groupId) {
+        return 'Unassigned';
+      }
+      const chain: string[] = [];
+      const visited = new Set<string>();
+      let current = groups.find((group) => group.id === groupId);
+      while (current && !visited.has(current.id)) {
+        chain.push(`${groupTypeLabelMap[current.type] ?? 'Group'}: ${current.title}`);
+        visited.add(current.id);
+        current = current.parentGroupId
+          ? groups.find((candidate) => candidate.id === current!.parentGroupId)
+          : undefined;
+      }
+      return chain.join(' › ') || 'Unassigned';
+    },
+    [groups]
+  );
+
+  useEffect(() => {
+    setNodes((prev) => {
+      let changed = false;
+      const next = prev.map((node) => {
+        const position = nodePositionsRef.current[node.id];
+        if (!position) {
+          return node;
+        }
+        const nextGroupId = findBestGroupForPoint(position) ?? '';
+        if ((node.group ?? '') === nextGroupId) {
+          return node;
+        }
+        changed = true;
+        return { ...node, group: nextGroupId };
+      });
+      return changed ? next : prev;
+    });
+  }, [findBestGroupForPoint, groups, setNodes]);
 
   const handleCanvasBackgroundClick = useCallback(() => {
     setConnectionDraft(null);
@@ -795,8 +836,9 @@ const App = () => {
       setSelectedGroupId(null);
       setGroupForm(null);
       setHoveredGroupId(null);
+      openProfileWindow('node', node.id);
     },
-    [finalizeConnectionDraft]
+    [finalizeConnectionDraft, openProfileWindow]
   );
 
   const handleNodeAuxClick = useCallback(
@@ -823,6 +865,13 @@ const App = () => {
       setHoveredGroupId(null);
     },
     [finalizeConnectionDraft]
+  );
+
+  const handleNodeDragEnd = useCallback(
+    (nodeId: string, position: { x: number; y: number }) => {
+      assignNodeToGroupByPosition(nodeId, position);
+    },
+    [assignNodeToGroupByPosition]
   );
 
   const handleNodeContextMenu = useCallback((event: MouseEvent, node: SimulationNode) => {
@@ -886,10 +935,6 @@ const App = () => {
     setFormValues((prev) => ({ ...prev, type: value }));
   }, []);
 
-  const handleGroupChange = useCallback((value: string) => {
-    setFormValues((prev) => ({ ...prev, group: value }));
-  }, []);
-
   const removeNodeById = useCallback((nodeId: string) => {
     setNodes((prev) => prev.filter((node) => node.id !== nodeId));
     setLinks((prev) => prev.filter((link) => link.source !== nodeId && link.target !== nodeId));
@@ -912,7 +957,8 @@ const App = () => {
     setHoveredGroupLinkKey(null);
     setContextMenu(null);
     setConnectionForm(null);
-  }, []);
+    closeProfileWindowsByResource('node', nodeId);
+  }, [closeProfileWindowsByResource]);
 
   const handleConnectionRelationChange = useCallback(
     (key: string, relation: string) => {
@@ -956,11 +1002,11 @@ const App = () => {
   );
 
   const updateGroupById = useCallback((groupId: string, updater: (group: CanvasGroup) => CanvasGroup) => {
-    setGroups((prev) => prev.map((group) => (group.id === groupId ? updater(group) : group)));
+    setGroups((prev) => applyParentAssignments(prev.map((group) => (group.id === groupId ? updater(group) : group))));
   }, [setGroups]);
 
   const removeGroupById = useCallback((groupId: string) => {
-    setGroups((prev) => prev.filter((group) => group.id !== groupId));
+    setGroups((prev) => applyParentAssignments(prev.filter((group) => group.id !== groupId)));
     setSelectedGroupId((current) => (current === groupId ? null : current));
     setHoveredGroupId((current) => (current === groupId ? null : current));
     setGroupForm((current) => (current && current.groupId === groupId ? null : current));
@@ -981,7 +1027,8 @@ const App = () => {
       }
       return current;
     });
-  }, [setGroups, setGroupLinks, groupPositionsRef, setConnectionDraft, setHoveredGroupLinkKey, setContextMenu]);
+    closeProfileWindowsByResource('group', groupId);
+  }, [
 
   const handleGroupHover = useCallback((groupId: string | null) => {
     setHoveredGroupId(groupId);
