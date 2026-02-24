@@ -1794,6 +1794,9 @@ const App = () => {
                   type: formValues.type,
                   group,
                   profile:
+                    node.type === formValues.type
+                      ? mergeProfileWithSchema(getNodeProfileSchema(formValues.type), node.profile)
+                      : createDefaultNodeProfile(formValues.type),
                 }
               : node
           )
@@ -1820,6 +1823,10 @@ const App = () => {
         ...group,
         title,
         type: groupFormValues.type,
+        profile:
+          group.type === groupFormValues.type
+            ? mergeProfileWithSchema(getGroupProfileSchema(groupFormValues.type), group.profile)
+            : createDefaultGroupProfile(groupFormValues.type),
       }));
       setGroupForm(null);
     },
@@ -2149,6 +2156,12 @@ const App = () => {
   }, [clampPanelGeometry]);
 
   const showWelcome = !welcomeDismissed && nodes.length === 0 && groups.length === 0;
+  const editingNode =
+    nodeForm && nodeForm.mode === 'edit' ? nodes.find((node) => node.id === nodeForm.nodeId) : null;
+  const nodeEditorPlacementLabel =
+    nodeForm?.mode === 'edit'
+      ? describePlacement(editingNode?.group ?? '')
+      : 'Auto-assigned when placed on canvas';
 
   return (
     <div className="app">
@@ -2180,6 +2193,53 @@ const App = () => {
             onRequestClose={handleContextMenuDismiss}
           />
         )}
+
+        {profileWindows.map((window) => {
+          if (window.kind === 'node') {
+            const targetNode = nodes.find((node) => node.id === window.resourceId);
+            if (!targetNode) {
+              return null;
+            }
+            const content = buildNodeProfileContent(targetNode, profileContext);
+            return (
+              <ProfileWindow
+                key={window.id}
+                {...content}
+                position={window.position}
+                zIndex={window.zIndex}
+                onMove={(position) => moveProfileWindow(window.id, position)}
+                onClose={() => closeProfileWindowById(window.id)}
+                onFocus={() => focusProfileWindow(window.id)}
+                editable
+                onFieldChange={(fieldKey, value) =>
+                  handleProfileFieldChange('node', window.resourceId, fieldKey, value)
+                }
+                onOpenEditor={() => openNodeEditorById(window.resourceId)}
+              />
+            );
+          }
+          const targetGroup = groups.find((group) => group.id === window.resourceId);
+          if (!targetGroup) {
+            return null;
+          }
+          const content = buildGroupProfileContent(targetGroup, profileContext);
+          return (
+            <ProfileWindow
+              key={window.id}
+              {...content}
+              position={window.position}
+              zIndex={window.zIndex}
+              onMove={(position) => moveProfileWindow(window.id, position)}
+              onClose={() => closeProfileWindowById(window.id)}
+              onFocus={() => focusProfileWindow(window.id)}
+              editable
+              onFieldChange={(fieldKey, value) =>
+                handleProfileFieldChange('group', window.resourceId, fieldKey, value)
+              }
+              onOpenEditor={() => openGroupEditor(window.resourceId)}
+            />
+          );
+        })}
       </main>
 
       {nodeForm && (
@@ -2189,7 +2249,7 @@ const App = () => {
           nodeType={nodeFormType}
           onLabelChange={handleLabelChange}
           onTypeChange={handleTypeChange}
-          onGroupChange={handleGroupChange}
+          placementLabel={nodeEditorPlacementLabel}
           onClose={handleNodeFormClose}
           onSubmit={handleNodeFormSubmit}
           onDeleteNode={() => {
