@@ -1029,6 +1029,14 @@ const App = () => {
     });
     closeProfileWindowsByResource('group', groupId);
   }, [
+    setGroups,
+    setGroupLinks,
+    groupPositionsRef,
+    setConnectionDraft,
+    setHoveredGroupLinkKey,
+    setContextMenu,
+    closeProfileWindowsByResource,
+  ]);
 
   const handleGroupHover = useCallback((groupId: string | null) => {
     setHoveredGroupId(groupId);
@@ -1123,6 +1131,7 @@ const App = () => {
         setNodeForm(null);
         setContextMenu(null);
         setHoveredEdgeKey(null);
+        openProfileWindow('group', groupId);
       } else {
         setGroupForm(null);
         setConnectionForm(null);
@@ -1137,6 +1146,7 @@ const App = () => {
       setHoveredEdgeKey,
       setHoveredGroupLinkKey,
       setGroupForm,
+      openProfileWindow,
     ]
   );
 
@@ -1253,6 +1263,7 @@ const App = () => {
     onNodeClick: handleNodeClick,
     onNodeDoubleClick: openEditNodeForm,
     onNodeAuxClick: handleNodeAuxClick,
+    onNodeDragEnd: handleNodeDragEnd,
     onNodeContextMenu: handleNodeContextMenu,
     onEdgeHover: handleEdgeHover,
     onLinkContextMenu: (event, link) => {
@@ -1408,8 +1419,9 @@ const App = () => {
         y: center.y - height / 2,
         width,
         height,
+        profile: createDefaultGroupProfile(groupType),
       };
-      setGroups((prev) => [...prev, nextGroup]);
+      setGroups((prev) => applyParentAssignments([...prev, nextGroup]));
       setSelectedGroupId(id);
       setHoveredGroupId(null);
       setGroupFormValues({ title: nextGroup.title, type: groupType });
@@ -1634,30 +1646,40 @@ const App = () => {
           setNodeForm(null);
           return;
         }
-      if (contextMenu) {
-        handleContextMenuDismiss();
-        return;
-      }
-      setActiveNodeId(null);
-      setHoveredNodeId(null);
-      setHoveredEdgeKey(null);
-      setHoveredGroupLinkKey(null);
-    }
-
-    if (connectionForm) {
-      if (event.key === 'Delete' && connectionEditorSelection) {
-        event.preventDefault();
-        if (connectionForm.kind === 'node') {
-          removeConnectionByKey(connectionForm.linkKey);
-        } else {
-          removeGroupConnectionByKey(connectionForm.linkKey);
-        }
-        return;
-      }
-      if (event.key === 'Enter' && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
-        event.preventDefault();
-        handleConnectionFormSubmit();
+        if (profileWindows.length > 0) {
+          event.preventDefault();
+          closeTopProfileWindow();
           return;
+        }
+        if (contextMenu) {
+          handleContextMenuDismiss();
+          return;
+        }
+        setActiveNodeId(null);
+        setHoveredNodeId(null);
+        setHoveredEdgeKey(null);
+        setHoveredGroupLinkKey(null);
+      }
+
+      if (connectionForm) {
+        if (event.key === 'Delete' && connectionEditorSelection) {
+          event.preventDefault();
+          if (connectionForm.kind === 'node') {
+            removeConnectionByKey(connectionForm.linkKey);
+          } else {
+            removeGroupConnectionByKey(connectionForm.linkKey);
+          }
+          return;
+        }
+        if (
+          event.key === 'Enter' &&
+          !event.shiftKey &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey
+        ) {
+          event.preventDefault();
+          handleConnectionFormSubmit();
         }
         return;
       }
@@ -1669,6 +1691,7 @@ const App = () => {
       if (event.key === 'Delete' && activeNodeId) {
         event.preventDefault();
         removeNodeById(activeNodeId);
+        return;
       }
 
       if ((event.key === 'd' || event.key === 'D') && event.ctrlKey && activeNodeId) {
@@ -1687,6 +1710,10 @@ const App = () => {
             ...original,
             id: newId,
             label: original.label ? `${original.label} Copy` : 'Node Copy',
+            profile: mergeProfileWithSchema(
+              getNodeProfileSchema(original.type),
+              original.profile
+            ),
           },
         ]);
         setLinks((prev) => [
@@ -1705,7 +1732,6 @@ const App = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     activeNodeId,
-    connectionDraft,
     connectionEditorSelection,
     connectionForm,
     contextMenu,
@@ -1716,6 +1742,8 @@ const App = () => {
     removeConnectionByKey,
     removeGroupConnectionByKey,
     removeNodeById,
+    profileWindows.length,
+    closeTopProfileWindow,
   ]);
 
   const nodeFormType = useMemo<NodeType>(() => {
@@ -1749,11 +1777,13 @@ const App = () => {
             label,
             type: formValues.type,
             group,
+            profile: createDefaultNodeProfile(formValues.type),
           },
         ]);
         setActiveNodeId(newId);
         setHoveredNodeId(newId);
         setHoveredEdgeKey(null);
+        assignNodeToGroupByPosition(newId, nodeForm.position);
       } else if (nodeForm.mode === 'edit' && nodeForm.nodeId) {
         setNodes((prev) =>
           prev.map((node) =>
@@ -1763,6 +1793,7 @@ const App = () => {
                   label,
                   type: formValues.type,
                   group,
+                  profile:
                 }
               : node
           )
