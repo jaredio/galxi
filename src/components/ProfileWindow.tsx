@@ -172,3 +172,61 @@ export const ProfileWindow = ({
           </span>
           <div className="profile-titles">
             <p className="profile-title">{title}</p>
+            <span className="profile-type">{typeLabel}</span>
+          </div>
+        </div>
+        <div className="profile-header-actions">
+          {status && (
+            <span className={`profile-status profile-status--${status.tone}`}>{status.label}</span>
+          )}
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close profile">
+            <CloseIcon />
+          </button>
+        </div>
+      </header>
+
+      {meta && meta.length > 0 && (
+        <div className="profile-meta">
+          {meta.map((chip) => (
+            <span key={chip.label} className="profile-meta-chip">
+              <strong>{chip.label}:</strong> {chip.value}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="profile-body">
+        <ProfileSectionBlock
+          id="overview"
+          title="Overview"
+          items={overview}
+          editing={isEditing}
+          onFieldChange={onFieldChange}
+        />
+        {sections.map((section) => (
+          <ProfileSectionBlock
+            key={section.id}
+            {...section}
+            editing={isEditing}
+            onFieldChange={onFieldChange}
+          />
+        ))}
+      </div>
+
+      {(editable || onOpenEditor) && (
+        <div className="profile-actions profile-actions--footer">
+          {onOpenEditor && (
+            <button type="button" className="profile-button profile-button--subtle" onClick={onOpenEditor}>
+              <EditIcon /> Resource Editor
+            </button>
+          )}
+          {editable && onFieldChange && (
+            <button type="button" className="profile-button" onClick={toggleEditing}>
+              {isEditing ? 'Finish Editing' : 'Edit Details'}
+            </button>
+          )}
+        </div>
+      )}
+    </article>
+  );
+};
