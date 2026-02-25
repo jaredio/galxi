@@ -56,3 +56,61 @@ const ProfileFieldRow = ({ id, label, value, editable = true, editing, onFieldCh
       ) : (
         <span>{value}</span>
       )}
+    </dd>
+  </div>
+);
+
+const ProfileSectionBlock = ({ id, title, items, editing, onFieldChange }: SectionProps) => (
+  <section className="profile-section" aria-labelledby={`profile-section-${id}`}>
+    <h3 id={`profile-section-${id}`} className="profile-section-title">
+      {title}
+    </h3>
+    <dl className="profile-kv-grid">
+      {items.map((item) => (
+        <ProfileFieldRow
+          key={item.id}
+          {...item}
+          editing={editing}
+          onFieldChange={onFieldChange}
+        />
+      ))}
+    </dl>
+  </section>
+);
+
+export const ProfileWindow = ({
+  title,
+  typeLabel,
+  overview,
+  sections,
+  status,
+  iconSrc,
+  meta,
+  position,
+  zIndex,
+  onMove,
+  onClose,
+  onFocus,
+  editable = false,
+  onFieldChange,
+  onOpenEditor,
+}: ProfileWindowProps) => {
+  const pointerCleanupRef = useRef<(() => void) | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const stopTrackingPointer = useCallback(() => {
+    if (pointerCleanupRef.current) {
+      pointerCleanupRef.current();
+      pointerCleanupRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => stopTrackingPointer, [stopTrackingPointer]);
+
+  const trackPointer = useCallback(
+    (pointerId: number, offsetX: number, offsetY: number) => {
+      const handleMove = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) {
+          return;
+        }
+        onMove({
