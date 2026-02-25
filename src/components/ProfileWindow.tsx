@@ -114,3 +114,61 @@ export const ProfileWindow = ({
           return;
         }
         onMove({
+          x: event.clientX - offsetX,
+          y: event.clientY - offsetY,
+        });
+      };
+
+      const handleUp = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) {
+          return;
+        }
+        window.removeEventListener('pointermove', handleMove);
+        window.removeEventListener('pointerup', handleUp);
+        pointerCleanupRef.current = null;
+      };
+
+      window.addEventListener('pointermove', handleMove);
+      window.addEventListener('pointerup', handleUp);
+      pointerCleanupRef.current = () => {
+        window.removeEventListener('pointermove', handleMove);
+        window.removeEventListener('pointerup', handleUp);
+      };
+    },
+    [onMove]
+  );
+
+  const handleHeaderPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (event.button !== 0 || event.detail > 1) {
+        return;
+      }
+      event.preventDefault();
+      onFocus();
+      const offsetX = event.clientX - position.x;
+      const offsetY = event.clientY - position.y;
+      trackPointer(event.pointerId, offsetX, offsetY);
+    },
+    [onFocus, position.x, position.y, trackPointer]
+  );
+
+  const toggleEditing = () => {
+    if (!editable || !onFieldChange) {
+      return;
+    }
+    setIsEditing((prev) => !prev);
+  };
+
+  return (
+    <article
+      className="profile-window"
+      style={{ left: position.x, top: position.y, zIndex }}
+      onMouseDownCapture={onFocus}
+    >
+      <header className="profile-header" onPointerDown={handleHeaderPointerDown}>
+        <div className="profile-identity">
+          <span className="profile-icon" aria-hidden="true">
+            {iconSrc ? <img src={iconSrc} alt="" /> : <EditIcon />}
+          </span>
+          <div className="profile-titles">
+            <p className="profile-title">{title}</p>
