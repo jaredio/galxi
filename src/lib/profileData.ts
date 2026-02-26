@@ -58,3 +58,64 @@ const buildSections = (
 
   const [overviewSection, ...rest] = sections;
   return {
+    overview: overviewSection?.items ?? [],
+    sections: rest,
+  };
+};
+
+const getGroupChain = (groupId: string | undefined, groups: CanvasGroup[]) => {
+  const chain: CanvasGroup[] = [];
+  if (!groupId) {
+    return chain;
+  }
+  const visited = new Set<string>();
+  let current = groups.find((group) => group.id === groupId);
+  while (current && !visited.has(current.id)) {
+    chain.push(current);
+    visited.add(current.id);
+    current = current.parentGroupId
+      ? groups.find((candidate) => candidate.id === current?.parentGroupId)
+      : undefined;
+  }
+  return chain;
+};
+
+const formatList = (values: string[], emptyMessage = 'None') => {
+  if (values.length === 0) {
+    return emptyMessage;
+  }
+  const preview = values.slice(0, 3).join(', ');
+  return values.length > 3 ? `${preview} +${values.length - 3} more` : preview;
+};
+
+const buildNodePlacementSection = (node: NetworkNode, context: ProfileBuildContext): ProfileSection | null => {
+  const chain = getGroupChain(node.group, context.groups);
+  if (chain.length === 0) {
+    return null;
+  }
+  return {
+    id: 'placement',
+    title: 'Placement',
+    items: chain.map((group) => ({
+      id: `placement-${group.id}`,
+      label: groupTypeLabelMap[group.type] ?? 'Group',
+      value: group.title,
+    })),
+  };
+};
+
+const buildNodeConnectionsSection = (
+  node: NetworkNode,
+  context: ProfileBuildContext
+): ProfileSection | null => {
+  const connectionItems: ProfileField[] = context.links
+    .filter((link) => link.source === node.id || link.target === node.id)
+    .map((link) => {
+      const peerId = link.source === node.id ? link.target : link.source;
+      const peer = context.nodes.find((candidate) => candidate.id === peerId);
+      const relation = link.relation || (peer ? nodeTypeLabelMap[peer.type] : 'Relation');
+      return {
+        id: `connection-${link.source}->${link.target}`,
+        label: peer?.label ?? peerId,
+        value: relation,
+      };
