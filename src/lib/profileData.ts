@@ -180,3 +180,64 @@ const buildGroupPlacementSection = (
       id: `parent-${ancestor.id}`,
       label: groupTypeLabelMap[ancestor.type] ?? 'Group',
       value: ancestor.title,
+    })),
+  };
+};
+
+export const buildNodeProfileContent = (
+  node: NetworkNode,
+  context: ProfileBuildContext
+): ProfileWindowContent => {
+  const schema = getNodeProfileSchema(node.type);
+  const profile = mergeProfileWithSchema(schema, node.profile ?? createDefaultNodeProfile(node.type));
+  const { overview, sections } = buildSections(schema.sections, profile);
+  const statusLabel = getStatusFromProfile(schema, profile);
+  const meta = getMetaFromProfile(schema, profile);
+  const supplementalSections = [
+    buildNodePlacementSection(node, context),
+    buildNodeConnectionsSection(node, context),
+  ].filter(Boolean) as ProfileSection[];
+  const enrichedSections = sections.concat(supplementalSections);
+
+  return {
+    title: node.label || nodeTypeLabelMap[node.type],
+    typeLabel: nodeTypeLabelMap[node.type],
+    iconSrc: getNodeIcon(node.type),
+    overview,
+    sections: enrichedSections,
+    status: {
+      label: statusLabel,
+      tone: statusTone(statusLabel),
+    },
+    meta: meta.length > 0 ? meta : undefined,
+  };
+};
+
+export const buildGroupProfileContent = (
+  group: CanvasGroup,
+  context: ProfileBuildContext
+): ProfileWindowContent => {
+  const schema = getGroupProfileSchema(group.type);
+  const profile = mergeProfileWithSchema(schema, group.profile ?? createDefaultGroupProfile(group.type));
+  const { overview, sections } = buildSections(schema.sections, profile);
+  const statusLabel = getStatusFromProfile(schema, profile);
+  const meta = getMetaFromProfile(schema, profile);
+  const supplementalSections = [
+    buildGroupPlacementSection(group, context),
+    buildGroupMembersSection(group, context),
+  ].filter(Boolean) as ProfileSection[];
+  const enrichedSections = sections.concat(supplementalSections);
+
+  return {
+    title: group.title,
+    typeLabel: groupTypeLabelMap[group.type] ?? 'Group',
+    iconSrc: getGroupIcon(group.type),
+    overview,
+    sections: enrichedSections,
+    status: {
+      label: statusLabel,
+      tone: statusTone(statusLabel),
+    },
+    meta: meta.length > 0 ? meta : undefined,
+  };
+};
