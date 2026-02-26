@@ -119,3 +119,64 @@ const buildNodeConnectionsSection = (
         label: peer?.label ?? peerId,
         value: relation,
       };
+    });
+  if (connectionItems.length === 0) {
+    return null;
+  }
+  return {
+    id: 'connections',
+    title: 'Connections',
+    items: connectionItems.slice(0, 6),
+  };
+};
+
+const buildGroupMembersSection = (
+  group: CanvasGroup,
+  context: ProfileBuildContext
+): ProfileSection | null => {
+  const childGroups = context.groups.filter((candidate) => candidate.parentGroupId === group.id);
+  const memberNodes = context.nodes.filter((node) => node.group === group.id);
+  if (childGroups.length === 0 && memberNodes.length === 0) {
+    return null;
+  }
+  const items: ProfileField[] = [];
+  if (childGroups.length > 0) {
+    items.push({
+      id: 'child-groups',
+      label: 'Subgroups',
+      value: formatList(
+        childGroups.map((child) => `${groupTypeLabelMap[child.type] ?? 'Group'}: ${child.title}`)
+      ),
+    });
+  }
+  if (memberNodes.length > 0) {
+    items.push({
+      id: 'member-nodes',
+      label: 'Resources',
+      value: formatList(
+        memberNodes.map((member) => `${member.label || member.id} (${nodeTypeLabelMap[member.type]})`)
+      ),
+    });
+  }
+  return {
+    id: 'members',
+    title: 'Contained Resources',
+    items,
+  };
+};
+
+const buildGroupPlacementSection = (
+  group: CanvasGroup,
+  context: ProfileBuildContext
+): ProfileSection | null => {
+  const chain = getGroupChain(group.parentGroupId, context.groups);
+  if (chain.length === 0) {
+    return null;
+  }
+  return {
+    id: 'parent-chain',
+    title: 'Parent Groups',
+    items: chain.map((ancestor) => ({
+      id: `parent-${ancestor.id}`,
+      label: groupTypeLabelMap[ancestor.type] ?? 'Group',
+      value: ancestor.title,
