@@ -238,3 +238,63 @@ const defaultNodeSchema: ResourceSchema = logicalGroupSchema;
 const nodeSchemas: Record<NodeType, ResourceSchema> = {
   vm: vmSchema,
   firewall: firewallSchema,
+  storage: storageSchema,
+  database: storageSchema,
+  gateway: firewallSchema,
+  virtualNetwork: virtualNetworkSchema,
+  subnet: subnetSchema,
+  logicalGroup: logicalGroupSchema,
+};
+
+const groupSchemas: Record<GroupType, ResourceSchema> = {
+  virtualNetwork: virtualNetworkSchema,
+  subnet: subnetSchema,
+  logicalGroup: logicalGroupSchema,
+};
+
+const createProfileFromSchema = (schema: ResourceSchema, seed?: ResourceProfileData): ResourceProfileData => {
+  const profile: ResourceProfileData = {};
+  schema.sections.forEach((section) => {
+    section.fields.forEach((field) => {
+      const key = `${section.id}.${field.id}`;
+      profile[key] = seed?.[key] ?? field.defaultValue;
+    });
+  });
+  return profile;
+};
+
+export const getNodeProfileSchema = (type: NodeType): ResourceSchema => nodeSchemas[type] ?? defaultNodeSchema;
+
+export const getGroupProfileSchema = (type: GroupType): ResourceSchema => groupSchemas[type] ?? logicalGroupSchema;
+
+export const createDefaultNodeProfile = (type: NodeType): ResourceProfileData =>
+  createProfileFromSchema(getNodeProfileSchema(type));
+
+export const createDefaultGroupProfile = (type: GroupType): ResourceProfileData =>
+  createProfileFromSchema(getGroupProfileSchema(type));
+
+export const mergeProfileWithSchema = (
+  schema: ResourceSchema,
+  profile?: ResourceProfileData
+): ResourceProfileData => createProfileFromSchema(schema, profile);
+
+export const getStatusFromProfile = (
+  schema: ResourceSchema,
+  profile: ResourceProfileData
+): string => {
+  const statusKey = schema.statusField ?? 'overview.status';
+  return profile[statusKey] ?? 'Unknown';
+};
+
+export const getMetaFromProfile = (
+  schema: ResourceSchema,
+  profile: ResourceProfileData
+): Array<{ label: string; value: string }> => {
+  if (!schema.metaFields) {
+    return [];
+  }
+  return schema.metaFields.map((meta) => ({
+    label: meta.label,
+    value: profile[meta.id] ?? '',
+  }));
+};
