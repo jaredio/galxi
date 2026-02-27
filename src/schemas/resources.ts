@@ -178,3 +178,63 @@ const virtualNetworkSchema: ResourceSchema = {
   ]),
 };
 
+const subnetSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'addressRange', label: 'Address Range', defaultValue: '' },
+        { id: 'parentVnet', label: 'Parent vNet', defaultValue: '' },
+        { id: 'usage', label: 'Usage', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'resources',
+      title: 'Resources',
+      fields: [
+        { id: 'vms', label: 'VMs', defaultValue: '' },
+        { id: 'firewalls', label: 'Firewalls', defaultValue: '' },
+        { id: 'policies', label: 'Policies', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const logicalGroupSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'owner', label: 'Owner', defaultValue: '' },
+        { id: 'members', label: 'Member Count', defaultValue: '' },
+        { id: 'lastAudit', label: 'Last Audit', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'policies',
+      title: 'Policies',
+      fields: [
+        { id: 'changeTracking', label: 'Change Tracking', defaultValue: '' },
+        { id: 'deploymentLock', label: 'Deployment Lock', defaultValue: '' },
+        { id: 'alerts', label: 'Alerts', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'notes',
+      title: 'Notes',
+      fields: [{ id: 'description', label: 'Description', defaultValue: '' }],
+    },
+  ]),
+};
+
+const defaultNodeSchema: ResourceSchema = logicalGroupSchema;
+
+const nodeSchemas: Record<NodeType, ResourceSchema> = {
+  vm: vmSchema,
+  firewall: firewallSchema,
