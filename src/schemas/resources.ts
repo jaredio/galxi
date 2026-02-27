@@ -118,3 +118,63 @@ const storageSchema: ResourceSchema = {
       title: 'Overview',
       fields: [
         { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'tier', label: 'Access Tier', defaultValue: '' },
+        { id: 'location', label: 'Location', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'capacity',
+      title: 'Capacity',
+      fields: [
+        { id: 'usedSpace', label: 'Used Space', defaultValue: '' },
+        { id: 'totalObjects', label: 'Total Objects', defaultValue: '' },
+        { id: 'throughput', label: 'Throughput', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'connections',
+      title: 'Connections',
+      fields: [
+        { id: 'linkedVms', label: 'Linked VMs', defaultValue: '' },
+        { id: 'pipelines', label: 'Analytics Pipelines', defaultValue: '' },
+        { id: 'encryption', label: 'Encryption', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const virtualNetworkSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [{ id: 'overview.region', label: 'Region' }],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'addressSpace', label: 'Address Space', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'subnets', label: 'Subnets', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'peering',
+      title: 'Peering',
+      fields: [
+        { id: 'connectedVnets', label: 'Connected vNets', defaultValue: '' },
+        { id: 'peeringStatus', label: 'Peering Status', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'resources',
+      title: 'Connected Resources',
+      fields: [
+        { id: 'vms', label: 'Virtual Machines', defaultValue: '' },
+        { id: 'firewalls', label: 'Firewalls', defaultValue: '' },
+        { id: 'storage', label: 'Storage Accounts', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
