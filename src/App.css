@@ -897,6 +897,64 @@
   align-items: center;
   justify-content: center;
 }
+
+.profile-card-icon img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.profile-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.profile-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.profile-card-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--textPrimary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-card-badge {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  border: 1px solid rgba(62, 207, 142, 0.4);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+}
+
+.profile-card-subtitle {
+  font-size: 0.75rem;
+  color: var(--textSecondary);
+}
+
+.profile-card-value {
+  font-size: 0.82rem;
+  color: var(--textPrimary);
+  opacity: 0.9;
+}
+
+.profile-empty {
+  padding: 0.85rem;
+  border: 1px dashed rgba(60, 65, 75, 0.5);
+  border-radius: 0.75rem;
+  color: var(--textSecondary);
+  font-size: 0.85rem;
+  text-align: center;
+  background: rgba(12, 14, 20, 0.6);
 }
 
 .profile-input {
