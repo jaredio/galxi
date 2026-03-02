@@ -2059,6 +2059,7 @@ const App = () => {
           }
         );
       }
+      items.push(
         {
           id: 'edit-connection',
           label: 'Edit connection',
@@ -2071,12 +2072,31 @@ const App = () => {
           icon: <TrashIcon />,
           tone: 'danger' as const,
           onSelect: () => removeConnectionByKey(contextMenu.edgeKey),
-        },
-      ];
+        }
+      );
+      return items;
     }
 
     if (contextMenu.kind === 'group-connection') {
-      return [
+      const targetLink = groupLinks.find((link) => makeGroupLinkKey(link) === contextMenu.linkKey);
+      const items = [];
+      if (targetLink) {
+        items.push(
+          {
+            id: 'open-source-group',
+            label: 'Open source profile',
+            icon: <EyeIcon />,
+            onSelect: () => openProfileWindow('group', targetLink.sourceGroupId),
+          },
+          {
+            id: 'open-target-group',
+            label: 'Open target profile',
+            icon: <EyeIcon />,
+            onSelect: () => openProfileWindow('group', targetLink.targetGroupId),
+          }
+        );
+      }
+      items.push(
         {
           id: 'edit-group-connection',
           label: 'Edit group link',
@@ -2089,12 +2109,19 @@ const App = () => {
           icon: <TrashIcon />,
           tone: 'danger' as const,
           onSelect: () => removeGroupConnectionByKey(contextMenu.linkKey),
-        },
-      ];
+        }
+      );
+      return items;
     }
 
     if (contextMenu.kind === 'group') {
       return [
+        {
+          id: 'open-group-profile',
+          label: 'Open profile',
+          icon: <EyeIcon />,
+          onSelect: () => openProfileWindow('group', contextMenu.groupId),
+        },
         {
           id: 'edit-group',
           label: 'Edit group',
@@ -2112,6 +2139,12 @@ const App = () => {
     }
 
     return [
+      {
+        id: 'open-node-profile',
+        label: 'Open profile',
+        icon: <EyeIcon />,
+        onSelect: () => openProfileWindow('node', contextMenu.nodeId),
+      },
       {
         id: 'edit-node',
         label: 'Edit node',
@@ -2136,6 +2169,9 @@ const App = () => {
     removeNodeById,
     openGroupEditor,
     removeGroupById,
+    links,
+    groupLinks,
+    openProfileWindow,
   ]);
 
   const handlePanelMove = useCallback(
