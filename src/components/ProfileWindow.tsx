@@ -191,6 +191,22 @@ export const ProfileWindow = ({
   };
 
   const renderSections = (data: ProfileSection[]) =>
+    data.map((section) => (
+      <ProfileSectionBlock
+        key={section.id}
+        {...section}
+        editing={isEditing}
+        onFieldChange={onFieldChange}
+      />
+    ));
+
+  const renderConnections = () =>
+    connections.length > 0 ? (
+      renderSections(connections)
+    ) : (
+      <div className="profile-empty">No connections yet.</div>
+    );
+
   return (
     <article
       className="profile-window"
@@ -227,22 +243,40 @@ export const ProfileWindow = ({
         </div>
       )}
 
+      {hasConnectionsTab && (
+        <div className="profile-tabs">
+          <button
+            type="button"
+            className={`profile-tab${activeTab === 'overview' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('overview')}
+          >
+            Overview
+          </button>
+          <button
+            type="button"
+            className={`profile-tab${activeTab === 'connections' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('connections')}
+          >
+            Connections
+          </button>
+        </div>
+      )}
+
       <div className="profile-body">
-        <ProfileSectionBlock
-          id="overview"
-          title="Overview"
-          items={overview}
-          editing={isEditing}
-          onFieldChange={onFieldChange}
-        />
-        {sections.map((section) => (
-          <ProfileSectionBlock
-            key={section.id}
-            {...section}
-            editing={isEditing}
-            onFieldChange={onFieldChange}
-          />
-        ))}
+        {activeTab === 'connections' ? (
+          renderConnections()
+        ) : (
+          <>
+            <ProfileSectionBlock
+              id="overview"
+              title="Overview"
+              items={overview}
+              editing={isEditing}
+              onFieldChange={onFieldChange}
+            />
+            {renderSections(sections)}
+          </>
+        )}
       </div>
 
       {(editable || onOpenEditor) && (
