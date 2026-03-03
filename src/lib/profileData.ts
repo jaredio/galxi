@@ -11,13 +11,15 @@ import {
   getStatusFromProfile,
   mergeProfileWithSchema,
 } from '../schemas/resources';
-import type { CanvasGroup, NetworkLink, NetworkNode } from '../types/graph';
+import { makeEdgeKey, makeGroupLinkKey } from './graph-utils';
+import type { CanvasGroup, GroupLink, NetworkLink, NetworkNode } from '../types/graph';
 import type { ProfileField, ProfileSection, ProfileWindowContent, ResourceProfileData } from '../types/profile';
 
 type ProfileBuildContext = {
   nodes: NetworkNode[];
   groups: CanvasGroup[];
   links: NetworkLink[];
+  groupLinks: GroupLink[];
 };
 
 const statusTone = (status: string): 'success' | 'warning' | 'danger' | 'info' | 'neutral' => {
@@ -48,6 +50,7 @@ const buildSections = (
   const sections = schemaSections.map<ProfileSection>((section) => ({
     id: section.id,
     title: section.title,
+    variant: 'default',
     items: section.fields.map((field) => ({
       id: `${section.id}.${field.id}`,
       label: field.label,
@@ -80,26 +83,22 @@ const getGroupChain = (groupId: string | undefined, groups: CanvasGroup[]) => {
   return chain;
 };
 
-const formatList = (values: string[], emptyMessage = 'None') => {
-  if (values.length === 0) {
-    return emptyMessage;
-  }
-  const preview = values.slice(0, 3).join(', ');
-  return values.length > 3 ? `${preview} +${values.length - 3} more` : preview;
-};
-
 const buildNodePlacementSection = (node: NetworkNode, context: ProfileBuildContext): ProfileSection | null => {
   const chain = getGroupChain(node.group, context.groups);
   if (chain.length === 0) {
     return null;
   }
+  const ordered = [...chain].reverse();
   return {
     id: 'placement',
     title: 'Placement',
-    items: chain.map((group) => ({
+    variant: 'cards',
+    items: ordered.map((group, index) => ({
       id: `placement-${group.id}`,
-      label: groupTypeLabelMap[group.type] ?? 'Group',
-      value: group.title,
+      label: group.title,
+      value: groupTypeLabelMap[group.type] ?? 'Group',
+      badge: index === ordered.length - 1 ? 'Direct' : 'Ancestor',
+      iconSrc: getGroupIcon(group.type),
     })),
   };
 };
@@ -115,9 +114,12 @@ const buildNodeConnectionsSection = (
       const peer = context.nodes.find((candidate) => candidate.id === peerId);
       const relation = link.relation || (peer ? nodeTypeLabelMap[peer.type] : 'Relation');
       return {
-        id: `connection-${link.source}->${link.target}`,
+        id: `connection-${makeEdgeKey(link)}`,
         label: peer?.label ?? peerId,
-        value: relation,
+        value: peer ? nodeTypeLabelMap[peer.type] : 'Resource',
+        subtitle: relation,
+        badge: link.source === node.id ? 'Outgoing' : 'Incoming',
+        iconSrc: peer ? getNodeIcon(peer.type) : undefined,
       };
     });
   if (connectionItems.length === 0) {
@@ -126,32 +128,8 @@ const buildNodeConnectionsSection = (
   return {
     id: 'connections',
     title: 'Connections',
+    variant: 'cards',
     items: connectionItems.slice(0, 6),
-  };
-};
-
-const buildGroupMembersSection = (
-  group: CanvasGroup,
-  context: ProfileBuildContext
-): ProfileSection | null => {
-  const childGroups = context.groups.filter((candidate) => candidate.parentGroupId === group.id);
-  const memberNodes = context.nodes.filter((node) => node.group === group.id);
-  if (childGroups.length === 0 && memberNodes.length === 0) {
-    return null;
-  }
-  const items: ProfileField[] = [];
-  if (childGroups.length > 0) {
-    items.push({
-      id: 'child-groups',
-      label: 'Subgroups',
-      value: formatList(
-        childGroups.map((child) => `${groupTypeLabelMap[child.type] ?? 'Group'}: ${child.title}`)
-      ),
-    });
-  }
-  if (memberNodes.length > 0) {
-    items.push({
-      id: 'member-nodes',
       label: 'Resources',
       value: formatList(
         memberNodes.map((member) => `${member.label || member.id} (${nodeTypeLabelMap[member.type]})`)
