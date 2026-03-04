@@ -1163,7 +1163,6 @@ const App = () => {
         setNodeForm(null);
         setContextMenu(null);
         setHoveredEdgeKey(null);
-        openProfileWindow('group', groupId);
       } else {
         setGroupForm(null);
         setConnectionForm(null);
@@ -1178,7 +1177,6 @@ const App = () => {
       setHoveredEdgeKey,
       setHoveredGroupLinkKey,
       setGroupForm,
-      openProfileWindow,
     ]
   );
 
@@ -1241,9 +1239,12 @@ const App = () => {
 
   const handleGroupDoubleClick = useCallback(
     (group: CanvasGroup) => {
+      if (finalizeConnectionDraft({ kind: 'group', groupId: group.id })) {
+        return;
+      }
       openProfileWindow('group', group.id);
     },
-    [openProfileWindow]
+    [finalizeConnectionDraft, openProfileWindow]
   );
 
   const handleGroupMove = useCallback(
@@ -1453,8 +1454,7 @@ const App = () => {
         height,
         profile: createDefaultGroupProfile(groupType),
       };
-      setGroups((prev) => applyParentAssignments([...prev, nextGroup]));
-      setSelectedGroupId(id);
+      setGroupDraft(nextGroup);
       setHoveredGroupId(null);
       setGroupFormValues({ title: nextGroup.title, type: groupType });
       setGroupForm({ mode: 'create', groupId: id });
@@ -1463,7 +1463,7 @@ const App = () => {
       setContextMenu(null);
       setPanelGeometry((prev) => clampPanelGeometry(prev));
     },
-    [getGraphCenterPosition, setGroups, clampPanelGeometry, setPanelGeometry]
+    [getGraphCenterPosition, clampPanelGeometry, setPanelGeometry]
   );
 
   const handleGroupTitleChange = useCallback((value: string) => {
@@ -1670,6 +1670,7 @@ const App = () => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setConnectionDraft(null);
+        setConnectionBuilderMode(false);
         if (connectionForm) {
           setConnectionForm(null);
           return;
@@ -1851,6 +1852,24 @@ const App = () => {
         return;
       }
       const title = groupFormValues.title.trim() || 'Untitled Group';
+      if (groupForm.mode === 'create') {
+        if (!groupDraft || groupDraft.id !== groupForm.groupId) {
+          return;
+        }
+        const newGroup: CanvasGroup = {
+          ...groupDraft,
+          title,
+          type: groupFormValues.type,
+          profile:
+            groupDraft.type === groupFormValues.type
+              ? groupDraft.profile ?? createDefaultGroupProfile(groupFormValues.type)
+              : createDefaultGroupProfile(groupFormValues.type),
+        };
+        setGroups((prev) => applyParentAssignments([...prev, newGroup]));
+        setGroupDraft(null);
+        setGroupForm(null);
+        return;
+      }
       updateGroupById(groupForm.groupId, (group) => ({
         ...group,
         title,
@@ -1862,12 +1881,15 @@ const App = () => {
       }));
       setGroupForm(null);
     },
-    [groupForm, groupFormValues, updateGroupById]
+    [groupForm, groupFormValues, updateGroupById, groupDraft, setGroups]
   );
 
   const handleGroupFormClose = useCallback(() => {
+    if (groupForm?.mode === 'create') {
+      setGroupDraft(null);
+    }
     setGroupForm(null);
-  }, []);
+  }, [groupForm]);
 
   const handleGroupDelete = useCallback(() => {
     if (!groupForm) {
@@ -2254,6 +2276,7 @@ const App = () => {
       <GalxiSidebar
         onCreateNode={handleSidebarCreateNode}
         onCreateGroup={handleSidebarCreateGroup}
+        onStartConnection={handleSidebarStartConnection}
         onOpenTheme={handleThemeUtilities}
         onOpenSettings={handleSettingsUtilities}
       />
