@@ -316,6 +316,8 @@ const App = () => {
   const [profileWindows, setProfileWindows] = useState<ProfileWindowState[]>([]);
   const profileSpawnIndexRef = useRef(0);
   const profileZIndexRef = useRef(60);
+  const [groupDraft, setGroupDraft] = useState<CanvasGroup | null>(null);
+  const [connectionBuilderMode, setConnectionBuilderMode] = useState(false);
   const profileContext = useMemo(
     () => ({
       nodes,
@@ -597,6 +599,12 @@ const App = () => {
     showUtilityToast('Settings panel coming soon.');
   }, [showUtilityToast]);
 
+  const handleSidebarStartConnection = useCallback(() => {
+    setConnectionDraft(null);
+    setConnectionBuilderMode(true);
+    showUtilityToast('Select the source node to start a connection.');
+  }, [showUtilityToast]);
+
   const findBestGroupForPoint = useCallback(
     (point: { x: number; y: number }) => {
       const candidates = groups
@@ -680,6 +688,7 @@ const App = () => {
 
   const handleCanvasBackgroundClick = useCallback(() => {
     setConnectionDraft(null);
+    setConnectionBuilderMode(false);
     setActiveNodeId(null);
     setHoveredNodeId(null);
     setHoveredEdgeKey(null);
@@ -824,6 +833,26 @@ const App = () => {
 
   const handleNodeClick = useCallback(
     (node: SimulationNode) => {
+      if (connectionBuilderMode && !connectionDraft) {
+        setConnectionBuilderMode(false);
+        const sourcePosition =
+          nodePositionsRef.current[node.id] ?? { x: node.x ?? 0, y: node.y ?? 0 };
+        setConnectionDraft({
+          kind: 'node',
+          sourceNodeId: node.id,
+          cursor: { x: sourcePosition.x, y: sourcePosition.y },
+        });
+        setActiveNodeId(node.id);
+        setHoveredNodeId(node.id);
+        setContextMenu(null);
+        setHoveredGroupLinkKey(null);
+        setConnectionForm(null);
+        setSelectedGroupId(null);
+        setGroupForm(null);
+        setHoveredGroupId(null);
+        showUtilityToast('Select the target to finish the connection.');
+        return;
+      }
       if (finalizeConnectionDraft({ kind: 'node', nodeId: node.id })) {
         return;
       }
@@ -838,7 +867,7 @@ const App = () => {
       setGroupForm(null);
       setHoveredGroupId(null);
     },
-    [finalizeConnectionDraft]
+    [connectionBuilderMode, connectionDraft, finalizeConnectionDraft, showUtilityToast]
   );
 
   const handleNodeAuxClick = useCallback(
@@ -869,10 +898,12 @@ const App = () => {
 
   const handleNodeDoubleClick = useCallback(
     (node: SimulationNode) => {
-      handleNodeClick(node);
+      if (finalizeConnectionDraft({ kind: 'node', nodeId: node.id })) {
+        return;
+      }
       openProfileWindow('node', node.id);
     },
-    [handleNodeClick, openProfileWindow]
+    [finalizeConnectionDraft, openProfileWindow]
   );
 
   const handleNodeDragEnd = useCallback(
