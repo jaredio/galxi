@@ -187,6 +187,46 @@ const buildGroupChildNodesSection = (
     return null;
   }
   return {
+    id: 'member-nodes',
+    title: 'Contained Resources',
+    variant: 'cards',
+    items: memberNodes.slice(0, 12).map((member) => ({
+      id: `member-${member.id}`,
+      label: member.label || member.id,
+      value: nodeTypeLabelMap[member.type],
+      subtitle: member.profile?.['overview.status'] ?? '',
+      iconSrc: getNodeIcon(member.type),
+      badge: 'Resource',
+    })),
+  };
+};
+
+const buildGroupConnectionsSection = (
+  group: CanvasGroup,
+  context: ProfileBuildContext
+): ProfileSection | null => {
+  const connectionItems: ProfileField[] = context.groupLinks
+    .filter((link) => link.sourceGroupId === group.id || link.targetGroupId === group.id)
+    .map((link) => {
+      const peerId = link.sourceGroupId === group.id ? link.targetGroupId : link.sourceGroupId;
+      const peer = context.groups.find((candidate) => candidate.id === peerId);
+      return {
+        id: `group-connection-${makeGroupLinkKey(link)}`,
+        label: peer?.title ?? peerId,
+        value: peer ? groupTypeLabelMap[peer.type] ?? 'Group' : 'Group',
+        subtitle: link.relation || 'Linked group',
+        badge: link.sourceGroupId === group.id ? 'Outgoing' : 'Incoming',
+        iconSrc: peer ? getGroupIcon(peer.type) : undefined,
+      };
+    });
+  if (connectionItems.length === 0) {
+    return null;
+  }
+  return {
+    id: 'group-connections',
+    title: 'Group Connections',
+    variant: 'cards',
+    items: connectionItems,
   };
 };
 
@@ -199,18 +239,18 @@ export const buildNodeProfileContent = (
   const { overview, sections } = buildSections(schema.sections, profile);
   const statusLabel = getStatusFromProfile(schema, profile);
   const meta = getMetaFromProfile(schema, profile);
-  const supplementalSections = [
+  const connectionSections = [
     buildNodePlacementSection(node, context),
     buildNodeConnectionsSection(node, context),
   ].filter(Boolean) as ProfileSection[];
-  const enrichedSections = sections.concat(supplementalSections);
 
   return {
     title: node.label || nodeTypeLabelMap[node.type],
     typeLabel: nodeTypeLabelMap[node.type],
     iconSrc: getNodeIcon(node.type),
     overview,
-    sections: enrichedSections,
+    sections,
+    connections: connectionSections,
     status: {
       label: statusLabel,
       tone: statusTone(statusLabel),
@@ -228,18 +268,20 @@ export const buildGroupProfileContent = (
   const { overview, sections } = buildSections(schema.sections, profile);
   const statusLabel = getStatusFromProfile(schema, profile);
   const meta = getMetaFromProfile(schema, profile);
-  const supplementalSections = [
+  const connectionSections = [
     buildGroupPlacementSection(group, context),
-    buildGroupMembersSection(group, context),
+    buildGroupChildGroupsSection(group, context),
+    buildGroupChildNodesSection(group, context),
+    buildGroupConnectionsSection(group, context),
   ].filter(Boolean) as ProfileSection[];
-  const enrichedSections = sections.concat(supplementalSections);
 
   return {
     title: group.title,
     typeLabel: groupTypeLabelMap[group.type] ?? 'Group',
     iconSrc: getGroupIcon(group.type),
     overview,
-    sections: enrichedSections,
+    sections,
+    connections: connectionSections,
     status: {
       label: statusLabel,
       tone: statusTone(statusLabel),
