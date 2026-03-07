@@ -1746,3 +1746,67 @@ button {
   color: var(--textSecondary);
 }
 
+.dashboard-health-bar {
+  display: flex;
+  height: 0.65rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #1a1d22;
+}
+
+.dashboard-health-segment {
+  display: block;
+  height: 100%;
+}
+
+.dashboard-health-segment--active {
+  background: #00d084;
+}
+
+.dashboard-health-segment--inactive {
+  background: #ff5f5f;
+}
+
+.dashboard-health-segment--unknown {
+  background: #4b5563;
+}
+
+.dashboard-health-legend {
+  display: flex;
+  gap: 1rem;
+  padding: 0;
+  margin: 0.85rem 0 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--textSecondary);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+
+.legend-dot--active {
+  background: #00d084;
+}
+
+.legend-dot--inactive {
+  background: #ff5f5f;
+}
+
+.legend-dot--unknown {
+  background: #4b5563;
+}
+
+.dashboard-groups-card {
+  border: 1px solid #1f232b;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: rgba(18, 20, 25, 0.9);
+}
+
+.dashboard-group-breakdown {
+  list-style: none;
