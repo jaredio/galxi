@@ -2192,3 +2192,67 @@ button {
   color: #ff83b7;
   border-color: rgba(255, 131, 183, 0.4);
 }
+
+.relationship-target {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.relationship-meta {
+  margin: 0.1rem 0 0;
+  font-size: 0.75rem;
+  color: var(--textSecondary);
+}
+
+.dashboard-group-context-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dashboard-group-context-meta {
+  margin: 0.15rem 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--textSecondary);
+}
+
+.dashboard-peer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.dashboard-peer-chip {
+  border: 1px solid #2b303a;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--textPrimary);
+  padding: 0.2rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.dashboard-composition-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.dashboard-composition-value {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--textPrimary);
+}
+
+@media (max-width: 1200px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-panel-body {
+    max-height: none;
+  }
+}
+
