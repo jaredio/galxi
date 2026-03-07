@@ -2001,3 +2001,66 @@ button {
   background: #0f1116;
   padding: 0.25rem;
 }
+
+.dashboard-tree-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.dashboard-tree-title {
+  font-size: 0.95rem;
+  margin: 0;
+  font-weight: 500;
+  color: inherit;
+}
+
+.dashboard-tree-subtitle {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--textSecondary);
+}
+
+.dashboard-tree-meta {
+  margin-left: auto;
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.dashboard-count-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid #282c34;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  color: var(--textSecondary);
+}
+
+.dashboard-tree-focus {
+  width: 34px;
+  height: 34px;
+  border-radius: 0.6rem;
+  border: 1px solid #1f232b;
+  background: #11141a;
+  color: var(--textSecondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.dashboard-tree-focus:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dashboard-tree-eye {
+  width: 16px;
+  height: 16px;
+}
+
+.dashboard-tree-children {
