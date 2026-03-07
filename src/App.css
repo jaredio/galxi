@@ -2128,3 +2128,67 @@ button {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.dashboard-focus-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.dashboard-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.dashboard-insight-card {
+  border: 1px solid #1f232b;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: rgba(17, 19, 24, 0.9);
+  min-height: 140px;
+}
+
+.dashboard-relationship-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dashboard-relationship-list li {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.relationship-direction {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.4rem;
+  border: 1px solid #262a32;
+  color: var(--textSecondary);
+}
+
+.relationship-direction--inbound {
+  color: #3dbbff;
+  border-color: rgba(61, 187, 255, 0.4);
+}
+
+.relationship-direction--outbound {
+  color: #ff83b7;
+  border-color: rgba(255, 131, 183, 0.4);
+}
