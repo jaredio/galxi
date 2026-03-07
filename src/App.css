@@ -1873,3 +1873,67 @@ button {
 .dashboard-metric-table-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.dashboard-metric-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.dashboard-metric-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--textSecondary);
+  padding-bottom: 0.4rem;
+}
+
+.dashboard-metric-table td {
+  padding: 0.45rem 0;
+  border-top: 1px solid #1f232b;
+}
+
+.dashboard-metric-table tbody tr {
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.dashboard-metric-table tbody tr:hover {
+  color: var(--accent);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.5rem;
+}
+
+.dashboard-panel--hierarchy,
+.dashboard-panel--insights {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-panel-body {
+  margin-top: 1rem;
+  padding-right: 0.5rem;
+  flex: 1;
+  overflow-y: auto;
+  max-height: calc(100vh - 8rem);
+}
+
+.dashboard-panel-body--insights {
+  max-height: none;
+}
+
+.dashboard-tree-item,
+.dashboard-tree-leaf {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
