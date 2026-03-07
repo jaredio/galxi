@@ -1937,3 +1937,67 @@ button {
   margin-bottom: 0.35rem;
 }
 
+.dashboard-tree-item.is-selected .dashboard-tree-main,
+.dashboard-tree-leaf.is-selected .dashboard-tree-main {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(0, 208, 132, 0.25);
+}
+
+.dashboard-tree-expand {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  border: 1px solid #242830;
+  background: #16181e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--textSecondary);
+}
+
+.dashboard-tree-expand--disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dashboard-chevron {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--textSecondary);
+  transition: transform 0.15s ease;
+}
+
+.dashboard-chevron.expanded {
+  transform: rotate(180deg);
+}
+
+.dashboard-tree-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid #1f232b;
+  border-radius: 0.75rem;
+  background: #15171d;
+  color: var(--textPrimary);
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.dashboard-tree-main:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dashboard-tree-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 0.35rem;
+  background: #0f1116;
+  padding: 0.25rem;
+}
