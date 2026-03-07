@@ -1682,3 +1682,67 @@ button {
 
 .dashboard-summary-panel {
   display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.dashboard-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.dashboard-summary-card {
+  background: rgba(17, 19, 24, 0.95);
+  border: 1px solid #1f232b;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+.dashboard-card-label {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--textSecondary);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.dashboard-metric-value {
+  margin: 0.35rem 0 0;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.dashboard-card-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--textSecondary);
+}
+
+.dashboard-summary-supplement {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.dashboard-health-card {
+  border: 1px solid #1f232b;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: rgba(18, 20, 25, 0.9);
+}
+
+.dashboard-health-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.dashboard-health-total {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--textSecondary);
+}
+
