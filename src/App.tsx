@@ -2311,6 +2311,70 @@ const App = () => {
                 const content = buildNodeProfileContent(targetNode, profileContext);
                 return (
                   <ProfileWindow
+                    key={window.id}
+                    {...content}
+                    position={window.position}
+                    zIndex={window.zIndex}
+                    onMove={(position) => moveProfileWindow(window.id, position)}
+                    onClose={() => closeProfileWindowById(window.id)}
+                    onFocus={() => focusProfileWindow(window.id)}
+                    editable
+                    onFieldChange={(fieldKey, value) =>
+                      handleProfileFieldChange('node', window.resourceId, fieldKey, value)
+                    }
+                    onOpenEditor={() => openNodeEditorById(window.resourceId)}
+                  />
+                );
+              }
+              const targetGroup = groups.find((group) => group.id === window.resourceId);
+              if (!targetGroup) {
+                return null;
+              }
+              const content = buildGroupProfileContent(targetGroup, profileContext);
+              return (
+                <ProfileWindow
+                  key={window.id}
+                  {...content}
+                  position={window.position}
+                  zIndex={window.zIndex}
+                  onMove={(position) => moveProfileWindow(window.id, position)}
+                  onClose={() => closeProfileWindowById(window.id)}
+                  onFocus={() => focusProfileWindow(window.id)}
+                  editable
+                  onFieldChange={(fieldKey, value) =>
+                    handleProfileFieldChange('group', window.resourceId, fieldKey, value)
+                  }
+                  onOpenEditor={() => openGroupEditor(window.resourceId)}
+                />
+              );
+            })}
+          </main>
+
+          {nodeForm && (
+            <NodeEditorPanel
+              mode={nodeForm.mode}
+              values={formValues}
+              nodeType={nodeFormType}
+              onLabelChange={handleLabelChange}
+              onTypeChange={handleTypeChange}
+              onClose={handleNodeFormClose}
+              onSubmit={handleNodeFormSubmit}
+              onDeleteNode={() => {
+                if (nodeForm.mode === 'edit') {
+                  removeNodeById(nodeForm.nodeId);
+                }
+              }}
+              nodeTypeOptions={nodeTypeOptions}
+              connections={nodeEditorConnections}
+              onConnectionRelationChange={handleConnectionRelationChange}
+              onConnectionRemove={handleConnectionRemove}
+              position={{ x: panelGeometry.x, y: panelGeometry.y }}
+              size={{ width: panelGeometry.width, height: panelGeometry.height }}
+              onMove={handlePanelMove}
+              onResize={handlePanelResize}
+              onToggleExpand={handlePanelToggleExpand}
+              isExpanded={panelExpanded}
+            />
         />
 
         {showWelcome && <EmptyState onCreateNode={handleEmptyStateCreate} />}
