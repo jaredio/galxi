@@ -2375,13 +2375,65 @@ const App = () => {
               onToggleExpand={handlePanelToggleExpand}
               isExpanded={panelExpanded}
             />
+          )}
+
+          {!nodeForm && connectionForm && connectionEditorSelection && (
+            <ConnectionEditorPanel
+              relation={connectionForm.relation}
+              onRelationChange={handleConnectionFormRelationChange}
+              onSubmit={handleConnectionFormSubmit}
+              onClose={handleConnectionFormClose}
+              onDelete={() =>
+                connectionForm.kind === 'node'
+                  ? removeConnectionByKey(connectionForm.linkKey)
+                  : removeGroupConnectionByKey(connectionForm.linkKey)
+              }
+              sourceEndpoint={connectionEditorSelection.source}
+              targetEndpoint={connectionEditorSelection.target}
+              onOpenSourceEndpoint={connectionEditorSourceOpen}
+              onOpenTargetEndpoint={connectionEditorTargetOpen}
+              position={{ x: panelGeometry.x, y: panelGeometry.y }}
+              size={{ width: panelGeometry.width, height: panelGeometry.height }}
+              onMove={handlePanelMove}
+              onResize={handlePanelResize}
+              onToggleExpand={handlePanelToggleExpand}
+              isExpanded={panelExpanded}
+            />
+          )}
+
+          {!nodeForm && !connectionForm && groupForm && (
+            <GroupEditorPanel
+              mode={groupForm.mode}
+              values={groupFormValues}
+              onTitleChange={handleGroupTitleChange}
+              onTypeChange={handleGroupTypeChange}
+              onClose={handleGroupFormClose}
+              onSubmit={handleGroupFormSubmit}
+              onDelete={groupForm.mode === 'edit' ? handleGroupDelete : undefined}
+              position={{ x: panelGeometry.x, y: panelGeometry.y }}
+              size={{ width: panelGeometry.width, height: panelGeometry.height }}
+              onMove={handlePanelMove}
+              onResize={handlePanelResize}
+              onToggleExpand={handlePanelToggleExpand}
+              isExpanded={panelExpanded}
+            />
+          )}
+
+          {utilityToast && (
+            <div className="utility-toast" role="status">
+              {utilityToast.message}
+            </div>
+          )}
+        </>
+      ) : (
+        <DashboardPage
+          data={dashboardSummary}
+          nodes={nodes}
+          groups={groups}
+          links={links}
+          groupLinks={groupLinks}
+          onFocusOnCanvas={handleDashboardEntityFocus}
         />
-
-        {showWelcome && <EmptyState onCreateNode={handleEmptyStateCreate} />}
-
-        <ZoomControls onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onReset={handleResetZoom} />
-
-        {contextMenu && contextMenuItems.length > 0 && (
           <ContextMenu
             x={contextMenu.screenX}
             y={contextMenu.screenY}
