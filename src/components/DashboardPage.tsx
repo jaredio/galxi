@@ -129,3 +129,68 @@ export const DashboardPage = ({
           next[group.id] = !group.parentGroupId;
           changed = true;
         } else {
+          next[group.id] = existing;
+        }
+      });
+      if (Object.keys(prev).length !== Object.keys(next).length) {
+        changed = true;
+      }
+      return changed ? next : prev;
+    });
+  }, [groups]);
+
+  useEffect(() => {
+    if (selection) {
+      const exists =
+        (selection.kind === 'node' && nodeLookup.has(selection.id)) ||
+        (selection.kind === 'group' && groupLookup.has(selection.id));
+      if (exists) {
+        return;
+      }
+    }
+    if (nodes.length > 0) {
+      setSelection({ kind: 'node', id: nodes[0].id });
+    } else if (groups.length > 0) {
+      setSelection({ kind: 'group', id: groups[0].id });
+    } else {
+      setSelection(null);
+    }
+  }, [selection, nodes, groups, nodeLookup, groupLookup]);
+
+  const nodeLinkMap = useMemo(() => {
+    const map = new Map<string, { inbound: NetworkLink[]; outbound: NetworkLink[] }>();
+    nodes.forEach((node) => {
+      map.set(node.id, { inbound: [], outbound: [] });
+    });
+    links.forEach((link) => {
+      if (!map.has(link.source)) {
+        map.set(link.source, { inbound: [], outbound: [] });
+      }
+      if (!map.has(link.target)) {
+        map.set(link.target, { inbound: [], outbound: [] });
+      }
+      map.get(link.source)!.outbound.push(link);
+      map.get(link.target)!.inbound.push(link);
+    });
+    return map;
+  }, [nodes, links]);
+
+  const groupLinkMap = useMemo(() => {
+    const map = new Map<string, { inbound: GroupLink[]; outbound: GroupLink[] }>();
+    groups.forEach((group) => {
+      map.set(group.id, { inbound: [], outbound: [] });
+    });
+    groupLinks.forEach((link) => {
+      if (!map.has(link.sourceGroupId)) {
+        map.set(link.sourceGroupId, { inbound: [], outbound: [] });
+      }
+      if (!map.has(link.targetGroupId)) {
+        map.set(link.targetGroupId, { inbound: [], outbound: [] });
+      }
+      map.get(link.sourceGroupId)!.outbound.push(link);
+      map.get(link.targetGroupId)!.inbound.push(link);
+    });
+    return map;
+  }, [groups, groupLinks]);
+
+  const nodesByGroupId = useMemo(() => {
