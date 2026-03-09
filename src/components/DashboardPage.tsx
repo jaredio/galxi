@@ -260,3 +260,68 @@ export const DashboardPage = ({
         entry.nodes.sort((a, b) => a.label.localeCompare(b.label));
         if (entry.children.length > 0) {
           sortTree(entry.children);
+        }
+      });
+    };
+    const roots = Array.from(map.values()).filter((entry) => {
+      const parentId = entry.group.parentGroupId;
+      if (!parentId) {
+        return true;
+      }
+      return !map.has(parentId);
+    });
+    sortTree(roots);
+    const mappedGroupIds = new Set(groups.map((group) => group.id));
+    const ungroupedNodes = nodes
+      .filter((node) => !node.group || !mappedGroupIds.has(node.group))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    return { roots, ungroupedNodes };
+  }, [groups, nodes]);
+
+  const selectedInsight = useMemo<RelationshipInsight | null>(() => {
+    if (!selection) {
+      return null;
+    }
+    if (selection.kind === 'node') {
+      const node = nodeLookup.get(selection.id);
+      if (!node) {
+        return null;
+      }
+      const bucket = nodeLinkMap.get(node.id) ?? { inbound: [], outbound: [] };
+      const inbound = bucket.inbound.map((link) => {
+        const neighbor = nodeLookup.get(link.source);
+        return { id: link.source, label: neighbor?.label ?? link.source, relation: link.relation };
+      });
+      const outbound = bucket.outbound.map((link) => {
+        const neighbor = nodeLookup.get(link.target);
+        return { id: link.target, label: neighbor?.label ?? link.target, relation: link.relation };
+      });
+      const group = node.group ? groupLookup.get(node.group) : undefined;
+      const peers = group ? (nodesByGroupId.get(group.id) ?? []).filter((peer) => peer.id !== node.id) : [];
+      const status = getStatusLabel(node.profile?.['overview.status']);
+      return {
+        kind: 'node',
+        title: node.label,
+        typeLabel: formatNodeTypeLabel(node.type),
+        status,
+        tone: resolveStatusTone(status),
+        group,
+        inbound,
+        outbound,
+        peers,
+      };
+    }
+    const group = groupLookup.get(selection.id);
+    if (!group) {
+      return null;
+    }
+    const bucket = groupLinkMap.get(group.id) ?? { inbound: [], outbound: [] };
+    const inbound = bucket.inbound.map((link) => {
+      const source = groupLookup.get(link.sourceGroupId);
+      return { id: link.sourceGroupId, label: source?.title ?? link.sourceGroupId, relation: link.relation };
+    });
+    const outbound = bucket.outbound.map((link) => {
+      const target = groupLookup.get(link.targetGroupId);
+      return { id: link.targetGroupId, label: target?.title ?? link.targetGroupId, relation: link.relation };
+    });
+    const childNodes = nodesByGroupId.get(group.id) ?? [];
