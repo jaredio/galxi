@@ -325,3 +325,69 @@ export const DashboardPage = ({
       return { id: link.targetGroupId, label: target?.title ?? link.targetGroupId, relation: link.relation };
     });
     const childNodes = nodesByGroupId.get(group.id) ?? [];
+    const childGroups = childGroupsByParentId.get(group.id) ?? [];
+    const parent = group.parentGroupId ? groupLookup.get(group.parentGroupId) : undefined;
+    const status = getStatusLabel(group.profile?.['overview.status']);
+    return {
+      kind: 'group',
+      title: group.title,
+      typeLabel: groupTypeLabelMap[group.type],
+      status,
+      tone: resolveStatusTone(status),
+      parent,
+      childNodes,
+      childGroups,
+      inbound,
+      outbound,
+    };
+  }, [
+    selection,
+    nodeLookup,
+    nodeLinkMap,
+    groupLookup,
+    groupLinkMap,
+    nodesByGroupId,
+    childGroupsByParentId,
+  ]);
+
+  const handleSummaryTypeSelect = (type: NodeType) => {
+    const candidate = nodes.find((node) => node.type === type);
+    if (candidate) {
+      setSelection({ kind: 'node', id: candidate.id });
+    }
+  };
+
+  const toggleGroup = (groupId: string) => {
+    setExpandedGroups((prev) => ({
+      ...prev,
+      [groupId]: !(prev[groupId] ?? false),
+    }));
+  };
+
+  const renderNodeRow = (node: NetworkNode) => {
+    const bucket = nodeLinkMap.get(node.id);
+    const connectionCount = (bucket?.inbound.length ?? 0) + (bucket?.outbound.length ?? 0);
+    const status = getStatusLabel(node.profile?.['overview.status']);
+    const tone = resolveStatusTone(status);
+    const isSelected = selection?.kind === 'node' && selection.id === node.id;
+    return (
+      <div key={node.id} className={`dashboard-tree-leaf${isSelected ? ' is-selected' : ''}`}>
+        <button
+          type="button"
+          className="dashboard-tree-main"
+          onClick={() => setSelection({ kind: 'node', id: node.id })}
+          onDoubleClick={() => onFocusOnCanvas({ kind: 'node', id: node.id })}
+        >
+          <img src={getNodeIcon(node.type)} alt="" className="dashboard-tree-icon" />
+          <div className="dashboard-tree-copy">
+            <span className="dashboard-tree-title">{node.label}</span>
+            <span className="dashboard-tree-subtitle">{formatNodeTypeLabel(node.type)}</span>
+          </div>
+          <span className={`dashboard-pill dashboard-pill--${tone}`}>{status}</span>
+          <span className="dashboard-count-chip">{connectionCount} links</span>
+        </button>
+        <button
+          type="button"
+          className="dashboard-tree-focus"
+          aria-label={`Focus ${node.label} on canvas`}
+          onClick={() => onFocusOnCanvas({ kind: 'node', id: node.id })}
