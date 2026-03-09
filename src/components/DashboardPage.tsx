@@ -194,3 +194,69 @@ export const DashboardPage = ({
   }, [groups, groupLinks]);
 
   const nodesByGroupId = useMemo(() => {
+    const map = new Map<string, NetworkNode[]>();
+    nodes.forEach((node) => {
+      if (!node.group) {
+        return;
+      }
+      const bucket = map.get(node.group) ?? [];
+      bucket.push(node);
+      map.set(node.group, bucket);
+    });
+    map.forEach((bucket) => bucket.sort((a, b) => a.label.localeCompare(b.label)));
+    return map;
+  }, [nodes]);
+
+  const childGroupsByParentId = useMemo(() => {
+    const map = new Map<string, CanvasGroup[]>();
+    groups.forEach((group) => {
+      if (!group.parentGroupId) {
+        return;
+      }
+      const bucket = map.get(group.parentGroupId) ?? [];
+      bucket.push(group);
+      map.set(group.parentGroupId, bucket);
+    });
+    map.forEach((bucket) => bucket.sort((a, b) => a.title.localeCompare(b.title)));
+    return map;
+  }, [groups]);
+
+  const hierarchy = useMemo(() => {
+    const map = new Map<string, GroupTreeNode>();
+    groups.forEach((group) => {
+      map.set(group.id, { group, children: [], nodes: [] });
+    });
+    nodes.forEach((node) => {
+      if (!node.group) {
+        return;
+      }
+      const bucket = map.get(node.group);
+      if (bucket) {
+        bucket.nodes.push(node);
+      }
+    });
+    groups.forEach((group) => {
+      if (!group.parentGroupId) {
+        return;
+      }
+      const parent = map.get(group.parentGroupId);
+      const child = map.get(group.id);
+      if (parent && child) {
+        parent.children.push(child);
+      }
+    });
+    const typeRank = (type: GroupType) => {
+      const index = orderedGroupTypes.indexOf(type);
+      return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+    };
+    const sortTree = (entries: GroupTreeNode[]) => {
+      entries.sort((a, b) => {
+        if (a.group.type === b.group.type) {
+          return a.group.title.localeCompare(b.group.title);
+        }
+        return typeRank(a.group.type) - typeRank(b.group.type);
+      });
+      entries.forEach((entry) => {
+        entry.nodes.sort((a, b) => a.label.localeCompare(b.label));
+        if (entry.children.length > 0) {
+          sortTree(entry.children);
