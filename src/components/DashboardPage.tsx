@@ -456,3 +456,69 @@ export const DashboardPage = ({
       </div>
     );
   };
+
+  const { totals, nodeTypeBreakdown, groupTypeBreakdown } = data;
+  const nodeMetricRows: NodeMetricRow[] = [
+    ...trackedNodeTypes.map((type) => ({
+      type,
+      label: formatNodeTypeLabel(type),
+      count: nodeTypeBreakdown.find((row) => row.type === type)?.count ?? 0,
+    })),
+    ...nodeTypeBreakdown.filter((row) => !trackedNodeTypes.includes(row.type)),
+  ].filter((row, index, array) => array.findIndex((entry) => entry.type === row.type) === index);
+
+  const summaryRows = nodeMetricRows.filter((row) => row.count > 0);
+  const healthTotal = totals.activeNodes + totals.inactiveNodes + totals.unknownNodes;
+  const groupBreakdown = orderedGroupTypes.map((type) => ({
+    type,
+    label: groupTypeLabelMap[type],
+    count: groupTypeBreakdown.find((entry) => entry.type === type)?.count ?? 0,
+  }));
+
+  return (
+    <main className="dashboard-shell view-fade" aria-label="Galxi dashboard overview">
+      <section className="dashboard-panel dashboard-summary-panel">
+        <header className="dashboard-panel-header">
+          <div>
+            <p className="dashboard-section-label">Summary Overview</p>
+            <h1 className="dashboard-panel-title">Infrastructure health at a glance</h1>
+          </div>
+          <p className="dashboard-panel-description">
+            Live metrics synthesized from every object currently visible on the Canvas.
+          </p>
+        </header>
+
+        <div className="dashboard-summary-cards">
+          <article className="dashboard-summary-card">
+            <p className="dashboard-card-label">Total Nodes</p>
+            <p className="dashboard-metric-value">{totals.nodes}</p>
+            <p className="dashboard-card-subtitle">Across all workloads</p>
+          </article>
+          <article className="dashboard-summary-card">
+            <p className="dashboard-card-label">Total Groups</p>
+            <p className="dashboard-metric-value">{totals.groups}</p>
+            <p className="dashboard-card-subtitle">Virtual networks & logical scopes</p>
+          </article>
+          <article className="dashboard-summary-card">
+            <p className="dashboard-card-label">Connections</p>
+            <p className="dashboard-metric-value">{totals.connections}</p>
+            <p className="dashboard-card-subtitle">
+              {totals.nodeLinks} node / {totals.groupLinks} group links
+            </p>
+          </article>
+        </div>
+
+        <div className="dashboard-summary-supplement">
+          <article className="dashboard-health-card">
+            <div className="dashboard-health-header">
+              <p className="dashboard-card-label">Active vs inactive</p>
+              <p className="dashboard-health-total">{healthTotal} tracked</p>
+            </div>
+            <div className="dashboard-health-bar" aria-hidden="true">
+              <span
+                className="dashboard-health-segment dashboard-health-segment--active"
+                style={{ width: `${healthTotal === 0 ? 0 : (totals.activeNodes / healthTotal) * 100}%` }}
+              />
+              <span
+                className="dashboard-health-segment dashboard-health-segment--inactive"
+                style={{
