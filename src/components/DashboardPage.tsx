@@ -391,3 +391,68 @@ export const DashboardPage = ({
           className="dashboard-tree-focus"
           aria-label={`Focus ${node.label} on canvas`}
           onClick={() => onFocusOnCanvas({ kind: 'node', id: node.id })}
+        >
+          <EyeIcon className="dashboard-tree-eye" />
+        </button>
+      </div>
+    );
+  };
+
+  const renderGroupNode = (entry: GroupTreeNode): ReactElement => {
+    const {
+      group,
+      nodes: groupNodes,
+      children,
+    } = entry;
+    const isExpanded = expandedGroups[group.id] ?? false;
+    const isSelected = selection?.kind === 'group' && selection.id === group.id;
+    const bucket = groupLinkMap.get(group.id);
+    const connectionCount = (bucket?.inbound.length ?? 0) + (bucket?.outbound.length ?? 0);
+    const hasChildren = groupNodes.length > 0 || children.length > 0;
+    return (
+      <div key={group.id} className="dashboard-tree-branch">
+        <div className={`dashboard-tree-item${isSelected ? ' is-selected' : ''}`}>
+          <button
+            type="button"
+            className={`dashboard-tree-expand${!hasChildren ? ' dashboard-tree-expand--disabled' : ''}`}
+            aria-label={isExpanded ? 'Collapse group' : 'Expand group'}
+            onClick={() => hasChildren && toggleGroup(group.id)}
+            disabled={!hasChildren}
+          >
+            <span className={`dashboard-chevron${isExpanded ? ' expanded' : ''}`} />
+          </button>
+          <button
+            type="button"
+            className="dashboard-tree-main"
+            onClick={() => setSelection({ kind: 'group', id: group.id })}
+            onDoubleClick={() => onFocusOnCanvas({ kind: 'group', id: group.id })}
+          >
+            <img src={getGroupIcon(group.type)} alt="" className="dashboard-tree-icon" />
+            <div className="dashboard-tree-copy">
+              <span className="dashboard-tree-title">{group.title}</span>
+              <span className="dashboard-tree-subtitle">{groupTypeLabelMap[group.type]}</span>
+            </div>
+            <div className="dashboard-tree-meta">
+              <span className="dashboard-count-chip">{groupNodes.length} nodes</span>
+              <span className="dashboard-count-chip">{children.length} groups</span>
+              <span className="dashboard-count-chip">{connectionCount} links</span>
+            </div>
+          </button>
+          <button
+            type="button"
+            className="dashboard-tree-focus"
+            aria-label={`Focus ${group.title} on canvas`}
+            onClick={() => onFocusOnCanvas({ kind: 'group', id: group.id })}
+          >
+            <EyeIcon className="dashboard-tree-eye" />
+          </button>
+        </div>
+        {hasChildren && isExpanded && (
+          <div className="dashboard-tree-children">
+            {groupNodes.map((node) => renderNodeRow(node))}
+            {children.map((child) => renderGroupNode(child))}
+          </div>
+        )}
+      </div>
+    );
+  };
