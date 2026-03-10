@@ -587,3 +587,69 @@ export const DashboardPage = ({
           </article>
         </div>
 
+        {summaryRows.length > 0 && (
+          <div className="dashboard-metric-table">
+            <div className="dashboard-metric-table-header">
+              <p className="dashboard-card-label">Node inventory</p>
+              <p className="dashboard-card-subtitle">
+                Tap any row to inspect that workload inside the hierarchy.
+              </p>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Metric</th>
+                  <th scope="col">Count</th>
+                  <th scope="col">Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summaryRows.map((row) => (
+                  <tr key={row.type} onClick={() => handleSummaryTypeSelect(row.type)}>
+                    <td>{row.label ?? formatNodeTypeLabel(row.type)}</td>
+                    <td>{row.count}</td>
+                    <td>{formatPercent(row.count, totals.nodes)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <div className="dashboard-grid">
+        <section className="dashboard-panel dashboard-panel--hierarchy">
+          <header className="dashboard-panel-header">
+            <div>
+              <p className="dashboard-section-label">Group & node hierarchy</p>
+              <h2 className="dashboard-panel-title">Nested topology</h2>
+            </div>
+            <p className="dashboard-panel-description">
+              Expand any group to reveal its child nodes, subgroups, and relationship counts.
+            </p>
+          </header>
+
+          <div className="dashboard-panel-body">
+            {hierarchy.roots.map((root) => renderGroupNode(root))}
+            {hierarchy.ungroupedNodes.length > 0 && (
+              <div className="dashboard-tree-section">
+                <p className="dashboard-section-label">Ungrouped nodes</p>
+                {hierarchy.ungroupedNodes.map((node) => renderNodeRow(node))}
+              </div>
+            )}
+            {hierarchy.roots.length === 0 && hierarchy.ungroupedNodes.length === 0 && (
+              <p className="dashboard-empty">No topology data is available yet.</p>
+            )}
+          </div>
+        </section>
+
+        <section className="dashboard-panel dashboard-panel--insights">
+          <header className="dashboard-panel-header">
+            <div>
+              <p className="dashboard-section-label">Relationship insights</p>
+              <h2 className="dashboard-panel-title">Contextual analysis</h2>
+            </div>
+            <p className="dashboard-panel-description">
+              Selecting a resource reveals upstream & downstream dependencies plus shared group context.
+            </p>
+          </header>
