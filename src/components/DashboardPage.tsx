@@ -522,3 +522,68 @@ export const DashboardPage = ({
               <span
                 className="dashboard-health-segment dashboard-health-segment--inactive"
                 style={{
+                  width: `${healthTotal === 0 ? 0 : (totals.inactiveNodes / healthTotal) * 100}%`,
+                }}
+              />
+              <span
+                className="dashboard-health-segment dashboard-health-segment--unknown"
+                style={{
+                  width: `${healthTotal === 0 ? 0 : (totals.unknownNodes / healthTotal) * 100}%`,
+                }}
+              />
+            </div>
+            <ul className="dashboard-health-legend">
+              <li>
+                <span className="legend-dot legend-dot--active" />
+                Active&nbsp;{totals.activeNodes}
+              </li>
+              <li>
+                <span className="legend-dot legend-dot--inactive" />
+                Inactive&nbsp;{totals.inactiveNodes}
+              </li>
+              <li>
+                <span className="legend-dot legend-dot--unknown" />
+                Unknown&nbsp;{totals.unknownNodes}
+              </li>
+            </ul>
+          </article>
+
+          <article className="dashboard-groups-card">
+            <p className="dashboard-card-label">Group type breakdown</p>
+            <ul className="dashboard-group-breakdown">
+              {groupBreakdown.map((entry) => (
+                <li key={entry.type}>
+                  <div className="dashboard-group-row">
+                    <span>{entry.label}</span>
+                    <span className="dashboard-group-count">
+                      {entry.count} ({formatPercent(entry.count, totals.groups)})
+                    </span>
+                  </div>
+                  <div className="dashboard-group-bar">
+                    <span
+                      className="dashboard-group-fill"
+                      style={{
+                        width: formatPercent(entry.count, totals.groups),
+                      }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <article className="dashboard-groups-card">
+            <p className="dashboard-card-label">Link topology</p>
+            <div className="dashboard-link-split">
+              <div>
+                <p className="dashboard-link-label">Node links</p>
+                <p className="dashboard-link-value">{totals.nodeLinks}</p>
+              </div>
+              <div>
+                <p className="dashboard-link-label">Group links</p>
+                <p className="dashboard-link-value">{totals.groupLinks}</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
