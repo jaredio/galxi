@@ -718,3 +718,69 @@ export const DashboardPage = ({
                           <p className="dashboard-group-context-title">{selectedInsight.group.title}</p>
                           <p className="dashboard-group-context-meta">
                             {groupTypeLabelMap[selectedInsight.group.type]}
+                          </p>
+                          {selectedInsight.peers.length > 0 ? (
+                            <>
+                              <p className="dashboard-card-subtitle">Peers in this scope</p>
+                              <div className="dashboard-peer-grid">
+                                {selectedInsight.peers.map((peer) => (
+                                  <button
+                                    key={peer.id}
+                                    type="button"
+                                    className="dashboard-peer-chip"
+                                    onClick={() => setSelection({ kind: 'node', id: peer.id })}
+                                  >
+                                    {peer.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </>
+                          ) : (
+                            <p className="dashboard-card-subtitle">No sibling resources here yet.</p>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="dashboard-empty">This node has not been assigned to a group.</p>
+                      )}
+                    </article>
+                  ) : (
+                    <article className="dashboard-insight-card">
+                      <p className="dashboard-card-label">Group composition</p>
+                      <div className="dashboard-composition-grid">
+                        <div>
+                          <p className="dashboard-composition-value">{selectedInsight.childNodes.length}</p>
+                          <p className="dashboard-card-subtitle">Nodes</p>
+                        </div>
+                        <div>
+                          <p className="dashboard-composition-value">{selectedInsight.childGroups.length}</p>
+                          <p className="dashboard-card-subtitle">Subgroups</p>
+                        </div>
+                        <div>
+                          <p className="dashboard-composition-value">{selectedInsight.inbound.length}</p>
+                          <p className="dashboard-card-subtitle">Inbound</p>
+                        </div>
+                        <div>
+                          <p className="dashboard-composition-value">{selectedInsight.outbound.length}</p>
+                          <p className="dashboard-card-subtitle">Outbound</p>
+                        </div>
+                      </div>
+                      {selectedInsight.parent ? (
+                        <p className="dashboard-card-subtitle">
+                          Parent scope: {selectedInsight.parent.title} ({groupTypeLabelMap[selectedInsight.parent.type]})
+                        </p>
+                      ) : (
+                        <p className="dashboard-card-subtitle">Top-level group</p>
+                      )}
+                    </article>
+                  )}
+                </div>
+              </>
+            ) : (
+              <p className="dashboard-empty">Select a node or group to inspect its relationships.</p>
+            )}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+};
