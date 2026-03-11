@@ -653,3 +653,68 @@ export const DashboardPage = ({
               Selecting a resource reveals upstream & downstream dependencies plus shared group context.
             </p>
           </header>
+
+          <div className="dashboard-panel-body dashboard-panel-body--insights">
+            {selectedInsight ? (
+              <>
+                <div className="dashboard-insight-header">
+                  <div>
+                    <p className="dashboard-section-label">{selectedInsight.typeLabel}</p>
+                    <h3 className="dashboard-insight-title">{selectedInsight.title}</h3>
+                  </div>
+                  <div className="dashboard-insight-meta">
+                    <span className={`dashboard-pill dashboard-pill--${selectedInsight.tone}`}>
+                      {selectedInsight.status}
+                    </span>
+                    <button
+                      type="button"
+                      className="dashboard-focus-action"
+                      onClick={() => selection && onFocusOnCanvas(selection)}
+                    >
+                      <EyeIcon className="dashboard-tree-eye" />
+                      Focus on Canvas
+                    </button>
+                  </div>
+                </div>
+
+                <div className="dashboard-insight-grid">
+                  <article className="dashboard-insight-card">
+                    <p className="dashboard-card-label">Connections</p>
+                    {selectedInsight.inbound.length + selectedInsight.outbound.length === 0 ? (
+                      <p className="dashboard-empty">No recorded links yet.</p>
+                    ) : (
+                      <ul className="dashboard-relationship-list">
+                        {selectedInsight.inbound.map((item) => (
+                          <li key={`in-${item.id}-${item.relation}`}>
+                            <span className="relationship-direction relationship-direction--inbound">
+                              Inbound
+                            </span>
+                            <div>
+                              <p className="relationship-target">{item.label}</p>
+                              <p className="relationship-meta">{item.relation}</p>
+                            </div>
+                          </li>
+                        ))}
+                        {selectedInsight.outbound.map((item) => (
+                          <li key={`out-${item.id}-${item.relation}`}>
+                            <span className="relationship-direction relationship-direction--outbound">
+                              Outbound
+                            </span>
+                            <div>
+                              <p className="relationship-target">{item.label}</p>
+                              <p className="relationship-meta">{item.relation}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+
+                  {selectedInsight.kind === 'node' ? (
+                    <article className="dashboard-insight-card">
+                      <p className="dashboard-card-label">Group context</p>
+                      {selectedInsight.group ? (
+                        <div className="dashboard-group-context">
+                          <p className="dashboard-group-context-title">{selectedInsight.group.title}</p>
+                          <p className="dashboard-group-context-meta">
+                            {groupTypeLabelMap[selectedInsight.group.type]}
