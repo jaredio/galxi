@@ -655,12 +655,6 @@ export const DashboardPage = ({
         <section className="dashboard-panel dashboard-panel--hierarchy">
           <header className="dashboard-panel-header">
             <h2 className="dashboard-panel-title">Resource Hierarchy</h2>
-              <p className="dashboard-section-label">Topology View</p>
-              <h2 className="dashboard-panel-title">Topology Explorer</h2>
-            </div>
-            <p className="dashboard-panel-description">
-              Expand any group to reveal its child nodes, subgroups, and relationship counts.
-            </p>
           </header>
 
           <div className="dashboard-panel-body">
@@ -679,13 +673,7 @@ export const DashboardPage = ({
 
         <section className="dashboard-panel dashboard-panel--insights">
           <header className="dashboard-panel-header">
-            <div>
-              <p className="dashboard-section-label">Selected Resource Context</p>
-              <h2 className="dashboard-panel-title">Operational Dependencies</h2>
-            </div>
-            <p className="dashboard-panel-description">
-              Selecting a resource reveals upstream & downstream dependencies plus shared group context.
-            </p>
+            <h2 className="dashboard-panel-title">Resource Context</h2>
           </header>
 
           <div className="dashboard-panel-body dashboard-panel-body--insights">
@@ -710,31 +698,59 @@ export const DashboardPage = ({
                     </button>
                   </div>
                 </div>
+                <>
+                  <div className="dashboard-resource-meta">
+                    <div>
+                      <p className="dashboard-meta-label">Resource Type</p>
+                      <p className="dashboard-meta-value">{selectedInsight.typeLabel}</p>
+                    </div>
+                    <div>
+                      <p className="dashboard-meta-label">State</p>
+                      <p className="dashboard-meta-value">{selectedInsight.status}</p>
+                    </div>
+                    <div>
+                      <p className="dashboard-meta-label">Location</p>
+                      <p className="dashboard-meta-value">
+                        {selectedInsight.kind === 'node'
+                          ? selectedInsight.resource.profile?.['overview.location'] || 'Unknown'
+                          : selectedInsight.resource.profile?.['overview.region'] || 'Unknown'}
+                      </p>
+                    </div>
+                  </div>
+                  {selectedInsight.profileMeta && selectedInsight.profileMeta.length > 0 && (
+                    <div className="dashboard-tag-grid">
+                      {selectedInsight.profileMeta.map((item) => (
+                        <span key={`${item.label}-${item.value}`} className="dashboard-tag">
+                          {item.label}: {item.value}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
-                <div className="dashboard-insight-grid">
-                  <article className="dashboard-insight-card">
-                    <p className="dashboard-card-label">Linked Relationships</p>
-                    {selectedInsight.inbound.length + selectedInsight.outbound.length === 0 ? (
-                      <p className="dashboard-empty">No recorded links yet.</p>
-                    ) : (
-                      <ul className="dashboard-relationship-list">
-                        {selectedInsight.inbound.map((item) => (
-                          <li key={`in-${item.id}-${item.relation}`}>
-                            <span className="relationship-direction relationship-direction--inbound">
-                              Inbound
-                            </span>
-                            <div>
-                              <p className="relationship-target">{item.label}</p>
-                              <p className="relationship-meta">{item.relation}</p>
-                            </div>
-                          </li>
-                        ))}
-                        {selectedInsight.outbound.map((item) => (
-                          <li key={`out-${item.id}-${item.relation}`}>
-                            <span className="relationship-direction relationship-direction--outbound">
-                              Outbound
-                            </span>
-                            <div>
+                  <div className="dashboard-insight-grid">
+                    <article className="dashboard-insight-card">
+                      <p className="dashboard-card-label">Resource Relationships</p>
+                          {selectedInsight.inbound.length + selectedInsight.outbound.length === 0 ? (
+                            <p className="dashboard-empty">No recorded links yet.</p>
+                          ) : (
+                            <ul className="dashboard-relationship-list">
+                              {selectedInsight.inbound.map((item) => (
+                                <li key={`in-${item.id}-${item.relation}`}>
+                                  <span className="relationship-direction relationship-direction--inbound">
+                                    Inbound
+                                  </span>
+                                  <div>
+                                    <p className="relationship-target">{item.label}</p>
+                                    <p className="relationship-meta">{item.relation}</p>
+                                  </div>
+                                </li>
+                              ))}
+                              {selectedInsight.outbound.map((item) => (
+                                <li key={`out-${item.id}-${item.relation}`}>
+                                  <span className="relationship-direction relationship-direction--outbound">
+                                    Outbound
+                                  </span>
+                                  <div>
                               <p className="relationship-target">{item.label}</p>
                               <p className="relationship-meta">{item.relation}</p>
                             </div>
