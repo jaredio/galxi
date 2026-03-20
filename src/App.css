@@ -2310,6 +2310,35 @@ button {
 
 .dashboard-meta-label {
   margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.55);
+}
+
+.dashboard-meta-value {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.dashboard-tag-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.dashboard-tag {
+  border: 1px solid rgba(70, 255, 170, 0.25);
+  color: #a7f3d0;
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.75rem;
+  background: rgba(51, 255, 153, 0.1);
+}
+
 .dashboard-insight-title {
   margin: 0.2rem 0 0;
   font-size: 1.35rem;
@@ -2430,6 +2459,38 @@ button {
   padding: 0.2rem 0.75rem;
   font-size: 0.8rem;
   cursor: pointer;
+}
+
+.dashboard-key-properties {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.dashboard-key-properties li {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  padding-bottom: 0.4rem;
+}
+
+.dashboard-key-properties li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.dashboard-key-label {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(226, 232, 240, 0.65);
+}
+
+.dashboard-key-value {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #f8fafc;
 }
 
 .dashboard-composition-grid {
