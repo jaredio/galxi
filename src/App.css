@@ -1321,6 +1321,67 @@
   text-transform: uppercase;
 }
 
+.type-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.type-picker-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--textSecondary);
+}
+
+.type-picker-value {
+  font-size: 0.85rem;
+  color: var(--textPrimary);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.type-category-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.type-category {
+  border: 1px solid rgba(60, 65, 75, 0.7);
+  background: rgba(18, 20, 26, 0.8);
+  color: var(--textSecondary);
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.type-category.selected {
+  border-color: rgba(62, 207, 142, 0.6);
+  color: var(--accent);
+  background: rgba(62, 207, 142, 0.08);
+}
+
+.type-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.65rem;
+}
+
+.type-card {
+  border: 1px solid rgba(60, 65, 75, 0.5);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  background: rgba(18, 20, 26, 0.8);
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
 .node-editor-placement-value {
   margin: 0;
   padding: 0.45rem 0.75rem;
