@@ -813,43 +813,46 @@ export const DashboardPage = ({
                                 </div>
                                 <div>
                                   <p className="dashboard-composition-value">
+                                    {selectedInsight.inbound.length}
+                                  </p>
+                                  <p className="dashboard-card-subtitle">Inbound</p>
+                                </div>
+                                <div>
+                                  <p className="dashboard-composition-value">
+                                    {selectedInsight.outbound.length}
+                                  </p>
+                                  <p className="dashboard-card-subtitle">Outbound</p>
+                                </div>
+                              </div>
+                              {selectedInsight.parent ? (
+                                <p className="dashboard-card-subtitle">
+                                  Parent scope: {selectedInsight.parent.title} (
+                                  {groupTypeLabelMap[selectedInsight.parent.type]})
+                                </p>
+                              ) : (
+                                <p className="dashboard-card-subtitle">Top-level group</p>
+                              )}
+                            </>
                           )}
-                        </div>
-                      ) : (
-                        <p className="dashboard-empty">This node has not been assigned to a group.</p>
-                      )}
-                    </article>
-                  ) : (
+                        </article>
+
                     <article className="dashboard-insight-card">
-                      <p className="dashboard-card-label">Scope Composition</p>
-                      <div className="dashboard-composition-grid">
-                        <div>
-                          <p className="dashboard-composition-value">{selectedInsight.childNodes.length}</p>
-                          <p className="dashboard-card-subtitle">Nodes</p>
-                        </div>
-                        <div>
-                          <p className="dashboard-composition-value">{selectedInsight.childGroups.length}</p>
-                          <p className="dashboard-card-subtitle">Subgroups</p>
-                        </div>
-                        <div>
-                          <p className="dashboard-composition-value">{selectedInsight.inbound.length}</p>
-                          <p className="dashboard-card-subtitle">Inbound</p>
-                        </div>
-                        <div>
-                          <p className="dashboard-composition-value">{selectedInsight.outbound.length}</p>
-                          <p className="dashboard-card-subtitle">Outbound</p>
-                        </div>
-                      </div>
-                      {selectedInsight.parent ? (
-                        <p className="dashboard-card-subtitle">
-                          Parent scope: {selectedInsight.parent.title} ({groupTypeLabelMap[selectedInsight.parent.type]})
-                        </p>
+                      <p className="dashboard-card-label">Key Properties</p>
+                      {selectedInsight.profileFields.length === 0 ? (
+                        <p className="dashboard-empty">No profile properties captured yet.</p>
                       ) : (
-                        <p className="dashboard-card-subtitle">Top-level group</p>
+                        <ul className="dashboard-key-properties">
+                          {selectedInsight.profileFields.map((field) => (
+                            <li key={field.id}>
+                              <p className="dashboard-key-label">{field.label}</p>
+                              <p className="dashboard-key-value">{field.value}</p>
+                            </li>
+                          ))}
+                        </ul>
                       )}
                     </article>
-                  )}
-                </div>
+                  </div>
+                </>
               </>
             ) : (
               <p className="dashboard-empty">Select a node or group to inspect its relationships.</p>
