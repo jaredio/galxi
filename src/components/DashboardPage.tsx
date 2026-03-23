@@ -751,42 +751,68 @@ export const DashboardPage = ({
                                     Outbound
                                   </span>
                                   <div>
-                              <p className="relationship-target">{item.label}</p>
-                              <p className="relationship-meta">{item.relation}</p>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </article>
+                                    <p className="relationship-target">{item.label}</p>
+                                    <p className="relationship-meta">{item.relation}</p>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </article>
 
-                  {selectedInsight.kind === 'node' ? (
-                    <article className="dashboard-insight-card">
-                      <p className="dashboard-card-label">Scope Context</p>
-                      {selectedInsight.group ? (
-                        <div className="dashboard-group-context">
-                          <p className="dashboard-group-context-title">{selectedInsight.group.title}</p>
-                          <p className="dashboard-group-context-meta">
-                            {groupTypeLabelMap[selectedInsight.group.type]}
-                          </p>
-                          {selectedInsight.peers.length > 0 ? (
+                        <article className="dashboard-insight-card">
+                          <p className="dashboard-card-label">Membership Context</p>
+                          {selectedInsight.kind === 'node' ? (
                             <>
-                              <p className="dashboard-card-subtitle">Peers in this scope</p>
-                              <div className="dashboard-peer-grid">
-                                {selectedInsight.peers.map((peer) => (
-                                  <button
-                                    key={peer.id}
-                                    type="button"
-                                    className="dashboard-peer-chip"
-                                    onClick={() => setSelection({ kind: 'node', id: peer.id })}
-                                  >
-                                    {peer.label}
-                                  </button>
-                                ))}
-                              </div>
+                              {selectedInsight.group ? (
+                                <>
+                                  <p className="dashboard-group-context-title">
+                                    {selectedInsight.group.title}
+                                  </p>
+                                  <p className="dashboard-group-context-meta">
+                                    {groupTypeLabelMap[selectedInsight.group.type]}
+                                  </p>
+                                </>
+                              ) : (
+                                <p className="dashboard-card-subtitle">Ungrouped resource</p>
+                              )}
+                              {selectedInsight.peers.length > 0 ? (
+                                <>
+                                  <p className="dashboard-card-subtitle">Peers in this scope</p>
+                                  <div className="dashboard-peer-grid">
+                                    {selectedInsight.peers.map((peer) => (
+                                      <button
+                                        key={peer.id}
+                                        type="button"
+                                        className="dashboard-peer-chip"
+                                        onClick={() => setSelection({ kind: 'node', id: peer.id })}
+                                      >
+                                        {peer.label}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </>
+                              ) : (
+                                <p className="dashboard-card-subtitle">No sibling resources here yet.</p>
+                              )}
                             </>
                           ) : (
-                            <p className="dashboard-card-subtitle">No sibling resources here yet.</p>
+                            <>
+                              <div className="dashboard-composition-grid">
+                                <div>
+                                  <p className="dashboard-composition-value">
+                                    {selectedInsight.childNodes.length}
+                                  </p>
+                                  <p className="dashboard-card-subtitle">Nodes</p>
+                                </div>
+                                <div>
+                                  <p className="dashboard-composition-value">
+                                    {selectedInsight.childGroups.length}
+                                  </p>
+                                  <p className="dashboard-card-subtitle">Subgroups</p>
+                                </div>
+                                <div>
+                                  <p className="dashboard-composition-value">
                           )}
                         </div>
                       ) : (
