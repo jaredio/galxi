@@ -245,11 +245,43 @@ export const GroupEditorPanel = ({
                 <span className="type-picker-label">Group Type</span>
                 <span className="type-picker-value">{groupTypeLabelMap[values.type]}</span>
               </div>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              {availableCategories.length > 1 && (
+                <div className="type-category-row" role="tablist" aria-label="Group type categories">
+                  {availableCategories.map((category) => (
+                    <button
+                      key={category}
+                      type="button"
+                      role="tab"
+                      aria-selected={groupCategory === category}
+                      className={`type-category${groupCategory === category ? ' selected' : ''}`}
+                      onClick={() => setGroupCategory(category)}
+                    >
+                      {groupTypeCategoryLabels[category]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="type-card-grid">
+                {filteredGroupOptions.map((option) => {
+                  const selected = option.value === values.type;
+                  return (
+                    <button
+                      type="button"
+                      key={option.value}
+                      className={`type-card${selected ? ' selected' : ''}`}
+                      onClick={() => onTypeChange(option.value)}
+                      aria-pressed={selected}
+                    >
+                      <img src={getGroupIcon(option.value)} alt="" aria-hidden="true" className="type-card-icon" />
+                      <div className="type-card-body">
+                        <span className="type-card-title">{option.label}</span>
+                        <span className="type-card-description">{option.description}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </section>
         </div>
 
