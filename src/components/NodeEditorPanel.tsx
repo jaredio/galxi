@@ -213,6 +213,30 @@ export const NodeEditorPanel = ({
 type NodeProfileFormProps = {
   sections: NodeProfileSection[];
   values: ResourceProfileData;
+  onChange: (fieldKey: string, value: string) => void;
+};
+
+const NodeProfileForm = ({ sections, values, onChange }: NodeProfileFormProps) => (
+  <div className="node-profile-form">
+    {sections.map((section) => (
+      <section key={section.id} className="node-profile-section">
+        <p className="node-profile-section-title">{section.title}</p>
+        <div className="node-profile-field-grid">
+          {section.fields.map((field) => (
+            <label key={field.key}>
+              <span>{field.label}</span>
+              <input
+                value={values[field.key] ?? ''}
+                onChange={(event) => onChange(field.key, event.target.value)}
+                placeholder="Optional"
+              />
+            </label>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+);
 
   const handleResizePointerDown = (event: ReactPointerEvent<HTMLSpanElement>, handle: ResizeHandle) => {
     if (event.button !== 0) {
@@ -335,31 +359,40 @@ type NodeProfileFormProps = {
         <div className="node-editor-body">
           {activeTab === 'info' && (
             <div className="node-editor-section-stack">
-              <div className="node-editor-section-header">
-                <span>Node Details</span>
-                <EditIcon className="node-editor-section-icon" />
-              </div>
-              <section className="node-editor-section">
-                <label>
-                  <span>Label</span>
-                  <input
-                    value={values.label}
-                    onChange={(event) => onLabelChange(event.target.value)}
-                    placeholder="Enter node name"
-                    autoFocus={mode === 'create'}
-                  />
-                </label>
-                <label>
-                  <span>Type</span>
-                  <select value={values.type} onChange={(event) => onTypeChange(event.target.value as NodeType)}>
-                    {nodeTypeOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </section>
+              {showDetailsStep ? (
+                <>
+                  <p className="node-profile-hint">All fields are optional. You can edit them later.</p>
+                  <NodeProfileForm sections={profileSections} values={profileDraft} onChange={onProfileFieldChange} />
+                </>
+              ) : (
+                <section className="node-editor-section">
+                  <label>
+                    <span>Label</span>
+                    <input
+                      value={values.label}
+                      onChange={(event) => onLabelChange(event.target.value)}
+                      placeholder="Enter node name"
+                      autoFocus={mode === 'create'}
+                    />
+                  </label>
+                  <div className="type-picker">
+                    <div className="type-picker-head">
+                      <span className="type-picker-label">Type</span>
+                      <span className="type-picker-value">{nodeTypeLabelMap[values.type]}</span>
+                    </div>
+                    <div className="type-category-row" role="tablist" aria-label="Node type categories">
+                      {availableCategories.map((category) => (
+                        <button
+                          key={category}
+                          type="button"
+                          role="tab"
+                          aria-selected={typeCategory === category}
+                          className={`type-category${typeCategory === category ? ' selected' : ''}`}
+                          onClick={() => setTypeCategory(category)}
+                        >
+                          {nodeTypeCategoryLabels[category]}
+                        </button>
+                      ))}
             </div>
           )}
 
