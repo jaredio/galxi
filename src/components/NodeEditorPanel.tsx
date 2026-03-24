@@ -7,6 +7,9 @@ import { CloseIcon, EditIcon, TrashIcon } from './icons';
 import { nodeTypeLabelMap } from '../constants/nodeTypeLabels';
 import { getNodeIcon } from '../constants/nodeIcons';
 import type { NodeType } from '../types/graph';
+import type { NodeTypeCategory, NodeTypeOption } from '../constants/nodeOptions';
+import { nodeTypeCategoryLabels, nodeTypeCategoryOrder } from '../constants/nodeOptions';
+import type { ResourceProfileData } from '../types/profile';
 
 export type NodeFormMode = 'create' | 'edit';
 
@@ -23,6 +26,12 @@ export type NodeConnection = {
   relation: string;
 };
 
+type NodeProfileSection = {
+  id: string;
+  title: string;
+  fields: Array<{ id: string; label: string; key: string }>;
+};
+
 type NodeEditorPanelProps = {
   mode: NodeFormMode;
   values: NodeFormValues;
@@ -32,7 +41,10 @@ type NodeEditorPanelProps = {
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onDeleteNode: () => void;
-  nodeTypeOptions: Array<{ value: NodeType; label: string }>;
+  nodeTypeOptions: NodeTypeOption[];
+  profileDraft: ResourceProfileData;
+  profileSections: NodeProfileSection[];
+  onProfileFieldChange: (fieldKey: string, value: string) => void;
   connections: NodeConnection[];
   onConnectionRelationChange: (key: string, relation: string) => void;
   onConnectionRemove: (key: string) => void;
@@ -83,6 +95,9 @@ export const NodeEditorPanel = ({
   onSubmit,
   onDeleteNode,
   nodeTypeOptions,
+  profileDraft,
+  profileSections,
+  onProfileFieldChange,
   connections,
   onConnectionRelationChange,
   onConnectionRemove,
@@ -95,6 +110,29 @@ export const NodeEditorPanel = ({
 }: NodeEditorPanelProps) => {
   const pointerCleanupRef = useRef<(() => void) | null>(null);
   const [activeTab, setActiveTab] = useState<'info' | 'connections'>('info');
+  const [createStep, setCreateStep] = useState<'basics' | 'details'>('basics');
+  const categoryByValue = useMemo(
+    () => new Map(nodeTypeOptions.map((option) => [option.value, option.category] as const)),
+    [nodeTypeOptions]
+  );
+  const availableCategories = useMemo(
+    () =>
+      nodeTypeCategoryOrder.filter((category) =>
+        nodeTypeOptions.some((option) => option.category === category)
+      ),
+    [nodeTypeOptions]
+  );
+  const resolveCategory = useCallback(
+    (type: NodeType): NodeTypeCategory =>
+      categoryByValue.get(type) ?? availableCategories[0] ?? nodeTypeCategoryOrder[0],
+    [categoryByValue, availableCategories]
+  );
+  const [typeCategory, setTypeCategory] = useState<NodeTypeCategory>(() => resolveCategory(values.type));
+
+  useEffect(() => {
+    const nextCategory = resolveCategory(values.type);
+    setTypeCategory(nextCategory);
+  }, [values.type, resolveCategory]);
 
   const stopTrackingPointer = useCallback(() => {
     if (pointerCleanupRef.current) {
@@ -135,6 +173,19 @@ export const NodeEditorPanel = ({
   useEffect(() => {
     setActiveTab('info');
   }, [mode, nodeType]);
+  useEffect(() => {
+    if (mode === 'create') {
+      setCreateStep('basics');
+    }
+  }, [mode, nodeType]);
+
+  const isCreateFlow = mode === 'create';
+  const showDetailsStep = isCreateFlow && createStep === 'details';
+  const canProceedToDetails = values.label.trim().length > 0;
+  const filteredNodeTypeOptions = useMemo(
+    () => nodeTypeOptions.filter((option) => option.category === typeCategory),
+    [nodeTypeOptions, typeCategory]
+  );
 
   const handleHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || event.detail > 1) {
@@ -157,7 +208,11 @@ export const NodeEditorPanel = ({
       },
       undefined
     );
-  };
+};
+
+type NodeProfileFormProps = {
+  sections: NodeProfileSection[];
+  values: ResourceProfileData;
 
   const handleResizePointerDown = (event: ReactPointerEvent<HTMLSpanElement>, handle: ResizeHandle) => {
     if (event.button !== 0) {
