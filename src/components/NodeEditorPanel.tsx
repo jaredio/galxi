@@ -393,6 +393,39 @@ const NodeProfileForm = ({ sections, values, onChange }: NodeProfileFormProps) =
                           {nodeTypeCategoryLabels[category]}
                         </button>
                       ))}
+                    </div>
+                    <div className="type-card-grid">
+                      {filteredNodeTypeOptions.length === 0 ? (
+                        <p className="type-card-empty">No node types in this category yet.</p>
+                      ) : (
+                        filteredNodeTypeOptions.map((option) => {
+                          const selected = option.value === values.type;
+                          return (
+                            <button
+                              type="button"
+                              key={option.value}
+                              className={`type-card${selected ? ' selected' : ''}`}
+                              onClick={() => onTypeChange(option.value)}
+                              aria-pressed={selected}
+                            >
+                              <img
+                                src={getNodeIcon(option.value)}
+                                alt=""
+                                aria-hidden="true"
+                                className="type-card-icon"
+                              />
+                              <div className="type-card-body">
+                                <span className="type-card-title">{option.label}</span>
+                                <span className="type-card-description">{option.description}</span>
+                              </div>
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                </section>
+              )}
             </div>
           )}
 
@@ -473,9 +506,31 @@ const NodeProfileForm = ({ sections, values, onChange }: NodeProfileFormProps) =
             <button type="button" className="btn" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-accent">
-              {mode === 'create' ? 'Create Node' : 'Save Changes'}
-            </button>
+            {isCreateFlow ? (
+              showDetailsStep ? (
+                <>
+                  <button type="button" className="btn" onClick={() => setCreateStep('basics')}>
+                    Back
+                  </button>
+                  <button type="submit" className="btn btn-accent">
+                    Create Node
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-accent"
+                  onClick={() => setCreateStep('details')}
+                  disabled={!canProceedToDetails}
+                >
+                  Continue
+                </button>
+              )
+            ) : (
+              <button type="submit" className="btn btn-accent">
+                Save Changes
+              </button>
+            )}
           </div>
           {mode === 'edit' && (
             <button type="button" className="danger-link" onClick={onDeleteNode}>
