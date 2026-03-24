@@ -144,6 +144,65 @@ const storageSchema: ResourceSchema = {
   ]),
 };
 
+const diskSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'configuration.tier', label: 'Performance Tier' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'size', label: 'Provisioned Size (GiB)', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'configuration',
+      title: 'Configuration',
+      fields: [
+        { id: 'type', label: 'Disk Type', defaultValue: '' },
+        { id: 'tier', label: 'Performance Tier', defaultValue: '' },
+        { id: 'encryption', label: 'Encryption', defaultValue: '' },
+        { id: 'replication', label: 'Replication', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'attachments',
+      title: 'Attachments',
+      fields: [
+        { id: 'attachedVm', label: 'Attached VM', defaultValue: '' },
+        { id: 'lun', label: 'LUN', defaultValue: '' },
+        { id: 'iops', label: 'IOPS Limit', defaultValue: '' },
+        { id: 'throughput', label: 'Throughput Limit (MB/s)', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const functionAppSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'settings.plan', label: 'App Service Plan' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'runtime', label: 'Runtime Stack', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'hostname', label: 'Default Hostname', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'settings',
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
