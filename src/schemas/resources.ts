@@ -262,6 +262,65 @@ const appServiceSchema: ResourceSchema = {
   ]),
 };
 
+const vmScaleSetSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.instances', label: 'Instances' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'orchestration', label: 'Orchestration Mode', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'instances', label: 'Instances', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'scaling',
+      title: 'Scaling',
+      fields: [
+        { id: 'capacity', label: 'Capacity', defaultValue: '' },
+        { id: 'autoscale', label: 'Autoscale Profile', defaultValue: '' },
+        { id: 'min', label: 'Min Instances', defaultValue: '' },
+        { id: 'max', label: 'Max Instances', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'compute',
+      title: 'Compute Profile',
+      fields: [
+        { id: 'vmSize', label: 'VM Size', defaultValue: '' },
+        { id: 'osType', label: 'OS Type', defaultValue: '' },
+        { id: 'image', label: 'Image Reference', defaultValue: '' },
+        { id: 'upgradePolicy', label: 'Upgrade Policy', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'networking',
+      title: 'Networking',
+      fields: [
+        { id: 'subnet', label: 'Subnet', defaultValue: '' },
+        { id: 'loadBalancer', label: 'Load Balancer', defaultValue: '' },
+        { id: 'healthProbe', label: 'Health Probe', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const loadBalancerSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'configuration.sku', label: 'SKU' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
