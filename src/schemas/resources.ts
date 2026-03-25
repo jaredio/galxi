@@ -203,6 +203,65 @@ const functionAppSchema: ResourceSchema = {
     },
     {
       id: 'settings',
+      title: 'Plan & Settings',
+      fields: [
+        { id: 'plan', label: 'App Service Plan', defaultValue: '' },
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'dailyQuota', label: 'Daily Execution Quota', defaultValue: '' },
+        { id: 'alwaysOn', label: 'Always On', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'endpoints',
+      title: 'Endpoints',
+      fields: [
+        { id: 'publicUrl', label: 'Public URL', defaultValue: '' },
+        { id: 'deploymentSlot', label: 'Deployment Slot', defaultValue: '' },
+        { id: 'apiDefinition', label: 'OpenAPI Definition', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const appServiceSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'plan.sku', label: 'SKU' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'stack', label: 'Runtime Stack', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'hostname', label: 'Default Hostname', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'plan',
+      title: 'App Service Plan',
+      fields: [
+        { id: 'name', label: 'Plan Name', defaultValue: '' },
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'capacity', label: 'Instance Capacity', defaultValue: '' },
+        { id: 'zoneRedundant', label: 'Zone Redundant', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'deployment',
+      title: 'Deployment',
+      fields: [
+        { id: 'slot', label: 'Deployment Slot', defaultValue: '' },
+        { id: 'latestBuild', label: 'Last Deployment', defaultValue: '' },
+        { id: 'repo', label: 'Source', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
