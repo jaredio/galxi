@@ -380,6 +380,65 @@ const publicIpSchema: ResourceSchema = {
     },
     {
       id: 'association',
+      title: 'Association',
+      fields: [
+        { id: 'resource', label: 'Attached Resource', defaultValue: '' },
+        { id: 'resourceType', label: 'Resource Type', defaultValue: '' },
+        { id: 'ipConfiguration', label: 'IP Configuration', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const natGatewaySchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [{ id: 'overview.region', label: 'Region' }],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'publicIps', label: 'Public IPs Attached', defaultValue: '' },
+        { id: 'idleTimeout', label: 'Idle Timeout (minutes)', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'configuration',
+      title: 'Configuration',
+      fields: [
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'zones', label: 'Availability Zones', defaultValue: '' },
+        { id: 'subnets', label: 'Subnets', defaultValue: '' },
+        { id: 'outboundIps', label: 'Outbound IP Addresses', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const networkInterfaceSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [{ id: 'overview.region', label: 'Region' }],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'macAddress', label: 'MAC Address', defaultValue: '' },
+        { id: 'acceleratedNetworking', label: 'Accelerated Networking', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'ipConfiguration',
+      title: 'IP Configuration',
+      fields: [
+        { id: 'privateIp', label: 'Private IP', defaultValue: '' },
+        { id: 'allocation', label: 'Private IP Allocation', defaultValue: '' },
+        { id: 'subnet', label: 'Subnet', defaultValue: '' },
+        { id: 'publicIp', label: 'Public IP', defaultValue: '' },
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
