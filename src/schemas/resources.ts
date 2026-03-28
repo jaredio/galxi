@@ -321,6 +321,65 @@ const loadBalancerSchema: ResourceSchema = {
     {
       id: 'overview',
       title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'type', label: 'Type', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'frontendIps', label: 'Frontends', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'configuration',
+      title: 'Configuration',
+      fields: [
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'tier', label: 'Tier', defaultValue: '' },
+        { id: 'zones', label: 'Availability Zones', defaultValue: '' },
+        { id: 'idleTimeout', label: 'Idle Timeout (minutes)', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'endpoints',
+      title: 'Endpoints',
+      fields: [
+        { id: 'frontendIpConfig', label: 'Frontend IP Config', defaultValue: '' },
+        { id: 'backendPool', label: 'Backend Pool', defaultValue: '' },
+        { id: 'probe', label: 'Health Probe', defaultValue: '' },
+        { id: 'rule', label: 'Load Balancing Rule', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const publicIpSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'configuration.sku', label: 'SKU' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'allocation', label: 'Allocation Method', defaultValue: '' },
+        { id: 'version', label: 'IP Version', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'configuration',
+      title: 'Configuration',
+      fields: [
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'tier', label: 'Tier', defaultValue: '' },
+        { id: 'dns', label: 'DNS Label', defaultValue: '' },
+        { id: 'idleTimeout', label: 'Idle Timeout (minutes)', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'association',
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
