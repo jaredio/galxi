@@ -439,6 +439,57 @@ const networkInterfaceSchema: ResourceSchema = {
         { id: 'allocation', label: 'Private IP Allocation', defaultValue: '' },
         { id: 'subnet', label: 'Subnet', defaultValue: '' },
         { id: 'publicIp', label: 'Public IP', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'security',
+      title: 'Security',
+      fields: [
+        { id: 'nsg', label: 'Network Security Group', defaultValue: '' },
+        { id: 'asg', label: 'Application Security Group', defaultValue: '' },
+        { id: 'dnsServers', label: 'DNS Servers', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const bastionSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'network.vnet', label: 'Virtual Network' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'tier', label: 'Tier', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'concurrentSessions', label: 'Concurrent Sessions', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'network',
+      title: 'Network',
+      fields: [
+        { id: 'vnet', label: 'Virtual Network', defaultValue: '' },
+        { id: 'subnet', label: 'Bastion Subnet', defaultValue: '' },
+        { id: 'publicIp', label: 'Public IP', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'access',
+      title: 'Access',
+      fields: [
+        { id: 'protocols', label: 'Enabled Protocols', defaultValue: '' },
+        { id: 'ipWhitelist', label: 'IP Whitelist', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
@@ -534,6 +585,15 @@ const nodeSchemas: Record<NodeType, ResourceSchema> = {
   vm: vmSchema,
   firewall: firewallSchema,
   storage: storageSchema,
+  disk: diskSchema,
+  functionApp: functionAppSchema,
+  appService: appServiceSchema,
+  vmScaleSet: vmScaleSetSchema,
+  loadBalancer: loadBalancerSchema,
+  publicIp: publicIpSchema,
+  natGateway: natGatewaySchema,
+  networkInterface: networkInterfaceSchema,
+  bastion: bastionSchema,
   database: storageSchema,
   gateway: firewallSchema,
   virtualNetwork: virtualNetworkSchema,
