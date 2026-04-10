@@ -261,4 +261,62 @@ export const nodeTypeOptions: NodeTypeOption[] = [
   },
   {
     value: 'apiManagement',
+    label: 'API Management',
+    description: 'Centralized API gateway with policies, analytics, and developer portal.',
+    category: 'integration',
+  },
+  {
+    value: 'dataFactory',
+    label: 'Data Factory',
+    description: 'Orchestrate data pipelines across services and regions.',
+    category: 'integration',
+  },
+  {
+    value: 'eventGrid',
+    label: 'Event Grid Topic',
+    description: 'Pub/sub routing for event-driven architectures.',
+    category: 'integration',
+  },
+  {
+    value: 'eventHub',
+    label: 'Event Hubs',
+    description: 'High-throughput streaming ingestion service.',
+    category: 'integration',
+  },
+  {
+    value: 'logicApp',
+    label: 'Logic App',
+    description: 'Workflow automation with managed connectors.',
+    category: 'integration',
+  },
+  {
+    value: 'serviceBus',
+    label: 'Service Bus Namespace',
+    description: 'Enterprise messaging with queues and topics.',
+    category: 'integration',
+  },
+  {
+    value: 'automationAccount',
+    label: 'Automation Account',
+    description: 'Runbooks, schedules, and hybrid workers for operations automation.',
+    category: 'monitoring',
+  },
+  {
+    value: 'azureMonitor',
+    label: 'Azure Monitor',
+    description: 'Unified metrics, logs, and alerts for Azure workloads.',
+    category: 'monitoring',
+  },
+  {
+    value: 'logAnalyticsWorkspace',
+    label: 'Log Analytics Workspace',
+    description: 'Central workspace for log collection, queries, and insights.',
+    category: 'monitoring',
+  },
+  {
+    value: 'sentinelWorkspace',
+    label: 'Microsoft Sentinel',
+    description: 'Cloud-native SIEM/SOAR built on Log Analytics.',
+    category: 'monitoring',
+  },
 ];
