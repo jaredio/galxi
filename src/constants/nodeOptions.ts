@@ -1,6 +1,13 @@
 import type { NodeType } from '../types/graph';
 
-export type NodeTypeCategory = 'compute' | 'network' | 'security' | 'storage' | 'integration';
+export type NodeTypeCategory =
+  | 'compute'
+  | 'network'
+  | 'security'
+  | 'storage'
+  | 'database'
+  | 'integration'
+  | 'monitoring';
 
 export type NodeTypeOption = {
   value: NodeType;
@@ -9,14 +16,24 @@ export type NodeTypeOption = {
   category: NodeTypeCategory;
 };
 
-export const nodeTypeCategoryOrder: NodeTypeCategory[] = ['compute', 'network', 'security', 'storage', 'integration'];
+export const nodeTypeCategoryOrder: NodeTypeCategory[] = [
+  'compute',
+  'network',
+  'security',
+  'storage',
+  'database',
+  'integration',
+  'monitoring',
+];
 
 export const nodeTypeCategoryLabels: Record<NodeTypeCategory, string> = {
   compute: 'Compute',
   network: 'Networking',
   security: 'Security',
   storage: 'Storage',
+  database: 'Databases',
   integration: 'Integration',
+  monitoring: 'Monitoring',
 };
 
 export const nodeTypeOptions: NodeTypeOption[] = [
@@ -25,36 +42,6 @@ export const nodeTypeOptions: NodeTypeOption[] = [
     label: 'Virtual Machine',
     description: 'General purpose compute workloads, Windows/Linux VMs.',
     category: 'compute',
-  },
-  {
-    value: 'loadBalancer',
-    label: 'Load Balancer',
-    description: 'Distribute traffic across services and expose public endpoints.',
-    category: 'network',
-  },
-  {
-    value: 'publicIp',
-    label: 'Public IP',
-    description: 'Static or dynamic public IP addresses for ingress.',
-    category: 'network',
-  },
-  {
-    value: 'natGateway',
-    label: 'NAT Gateway',
-    description: 'Outbound internet access for private resources.',
-    category: 'network',
-  },
-  {
-    value: 'networkInterface',
-    label: 'Network Interface (NIC)',
-    description: 'NICs attached to compute resources and subnets.',
-    category: 'network',
-  },
-  {
-    value: 'bastion',
-    label: 'Bastion Host',
-    description: 'Managed bastion service for secure RDP/SSH to VMs.',
-    category: 'network',
   },
   {
     value: 'vmScaleSet',
@@ -75,6 +62,14 @@ export const nodeTypeOptions: NodeTypeOption[] = [
     category: 'compute',
   },
   {
+    value: 'containerInstance',
+    label: 'Container Instance',
+    description: 'Azure Container Instances (ACI) for single-container workloads.',
+    category: 'compute',
+  },
+  {
+    value: 'batchAccount',
+    label: 'Batch Account',
     value: 'firewall',
     label: 'Firewall',
     description: 'Perimeter security for virtual networks and services.',
