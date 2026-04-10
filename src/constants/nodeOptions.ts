@@ -198,9 +198,67 @@ export const nodeTypeOptions: NodeTypeOption[] = [
     label: 'Azure Files',
     description: 'SMB/NFS shares served from Azure Files storage.',
     category: 'storage',
+  },
+  {
+    value: 'dataLake',
+    label: 'Data Lake Storage',
+    description: 'Hierarchical data lake built on Storage Gen2 for analytics.',
+    category: 'storage',
+  },
+  {
+    value: 'storageQueue',
+    label: 'Storage Queue',
+    description: 'Durable queue messaging within a Storage Account.',
+    category: 'storage',
+  },
+  {
     value: 'disk',
     label: 'Managed Disk',
     description: 'Premium/standard disks attached to compute.',
     category: 'storage',
   },
+  {
+    value: 'azureSqlDatabase',
+    label: 'Azure SQL Database',
+    description: 'Single databases or elastic pools on Azure SQL Database.',
+    category: 'database',
+  },
+  {
+    value: 'managedSqlInstance',
+    label: 'SQL Managed Instance',
+    description: 'Fully managed SQL Server instance for lift-and-shift workloads.',
+    category: 'database',
+  },
+  {
+    value: 'azureDatabaseForMySql',
+    label: 'Azure Database for MySQL',
+    description: 'Managed MySQL servers with built-in HA and scaling.',
+    category: 'database',
+  },
+  {
+    value: 'azureDatabaseForMariaDb',
+    label: 'Azure Database for MariaDB',
+    description: 'Managed MariaDB instances with automatic patching and backups.',
+    category: 'database',
+  },
+  {
+    value: 'azureDatabaseForPostgreSql',
+    label: 'Azure Database for PostgreSQL',
+    description: 'Flexible server for PostgreSQL workloads.',
+    category: 'database',
+  },
+  {
+    value: 'azureCosmosDb',
+    label: 'Azure Cosmos DB',
+    description: 'Globally distributed NoSQL with multiple data models.',
+    category: 'database',
+  },
+  {
+    value: 'oracleDatabase',
+    label: 'Oracle Database Service',
+    description: 'Oracle database workloads hosted on Azure.',
+    category: 'database',
+  },
+  {
+    value: 'apiManagement',
 ];
