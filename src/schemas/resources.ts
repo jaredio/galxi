@@ -144,6 +144,69 @@ const storageSchema: ResourceSchema = {
   ]),
 };
 
+const azureFilesSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.accountName', label: 'Storage Account' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'accountName', label: 'Storage Account', defaultValue: '' },
+        { id: 'protocols', label: 'Protocols (SMB/NFS)', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'shares',
+      title: 'Shares',
+      fields: [
+        { id: 'shareCount', label: 'Total Shares', defaultValue: '' },
+        { id: 'defaultShare', label: 'Default Share', defaultValue: '' },
+        { id: 'quotaGiB', label: 'Allocated Quota (GiB)', defaultValue: '' },
+        { id: 'backupPolicy', label: 'Backup Policy', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'security',
+      title: 'Security',
+      fields: [
+        { id: 'encryption', label: 'Encryption', defaultValue: '' },
+        { id: 'identity', label: 'Managed Identity', defaultValue: '' },
+        { id: 'networkRules', label: 'Network Rules', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const dataLakeSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.accountTier', label: 'Account Tier' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'accountKind', label: 'Account Kind', defaultValue: '' },
+        { id: 'accountTier', label: 'Account Tier', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'namespaces',
+      ],
+    },
+  ]),
+};
+
 const diskSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [
