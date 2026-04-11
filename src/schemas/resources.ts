@@ -271,6 +271,70 @@ const storageQueueSchema: ResourceSchema = {
   ]),
 };
 
+const azureSqlDatabaseSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'compute.computeTier', label: 'Compute Tier' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'serverName', label: 'Logical Server', defaultValue: '' },
+        { id: 'serviceObjective', label: 'Service Objective', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'compute',
+      title: 'Compute & Storage',
+      fields: [
+        { id: 'computeTier', label: 'Compute Tier', defaultValue: '' },
+        { id: 'vcores', label: 'vCores', defaultValue: '' },
+        { id: 'maxStorage', label: 'Max Storage (GB)', defaultValue: '' },
+        { id: 'backupStorage', label: 'Backup Storage (GB)', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'resiliency',
+      title: 'Resiliency',
+      fields: [
+        { id: 'ha', label: 'High Availability Mode', defaultValue: '' },
+        { id: 'geoReplication', label: 'Geo Replication', defaultValue: '' },
+        { id: 'backupRetention', label: 'Backup Retention', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'connectivity',
+      title: 'Connectivity',
+      fields: [
+        { id: 'connectionString', label: 'Connection String', defaultValue: '' },
+        { id: 'failoverGroup', label: 'Failover Group', defaultValue: '' },
+        { id: 'firewallRules', label: 'Firewall Rules', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const managedSqlInstanceSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.licenseType', label: 'License Type' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+      ],
+    },
+  ]),
+};
+
 const diskSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [
