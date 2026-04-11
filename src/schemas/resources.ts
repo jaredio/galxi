@@ -330,6 +330,70 @@ const managedSqlInstanceSchema: ResourceSchema = {
       id: 'overview',
       title: 'Overview',
       fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'instanceName', label: 'Instance Name', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'licenseType', label: 'License Type', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'compute',
+      title: 'Compute & Storage',
+      fields: [
+        { id: 'vcores', label: 'vCores', defaultValue: '' },
+        { id: 'hardwareGeneration', label: 'Hardware Gen', defaultValue: '' },
+        { id: 'storageSize', label: 'Storage Size (GB)', defaultValue: '' },
+        { id: 'tempdbSize', label: 'tempdb Size', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'networking',
+      title: 'Networking',
+      fields: [
+        { id: 'virtualNetwork', label: 'Virtual Network', defaultValue: '' },
+        { id: 'subnet', label: 'Subnet', defaultValue: '' },
+        { id: 'privateEndpoint', label: 'Private Endpoint', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'maintenance',
+      title: 'Maintenance',
+      fields: [
+        { id: 'serviceTier', label: 'Service Tier', defaultValue: '' },
+        { id: 'backupRetention', label: 'Backup Retention', defaultValue: '' },
+        { id: 'latestPatch', label: 'Latest Patch', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const relationalMySqlSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'compute.computeTier', label: 'Compute Tier' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'serverName', label: 'Server Name', defaultValue: '' },
+        { id: 'version', label: 'Engine Version', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'compute',
+      title: 'Compute & Storage',
+      fields: [
+        { id: 'computeTier', label: 'Compute Tier', defaultValue: '' },
+        { id: 'vcores', label: 'vCores', defaultValue: '' },
+        { id: 'storage', label: 'Storage (GB)', defaultValue: '' },
+        { id: 'iops', label: 'IOPS', defaultValue: '' },
+      ],
+    },
       ],
     },
   ]),
