@@ -202,6 +202,70 @@ const dataLakeSchema: ResourceSchema = {
     },
     {
       id: 'namespaces',
+      title: 'Namespaces',
+      fields: [
+        { id: 'filesystemCount', label: 'File Systems', defaultValue: '' },
+        { id: 'defaultFilesystem', label: 'Default File System', defaultValue: '' },
+        { id: 'hierarchicalNamespace', label: 'Hierarchical Namespace', defaultValue: '' },
+        { id: 'primaryEndpoint', label: 'Primary Endpoint', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'security',
+      title: 'Security & Governance',
+      fields: [
+        { id: 'encryption', label: 'Encryption State', defaultValue: '' },
+        { id: 'networkAccess', label: 'Network Access', defaultValue: '' },
+        { id: 'firewallRules', label: 'Firewall Rules', defaultValue: '' },
+        { id: 'managedIdentities', label: 'Managed Identities', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'analytics',
+      title: 'Analytics Integration',
+      fields: [
+        { id: 'synapseLinks', label: 'Synapse Links', defaultValue: '' },
+        { id: 'lakehouseConnections', label: 'Lakehouse Connections', defaultValue: '' },
+        { id: 'ingestionPipelines', label: 'Ingestion Pipelines', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const storageQueueSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.accountName', label: 'Storage Account' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'queueName', label: 'Queue Name', defaultValue: '' },
+        { id: 'accountName', label: 'Storage Account', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'capacity',
+      title: 'Capacity & Throughput',
+      fields: [
+        { id: 'messageCount', label: 'Approx Messages', defaultValue: '' },
+        { id: 'oldestMessageAge', label: 'Oldest Message Age', defaultValue: '' },
+        { id: 'ingressRate', label: 'Ingress Rate (msg/s)', defaultValue: '' },
+        { id: 'egressRate', label: 'Egress Rate (msg/s)', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'endpoints',
+      title: 'Endpoints & Security',
+      fields: [
+        { id: 'primaryEndpoint', label: 'Primary Endpoint', defaultValue: '' },
+        { id: 'authorization', label: 'Authorization Mode', defaultValue: '' },
+        { id: 'encryption', label: 'Encryption', defaultValue: '' },
       ],
     },
   ]),
