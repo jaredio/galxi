@@ -521,6 +521,70 @@ const azureCosmosDbSchema: ResourceSchema = {
     {
       id: 'security',
       title: 'Security',
+      fields: [
+        { id: 'keys', label: 'Key Rotation State', defaultValue: '' },
+        { id: 'privateEndpoints', label: 'Private Endpoints', defaultValue: '' },
+        { id: 'roleAssignments', label: 'Role Assignments', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const oracleDatabaseSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.shape', label: 'Shape' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'dbName', label: 'Database Name', defaultValue: '' },
+        { id: 'workloadType', label: 'Workload Type', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'configuration',
+      title: 'Configuration',
+      fields: [
+        { id: 'shape', label: 'Shape', defaultValue: '' },
+        { id: 'cpuCoreCount', label: 'CPU Cores', defaultValue: '' },
+        { id: 'memory', label: 'Memory (GB)', defaultValue: '' },
+        { id: 'storage', label: 'Storage (TB)', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'availability',
+      title: 'Availability & Protection',
+      fields: [
+        { id: 'ha', label: 'High Availability', defaultValue: '' },
+        { id: 'backupWindow', label: 'Backup Window', defaultValue: '' },
+        { id: 'dataGuard', label: 'Data Guard', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'connectivity',
+      title: 'Connectivity',
+      fields: [
+        { id: 'listenerEndpoint', label: 'Listener Endpoint', defaultValue: '' },
+        { id: 'subnet', label: 'Subnet', defaultValue: '' },
+        { id: 'firewallRules', label: 'Firewall Rules', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const apiManagementSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.tier', label: 'Tier' },
+  ],
+  sections: makeSections([
       ],
     },
   ]),
