@@ -394,6 +394,70 @@ const relationalMySqlSchema: ResourceSchema = {
         { id: 'iops', label: 'IOPS', defaultValue: '' },
       ],
     },
+    {
+      id: 'availability',
+      title: 'Availability',
+      fields: [
+        { id: 'haMode', label: 'High Availability Mode', defaultValue: '' },
+        { id: 'backupRetention', label: 'Backup Retention', defaultValue: '' },
+        { id: 'geoRedundantBackup', label: 'Geo-Redundant Backup', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'networking',
+      title: 'Networking',
+      fields: [
+        { id: 'endpoint', label: 'Connection Endpoint', defaultValue: '' },
+        { id: 'firewallRules', label: 'Firewall Rules', defaultValue: '' },
+        { id: 'privateAccess', label: 'Private Access', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const azureDatabaseForMySqlSchema: ResourceSchema = relationalMySqlSchema;
+
+const azureDatabaseForMariaDbSchema: ResourceSchema = {
+  ...relationalMySqlSchema,
+  sections: relationalMySqlSchema.sections.map((section) => {
+    if (section.id !== 'overview') {
+      return section;
+    }
+    return {
+      ...section,
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'serverName', label: 'Server Name', defaultValue: '' },
+        { id: 'version', label: 'MariaDB Version', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    };
+  }),
+};
+
+const azureDatabaseForPostgreSqlSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'compute.computeTier', label: 'Compute Tier' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'serverName', label: 'Server Name', defaultValue: '' },
+        { id: 'version', label: 'PostgreSQL Version', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'compute',
+      title: 'Compute & Storage',
+      fields: [
+        { id: 'computeTier', label: 'Compute Tier', defaultValue: '' },
+        { id: 'vcores', label: 'vCores', defaultValue: '' },
       ],
     },
   ]),
