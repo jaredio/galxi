@@ -777,6 +777,69 @@ const logicAppSchema: ResourceSchema = {
     {
       id: 'monitoring',
       title: 'Monitoring',
+      fields: [
+        { id: 'runHistory', label: 'Recent Run Status', defaultValue: '' },
+        { id: 'failures24h', label: 'Failures (24h)', defaultValue: '' },
+        { id: 'integrationAccount', label: 'Integration Account', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const serviceBusSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.sku', label: 'SKU' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'namespace', label: 'Namespace', defaultValue: '' },
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'messaging',
+      title: 'Queues & Topics',
+      fields: [
+        { id: 'queueCount', label: 'Queue Count', defaultValue: '' },
+        { id: 'topicCount', label: 'Topic Count', defaultValue: '' },
+        { id: 'maxSize', label: 'Max Size (GB)', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'security',
+      title: 'Security',
+      fields: [
+        { id: 'networkRules', label: 'Network Rules', defaultValue: '' },
+        { id: 'sharedAccessPolicies', label: 'Shared Access Policies', defaultValue: '' },
+        { id: 'privateEndpoints', label: 'Private Endpoints', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const automationAccountSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.runAsAccount', label: 'Run As Account' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'accountName', label: 'Account Name', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'runAsAccount', label: 'Run As Account', defaultValue: '' },
+      ],
       ],
     },
   ]),
