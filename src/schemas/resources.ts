@@ -713,6 +713,70 @@ const eventGridSchema: ResourceSchema = {
 const eventHubSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'throughput.throughputUnits', label: 'Throughput Units' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'namespace', label: 'Namespace', defaultValue: '' },
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'throughput',
+      title: 'Throughput & Retention',
+      fields: [
+        { id: 'throughputUnits', label: 'Throughput Units', defaultValue: '' },
+        { id: 'partitionCount', label: 'Partition Count', defaultValue: '' },
+        { id: 'retentionHours', label: 'Retention (hours)', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'security',
+      title: 'Security',
+      fields: [
+        { id: 'encryption', label: 'Encryption', defaultValue: '' },
+        { id: 'networkRules', label: 'Network Rules', defaultValue: '' },
+        { id: 'sharedAccessPolicies', label: 'Shared Access Policies', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const logicAppSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.plan', label: 'Plan' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'workflowName', label: 'Workflow Name', defaultValue: '' },
+        { id: 'plan', label: 'Plan', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'workflow',
+      title: 'Workflow',
+      fields: [
+        { id: 'triggerType', label: 'Trigger Type', defaultValue: '' },
+        { id: 'connectorCount', label: 'Connector Count', defaultValue: '' },
+        { id: 'actionCount', label: 'Action Count', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'monitoring',
+      title: 'Monitoring',
       ],
     },
   ]),
