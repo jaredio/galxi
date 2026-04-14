@@ -651,6 +651,70 @@ const dataFactorySchema: ResourceSchema = {
         { id: 'lastRun', label: 'Last Successful Run', defaultValue: '' },
       ],
     },
+    {
+      id: 'integrationRuntimes',
+      title: 'Integration Runtimes',
+      fields: [
+        { id: 'azureRuntimes', label: 'Azure Runtimes', defaultValue: '' },
+        { id: 'selfHostedRuntimes', label: 'Self-Hosted Runtimes', defaultValue: '' },
+        { id: 'linkedIRs', label: 'Linked IRs', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'connections',
+      title: 'Connections',
+      fields: [
+        { id: 'linkedServices', label: 'Linked Services', defaultValue: '' },
+        { id: 'datasets', label: 'Datasets', defaultValue: '' },
+        { id: 'managedVirtualNetwork', label: 'Managed VNet', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const eventGridSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.topicType', label: 'Topic Type' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'topicType', label: 'Topic Type', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'endpoint', label: 'Endpoint', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'subscriptions',
+      title: 'Event Subscriptions',
+      fields: [
+        { id: 'subscriptionCount', label: 'Subscriptions', defaultValue: '' },
+        { id: 'deadLettering', label: 'Dead-Lettering', defaultValue: '' },
+        { id: 'filters', label: 'Advanced Filters', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'delivery',
+      title: 'Delivery',
+      fields: [
+        { id: 'successRate', label: 'Delivery Success Rate', defaultValue: '' },
+        { id: 'retryPolicy', label: 'Retry Policy', defaultValue: '' },
+        { id: 'lastEventTime', label: 'Last Event Time', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const eventHubSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+      ],
+    },
   ]),
 };
 
