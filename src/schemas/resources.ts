@@ -585,6 +585,70 @@ const apiManagementSchema: ResourceSchema = {
     { id: 'overview.tier', label: 'Tier' },
   ],
   sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'name', label: 'Service Name', defaultValue: '' },
+        { id: 'tier', label: 'Tier', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'gateways',
+      title: 'Gateways',
+      fields: [
+        { id: 'primaryRegion', label: 'Primary Region', defaultValue: '' },
+        { id: 'additionalRegions', label: 'Additional Regions', defaultValue: '' },
+        { id: 'customDomains', label: 'Custom Domains', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'security',
+      title: 'Security & Policies',
+      fields: [
+        { id: 'policyCount', label: 'Policy Count', defaultValue: '' },
+        { id: 'certificates', label: 'Certificates', defaultValue: '' },
+        { id: 'authServers', label: 'Authorization Servers', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'analytics',
+      title: 'Analytics',
+      fields: [
+        { id: 'requestVolume', label: 'Request Volume (avg/day)', defaultValue: '' },
+        { id: 'successRate', label: 'Success Rate', defaultValue: '' },
+        { id: 'latency', label: 'Avg Latency', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const dataFactorySchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.version', label: 'Version' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'gitMode', label: 'Git Mode', defaultValue: '' },
+        { id: 'integrationRuntime', label: 'Default Integration Runtime', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'pipelines',
+      title: 'Pipelines & Triggers',
+      fields: [
+        { id: 'pipelineCount', label: 'Pipelines', defaultValue: '' },
+        { id: 'triggerCount', label: 'Triggers', defaultValue: '' },
+        { id: 'lastRun', label: 'Last Successful Run', defaultValue: '' },
       ],
     },
   ]),
