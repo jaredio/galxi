@@ -1383,6 +1383,70 @@ const applicationGatewaySchema: ResourceSchema = {
         { id: 'wafMode', label: 'WAF Mode', defaultValue: '' },
         { id: 'zones', label: 'Availability Zones', defaultValue: '' },
       ],
+    },
+    {
+      id: 'listeners',
+      title: 'Listeners',
+      fields: [
+        { id: 'frontendIp', label: 'Frontend IP', defaultValue: '' },
+        { id: 'listener', label: 'Listener Name', defaultValue: '' },
+        { id: 'listenerType', label: 'Listener Type', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const expressRouteCircuitSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'configuration.bandwidth', label: 'Bandwidth' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'serviceProvider', label: 'Service Provider', defaultValue: '' },
+        { id: 'peeringLocation', label: 'Peering Location', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'configuration',
+      title: 'Configuration',
+      fields: [
+        { id: 'bandwidth', label: 'Bandwidth', defaultValue: '' },
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'redundancy', label: 'Redundancy', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'peerings',
+      title: 'Peerings',
+      fields: [
+        { id: 'primaryPeering', label: 'Primary Peering', defaultValue: '' },
+        { id: 'secondaryPeering', label: 'Secondary Peering', defaultValue: '' },
+        { id: 'expressRouteGateway', label: 'ExpressRoute Gateway', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const kubernetesClusterSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.version', label: 'Kubernetes Version' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
