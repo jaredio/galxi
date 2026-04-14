@@ -968,6 +968,45 @@ const logAnalyticsWorkspaceSchema: ResourceSchema = {
 const sentinelWorkspaceSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.workspaceName', label: 'Workspace' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'workspaceName', label: 'Workspace Name', defaultValue: '' },
+        { id: 'serviceTier', label: 'Service Tier', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'detections',
+      title: 'Detections',
+      fields: [
+        { id: 'analyticRules', label: 'Analytic Rules', defaultValue: '' },
+        { id: 'automationRules', label: 'Automation Rules', defaultValue: '' },
+        { id: 'playbooks', label: 'Playbooks', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'operations',
+      title: 'Operations',
+      fields: [
+        { id: 'incidents24h', label: 'Incidents (24h)', defaultValue: '' },
+        { id: 'activeInvestigations', label: 'Active Investigations', defaultValue: '' },
+        { id: 'huntingQueries', label: 'Hunting Queries', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'connectors',
+      title: 'Data Connectors',
+      fields: [
+        { id: 'connectedSources', label: 'Connected Sources', defaultValue: '' },
+        { id: 'dataConnectors', label: 'Data Connectors', defaultValue: '' },
+        { id: 'logAnalyticsWorkspace', label: 'Log Analytics Workspace', defaultValue: '' },
       ],
     },
   ]),
@@ -1319,6 +1358,31 @@ const bastionSchema: ResourceSchema = {
   ]),
 };
 
+const applicationGatewaySchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'configuration.sku', label: 'SKU' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'tier', label: 'Tier', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'capacity', label: 'Capacity', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'configuration',
+      title: 'Configuration',
+      fields: [
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'wafMode', label: 'WAF Mode', defaultValue: '' },
+        { id: 'zones', label: 'Availability Zones', defaultValue: '' },
+      ],
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
