@@ -840,6 +840,70 @@ const automationAccountSchema: ResourceSchema = {
         { id: 'region', label: 'Region', defaultValue: '' },
         { id: 'runAsAccount', label: 'Run As Account', defaultValue: '' },
       ],
+    },
+    {
+      id: 'runbooks',
+      title: 'Runbooks & Workers',
+      fields: [
+        { id: 'runbookCount', label: 'Runbook Count', defaultValue: '' },
+        { id: 'hybridWorkerGroups', label: 'Hybrid Worker Groups', defaultValue: '' },
+        { id: 'updateDeployments', label: 'Update Deployments', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'jobs',
+      title: 'Jobs & Schedules',
+      fields: [
+        { id: 'scheduledJobs', label: 'Scheduled Jobs', defaultValue: '' },
+        { id: 'jobs24h', label: 'Jobs (24h)', defaultValue: '' },
+        { id: 'lastJobStatus', label: 'Last Job Status', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'integrations',
+      title: 'Integrations',
+      fields: [
+        { id: 'logAnalyticsWorkspace', label: 'Log Analytics Workspace', defaultValue: '' },
+        { id: 'linkedKeyVault', label: 'Linked Key Vault', defaultValue: '' },
+        { id: 'managedIdentity', label: 'Managed Identity', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const azureMonitorSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'signals.defaultScope', label: 'Default Scope' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'defaultScope', label: 'Default Scope', defaultValue: '' },
+        { id: 'dataCollectionEndpoint', label: 'Data Collection Endpoint', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'signals',
+      title: 'Signals & Alerts',
+      fields: [
+        { id: 'metricAlerts', label: 'Metric Alerts', defaultValue: '' },
+        { id: 'logAlerts', label: 'Log Alerts', defaultValue: '' },
+        { id: 'notificationGroups', label: 'Notification Groups', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'insights',
+      title: 'Insights',
+      fields: [
+        { id: 'appInsights', label: 'Application Insights', defaultValue: '' },
+        { id: 'vmInsights', label: 'VM Insights', defaultValue: '' },
+        { id: 'containerInsights', label: 'Container Insights', defaultValue: '' },
       ],
     },
   ]),
