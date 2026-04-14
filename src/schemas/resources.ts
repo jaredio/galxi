@@ -906,6 +906,70 @@ const azureMonitorSchema: ResourceSchema = {
         { id: 'containerInsights', label: 'Container Insights', defaultValue: '' },
       ],
     },
+    {
+      id: 'dataCollection',
+      title: 'Data Collection',
+      fields: [
+        { id: 'dataCollectionRules', label: 'Data Collection Rules', defaultValue: '' },
+        { id: 'monitoredResources', label: 'Monitored Resources', defaultValue: '' },
+        { id: 'logAnalyticsWorkspace', label: 'Target Workspace', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const logAnalyticsWorkspaceSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.workspaceId', label: 'Workspace ID' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'workspaceName', label: 'Workspace Name', defaultValue: '' },
+        { id: 'workspaceId', label: 'Workspace ID', defaultValue: '' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'ingestion',
+      title: 'Ingestion & Retention',
+      fields: [
+        { id: 'dailyVolume', label: 'Daily Volume (GB)', defaultValue: '' },
+        { id: 'retentionDays', label: 'Retention (days)', defaultValue: '' },
+        { id: 'dataSources', label: 'Data Sources', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'solutions',
+      title: 'Solutions & Insights',
+      fields: [
+        { id: 'insights', label: 'Insights Enabled', defaultValue: '' },
+        { id: 'workbooks', label: 'Workbooks', defaultValue: '' },
+        { id: 'savedSearches', label: 'Saved Searches', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'security',
+      title: 'Security',
+      fields: [
+        { id: 'linkedSentinel', label: 'Microsoft Sentinel', defaultValue: '' },
+        { id: 'customerManagedKey', label: 'Customer-Managed Key', defaultValue: '' },
+        { id: 'privateLinks', label: 'Private Links', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const sentinelWorkspaceSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+      ],
+    },
   ]),
 };
 
