@@ -1447,6 +1447,69 @@ const kubernetesClusterSchema: ResourceSchema = {
       fields: [
         { id: 'status', label: 'Status', defaultValue: 'Unknown' },
         { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'version', label: 'Kubernetes Version', defaultValue: '' },
+        { id: 'nodeCount', label: 'Node Count', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'controlPlane',
+      title: 'Control Plane',
+      fields: [
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'availabilityZones', label: 'Availability Zones', defaultValue: '' },
+        { id: 'rbac', label: 'RBAC Enabled', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'nodePools',
+      title: 'Node Pools',
+      fields: [
+        { id: 'defaultPool', label: 'Default Node Pool', defaultValue: '' },
+        { id: 'vmSize', label: 'VM Size', defaultValue: '' },
+        { id: 'autoScale', label: 'Auto Scale', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const containerInstanceSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.resourceGroup', label: 'Resource Group' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'image', label: 'Container Image', defaultValue: '' },
+        { id: 'cpu', label: 'vCPU', defaultValue: '' },
+        { id: 'memory', label: 'Memory (GiB)', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'network',
+      title: 'Network',
+      fields: [
+        { id: 'subnet', label: 'Subnet', defaultValue: '' },
+        { id: 'publicIp', label: 'Public IP', defaultValue: '' },
+        { id: 'ports', label: 'Exposed Ports', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const batchAccountSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'overview.poolQuota', label: 'Pool Quota' },
+  ],
+  sections: makeSections([
+    {
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
