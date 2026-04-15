@@ -1510,6 +1510,70 @@ const batchAccountSchema: ResourceSchema = {
   ],
   sections: makeSections([
     {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'accountEndpoint', label: 'Account Endpoint', defaultValue: '' },
+        { id: 'autoStorage', label: 'Auto Storage', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'quotas',
+      title: 'Quotas',
+      fields: [
+        { id: 'poolQuota', label: 'Pool Quota', defaultValue: '' },
+        { id: 'coreQuota', label: 'Core Quota', defaultValue: '' },
+        { id: 'jobQuota', label: 'Job Quota', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const virtualNetworkGatewaySchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [
+    { id: 'overview.region', label: 'Region' },
+    { id: 'configuration.gatewayType', label: 'Gateway Type' },
+  ],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'gatewayType', label: 'Gateway Type', defaultValue: '' },
+        { id: 'vpnType', label: 'VPN Type', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'configuration',
+      title: 'Configuration',
+      fields: [
+        { id: 'sku', label: 'SKU', defaultValue: '' },
+        { id: 'activeActive', label: 'Active-Active', defaultValue: '' },
+        { id: 'enableBgp', label: 'BGP Enabled', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'connections',
+      title: 'Connections',
+      fields: [
+        { id: 'vpnConnections', label: 'VPN Connections', defaultValue: '' },
+        { id: 'expressRouteConnections', label: 'ExpressRoute Connections', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const localNetworkGatewaySchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [{ id: 'overview.region', label: 'Region' }],
+  sections: makeSections([
+    {
+      id: 'overview',
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
