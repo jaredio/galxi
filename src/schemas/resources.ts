@@ -1702,6 +1702,70 @@ const ddosProtectionSchema: ResourceSchema = {
   sections: makeSections([
     {
       id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'planType', label: 'Plan Type', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'associations',
+      title: 'Associations',
+      fields: [
+        { id: 'virtualNetworks', label: 'Protected vNets', defaultValue: '' },
+        { id: 'publicIps', label: 'Protected Public IPs', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const webApplicationFirewallSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [{ id: 'overview.region', label: 'Region' }],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'policyMode', label: 'Policy Mode', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'rules',
+      title: 'Rules',
+      fields: [
+        { id: 'managedRuleSet', label: 'Managed Rule Set', defaultValue: '' },
+        { id: 'customRules', label: 'Custom Rules', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+const privateEndpointSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [{ id: 'overview.region', label: 'Region' }],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'targetResource', label: 'Target Resource', defaultValue: '' },
+        { id: 'subnet', label: 'Subnet', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'networking',
+      title: 'Networking',
+      fields: [
+        { id: 'privateIp', label: 'Private IP', defaultValue: '' },
+        { id: 'customDns', label: 'Custom DNS Zones', defaultValue: '' },
+      ],
+    },
+  ]),
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
