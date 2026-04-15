@@ -1574,6 +1574,70 @@ const localNetworkGatewaySchema: ResourceSchema = {
   sections: makeSections([
     {
       id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'gatewayIp', label: 'Gateway IP Address', defaultValue: '' },
+        { id: 'addressSpace', label: 'Address Space', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'connections',
+      title: 'Connections',
+      fields: [
+        { id: 'sharedKey', label: 'Shared Key', defaultValue: '' },
+        { id: 'routingWeight', label: 'Routing Weight', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const onPremisesNetworkGatewaySchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [{ id: 'overview.location', label: 'Location' }],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'deviceVendor', label: 'Device Vendor', defaultValue: '' },
+        { id: 'deviceModel', label: 'Device Model', defaultValue: '' },
+        { id: 'gatewayIp', label: 'Gateway IP Address', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'networks',
+      title: 'Local Networks',
+      fields: [
+        { id: 'addressPrefixes', label: 'Address Prefixes', defaultValue: '' },
+        { id: 'connectionStatus', label: 'Connection Status', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
+const networkSecurityGroupSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [{ id: 'overview.region', label: 'Region' }],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'associatedSubnets', label: 'Associated Subnets', defaultValue: '' },
+        { id: 'associatedNics', label: 'Associated NICs', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'rules',
+      title: 'Security Rules',
+      fields: [
+        { id: 'inboundRules', label: 'Inbound Rules', defaultValue: '' },
+        { id: 'outboundRules', label: 'Outbound Rules', defaultValue: '' },
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
