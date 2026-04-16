@@ -1766,6 +1766,32 @@ const privateEndpointSchema: ResourceSchema = {
       ],
     },
   ]),
+};
+
+const routeTableSchema: ResourceSchema = {
+  statusField: 'overview.status',
+  metaFields: [{ id: 'overview.region', label: 'Region' }],
+  sections: makeSections([
+    {
+      id: 'overview',
+      title: 'Overview',
+      fields: [
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'associatedSubnets', label: 'Associated Subnets', defaultValue: '' },
+      ],
+    },
+    {
+      id: 'routes',
+      title: 'Routes',
+      fields: [
+        { id: 'routeCount', label: 'Route Count', defaultValue: '' },
+        { id: 'propagateGatewayRoutes', label: 'Propagate Gateway Routes', defaultValue: '' },
+      ],
+    },
+  ]),
+};
+
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
   metaFields: [{ id: 'overview.region', label: 'Region' }],
@@ -1861,6 +1887,8 @@ const nodeSchemas: Record<NodeType, ResourceSchema> = {
   vm: vmSchema,
   firewall: firewallSchema,
   storage: storageSchema,
+  azureFiles: azureFilesSchema,
+  dataLake: dataLakeSchema,
   disk: diskSchema,
   functionApp: functionAppSchema,
   appService: appServiceSchema,
@@ -1870,11 +1898,41 @@ const nodeSchemas: Record<NodeType, ResourceSchema> = {
   natGateway: natGatewaySchema,
   networkInterface: networkInterfaceSchema,
   bastion: bastionSchema,
+  applicationGateway: applicationGatewaySchema,
+  expressRouteCircuit: expressRouteCircuitSchema,
+  kubernetesCluster: kubernetesClusterSchema,
+  containerInstance: containerInstanceSchema,
+  batchAccount: batchAccountSchema,
+  virtualNetworkGateway: virtualNetworkGatewaySchema,
+  localNetworkGateway: localNetworkGatewaySchema,
+  onPremisesNetworkGateway: onPremisesNetworkGatewaySchema,
+  networkSecurityGroup: networkSecurityGroupSchema,
+  applicationSecurityGroup: applicationSecurityGroupSchema,
+  keyVault: keyVaultSchema,
+  ddosProtection: ddosProtectionSchema,
+  webApplicationFirewall: webApplicationFirewallSchema,
+  privateEndpoint: privateEndpointSchema,
+  routeTable: routeTableSchema,
+  azureSqlDatabase: azureSqlDatabaseSchema,
+  managedSqlInstance: managedSqlInstanceSchema,
+  azureDatabaseForMySql: azureDatabaseForMySqlSchema,
+  azureDatabaseForMariaDb: azureDatabaseForMariaDbSchema,
+  azureDatabaseForPostgreSql: azureDatabaseForPostgreSqlSchema,
+  azureCosmosDb: azureCosmosDbSchema,
+  oracleDatabase: oracleDatabaseSchema,
+  storageQueue: storageQueueSchema,
+  apiManagement: apiManagementSchema,
+  dataFactory: dataFactorySchema,
+  eventGrid: eventGridSchema,
+  eventHub: eventHubSchema,
+  logicApp: logicAppSchema,
+  serviceBus: serviceBusSchema,
+  automationAccount: automationAccountSchema,
+  azureMonitor: azureMonitorSchema,
+  logAnalyticsWorkspace: logAnalyticsWorkspaceSchema,
+  sentinelWorkspace: sentinelWorkspaceSchema,
   database: storageSchema,
   gateway: firewallSchema,
-  virtualNetwork: virtualNetworkSchema,
-  subnet: subnetSchema,
-  logicalGroup: logicalGroupSchema,
 };
 
 const groupSchemas: Record<GroupType, ResourceSchema> = {
