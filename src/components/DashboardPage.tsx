@@ -5,10 +5,12 @@ import { getGroupIcon } from '../constants/groupIcons';
 import { groupTypeLabelMap } from '../constants/groupLabels';
 import { getNodeIcon } from '../constants/nodeIcons';
 import { nodeTypeLabelMap } from '../constants/nodeTypeLabels';
+import type { NodeTypeCategory } from '../constants/nodeOptions';
+import { nodeTypeCategoryLabels, nodeTypeCategoryOrder, nodeTypeOptions } from '../constants/nodeOptions';
 import { buildGroupProfileContent, buildNodeProfileContent } from '../lib/profileData';
 import type { DashboardData } from '../lib/dashboardData';
 import type { CanvasGroup, GroupLink, GroupType, NetworkLink, NetworkNode, NodeType } from '../types/graph';
-import type { ProfileField } from '../types/profile';
+import type { ProfileField, ProfileSection, ProfileWindowContent } from '../types/profile';
 
 import { EyeIcon } from './icons';
 
@@ -48,39 +50,31 @@ type StatusTone = 'success' | 'warning' | 'danger' | 'neutral';
 type NodeInsight = {
   kind: 'node';
   resource: NetworkNode;
-  title: string;
-  typeLabel: string;
-  status: string;
+  profile: ProfileWindowContent;
+  statusLabel: string;
   tone: StatusTone;
   group?: CanvasGroup;
   inbound: Array<{ id: string; label: string; relation: string }>;
   outbound: Array<{ id: string; label: string; relation: string }>;
   peers: NetworkNode[];
-  profileFields: Array<{ id: string; label: string; value: string }>;
-  profileMeta?: Array<{ label: string; value: string }>;
 };
 
 type GroupInsight = {
   kind: 'group';
   resource: CanvasGroup;
-  title: string;
-  typeLabel: string;
-  status: string;
+  profile: ProfileWindowContent;
+  statusLabel: string;
   tone: StatusTone;
   parent?: CanvasGroup;
   childNodes: NetworkNode[];
   childGroups: CanvasGroup[];
   inbound: Array<{ id: string; label: string; relation: string }>;
   outbound: Array<{ id: string; label: string; relation: string }>;
-  profileFields: Array<{ id: string; label: string; value: string }>;
-  profileMeta?: Array<{ label: string; value: string }>;
 };
 
 type RelationshipInsight = NodeInsight | GroupInsight;
 
-const trackedNodeTypes: NodeType[] = ['vm', 'firewall', 'storage', 'disk', 'database', 'gateway'];
 const orderedGroupTypes: GroupType[] = ['virtualNetwork', 'subnet', 'logicalGroup'];
-type NodeMetricRow = { type: NodeType; count: number; label?: string };
 
 const formatPercent = (value: number, total: number) => {
   if (total === 0) {
@@ -101,6 +95,32 @@ const formatNodeTypeLabel = (type: NodeType) => nodeTypeLabelMap[type] ?? toTitl
 
 const getStatusLabel = (value?: string) => (value?.trim().length ? value.trim() : 'Unknown');
 
+const normalizeStatusValue = (value?: string) => value?.trim().toLowerCase() ?? '';
+
+const ACTIVE_STATES = new Set([
+  'running',
+  'active',
+  'online',
+  'available',
+  'connected',
+  'healthy',
+  'ready',
+  'up',
+  'enabled',
+]);
+
+const INACTIVE_STATES = new Set([
+  'stopped',
+  'offline',
+  'disconnected',
+  'failed',
+  'error',
+  'inactive',
+  'down',
+  'disabled',
+  'deallocated',
+]);
+
 const resolveStatusTone = (status: string): StatusTone => {
   const normalized = status.trim().toLowerCase();
   if (
@@ -119,14 +139,28 @@ const resolveStatusTone = (status: string): StatusTone => {
   return 'neutral';
 };
 
-const mapOverviewFields = (fields: ProfileField[]) =>
-  fields
-    .map((field) => ({
-      id: field.id,
-      label: field.label,
-      value: field.value?.trim() || '—',
-    }))
-    .slice(0, 6);
+const mapProfileToneToStatusTone = (
+  tone?: 'success' | 'warning' | 'danger' | 'info' | 'neutral'
+): StatusTone => {
+  if (tone === 'success' || tone === 'warning' || tone === 'danger') {
+    return tone;
+  }
+  return 'neutral';
+};
+
+const formatFieldValue = (value?: string) => (value?.trim().length ? value : 'Not set');
+
+const DashboardFieldList = ({ fields }: { fields: ProfileField[] }) => (
+  <ul className="dashboard-field-list">
+    {fields.map((field) => (
+      <li key={field.id}>
+        <div className="dashboard-field-heading">
+          <p className="dashboard-field-label">{field.label}</p>
+          {field.badge && <span className="dashboard-field-badge">{field.badge}</span>}
+        </div>
+        <p className={`dashboard-field-value${field.value?.trim() ? '' : ' is-empty'}`}>
+          {formatFieldValue(field.value)}
+        </p>
 
 export const DashboardPage = ({
   data,
