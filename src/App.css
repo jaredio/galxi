@@ -1901,6 +1901,58 @@ button {
   color: rgba(148, 163, 184, 0.85);
 }
 
+.dashboard-filter-bar {
+  margin: 1.25rem 0 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.dashboard-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--textSecondary);
+}
+
+.dashboard-filter-field input,
+.dashboard-filter-field select {
+  border-radius: 0.65rem;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(10, 12, 16, 0.9);
+  color: var(--textPrimary);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.dashboard-filter-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-end;
+}
+
+.dashboard-filter-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--textSecondary);
+}
+
+.dashboard-filter-reset {
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: transparent;
+  color: var(--textSecondary);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.dashboard-filter-reset:hover {
+  color: var(--accent);
 .dashboard-summary-supplement {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
