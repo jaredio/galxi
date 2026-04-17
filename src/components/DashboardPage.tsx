@@ -330,20 +330,20 @@ export const DashboardPage = ({
       }
     }
     if (filteredNodes.length > 0) {
-      setSelection({ kind: 'node', id: nodes[0].id });
-    } else if (groups.length > 0) {
-      setSelection({ kind: 'group', id: groups[0].id });
+      setSelection({ kind: 'node', id: filteredNodes[0].id });
+    } else if (filteredGroups.length > 0) {
+      setSelection({ kind: 'group', id: filteredGroups[0].id });
     } else {
       setSelection(null);
     }
-  }, [selection, nodes, groups, nodeLookup, groupLookup]);
+  }, [selection, filteredNodes, filteredGroups, filteredNodeIds, filteredGroupIds]);
 
   const nodeLinkMap = useMemo(() => {
     const map = new Map<string, { inbound: NetworkLink[]; outbound: NetworkLink[] }>();
-    nodes.forEach((node) => {
+    filteredNodes.forEach((node) => {
       map.set(node.id, { inbound: [], outbound: [] });
     });
-    links.forEach((link) => {
+    filteredLinks.forEach((link) => {
       if (!map.has(link.source)) {
         map.set(link.source, { inbound: [], outbound: [] });
       }
@@ -354,14 +354,14 @@ export const DashboardPage = ({
       map.get(link.target)!.inbound.push(link);
     });
     return map;
-  }, [nodes, links]);
+  }, [filteredNodes, filteredLinks]);
 
   const groupLinkMap = useMemo(() => {
     const map = new Map<string, { inbound: GroupLink[]; outbound: GroupLink[] }>();
-    groups.forEach((group) => {
+    filteredGroups.forEach((group) => {
       map.set(group.id, { inbound: [], outbound: [] });
     });
-    groupLinks.forEach((link) => {
+    filteredGroupLinks.forEach((link) => {
       if (!map.has(link.sourceGroupId)) {
         map.set(link.sourceGroupId, { inbound: [], outbound: [] });
       }
@@ -372,11 +372,11 @@ export const DashboardPage = ({
       map.get(link.targetGroupId)!.inbound.push(link);
     });
     return map;
-  }, [groups, groupLinks]);
+  }, [filteredGroups, filteredGroupLinks]);
 
   const nodesByGroupId = useMemo(() => {
     const map = new Map<string, NetworkNode[]>();
-    nodes.forEach((node) => {
+    filteredNodes.forEach((node) => {
       if (!node.group) {
         return;
       }
@@ -386,11 +386,11 @@ export const DashboardPage = ({
     });
     map.forEach((bucket) => bucket.sort((a, b) => a.label.localeCompare(b.label)));
     return map;
-  }, [nodes]);
+  }, [filteredNodes]);
 
   const childGroupsByParentId = useMemo(() => {
     const map = new Map<string, CanvasGroup[]>();
-    groups.forEach((group) => {
+    filteredGroups.forEach((group) => {
       if (!group.parentGroupId) {
         return;
       }
@@ -400,14 +400,14 @@ export const DashboardPage = ({
     });
     map.forEach((bucket) => bucket.sort((a, b) => a.title.localeCompare(b.title)));
     return map;
-  }, [groups]);
+  }, [filteredGroups]);
 
   const hierarchy = useMemo(() => {
     const map = new Map<string, GroupTreeNode>();
-    groups.forEach((group) => {
+    filteredGroups.forEach((group) => {
       map.set(group.id, { group, children: [], nodes: [] });
     });
-    nodes.forEach((node) => {
+    filteredNodes.forEach((node) => {
       if (!node.group) {
         return;
       }
@@ -416,7 +416,7 @@ export const DashboardPage = ({
         bucket.nodes.push(node);
       }
     });
-    groups.forEach((group) => {
+    filteredGroups.forEach((group) => {
       if (!group.parentGroupId) {
         return;
       }
@@ -452,23 +452,30 @@ export const DashboardPage = ({
       return !map.has(parentId);
     });
     sortTree(roots);
-    const mappedGroupIds = new Set(groups.map((group) => group.id));
-    const ungroupedNodes = nodes
+    const mappedGroupIds = new Set(filteredGroups.map((group) => group.id));
+    const ungroupedNodes = filteredNodes
       .filter((node) => !node.group || !mappedGroupIds.has(node.group))
       .sort((a, b) => a.label.localeCompare(b.label));
     return { roots, ungroupedNodes };
-  }, [groups, nodes]);
+  }, [filteredGroups, filteredNodes]);
 
   const selectedInsight = useMemo<RelationshipInsight | null>(() => {
     if (!selection) {
       return null;
     }
     if (selection.kind === 'node') {
+      if (!filteredNodeIds.has(selection.id)) {
+        return null;
+      }
       const node = nodeLookup.get(selection.id);
       if (!node) {
         return null;
       }
       const profileContent = buildNodeProfileContent(node, profileContext);
+      const statusLabel = profileContent.status?.label ?? getStatusLabel(node.profile?.['overview.status']);
+      const tone = profileContent.status
+        ? mapProfileToneToStatusTone(profileContent.status.tone)
+        : resolveStatusTone(statusLabel);
       const bucket = nodeLinkMap.get(node.id) ?? { inbound: [], outbound: [] };
       const inbound = bucket.inbound.map((link) => {
         const neighbor = nodeLookup.get(link.source);
@@ -480,27 +487,30 @@ export const DashboardPage = ({
       });
       const group = node.group ? groupLookup.get(node.group) : undefined;
       const peers = group ? (nodesByGroupId.get(group.id) ?? []).filter((peer) => peer.id !== node.id) : [];
-      const status = getStatusLabel(node.profile?.['overview.status']);
       return {
         kind: 'node',
         resource: node,
-        title: node.label,
-        typeLabel: formatNodeTypeLabel(node.type),
-        status,
-        tone: resolveStatusTone(status),
+        profile: profileContent,
+        statusLabel,
+        tone,
         group,
         inbound,
         outbound,
         peers,
-        profileFields: mapOverviewFields(profileContent.overview ?? []),
-        profileMeta: profileContent.meta,
       };
+    }
+    if (!filteredGroupIds.has(selection.id)) {
+      return null;
     }
     const group = groupLookup.get(selection.id);
     if (!group) {
       return null;
     }
     const profileContent = buildGroupProfileContent(group, profileContext);
+    const statusLabel = profileContent.status?.label ?? getStatusLabel(group.profile?.['overview.status']);
+    const tone = profileContent.status
+      ? mapProfileToneToStatusTone(profileContent.status.tone)
+      : resolveStatusTone(statusLabel);
     const bucket = groupLinkMap.get(group.id) ?? { inbound: [], outbound: [] };
     const inbound = bucket.inbound.map((link) => {
       const source = groupLookup.get(link.sourceGroupId);
@@ -513,24 +523,22 @@ export const DashboardPage = ({
     const childNodes = nodesByGroupId.get(group.id) ?? [];
     const childGroups = childGroupsByParentId.get(group.id) ?? [];
     const parent = group.parentGroupId ? groupLookup.get(group.parentGroupId) : undefined;
-    const status = getStatusLabel(group.profile?.['overview.status']);
     return {
       kind: 'group',
       resource: group,
-      title: group.title,
-      typeLabel: groupTypeLabelMap[group.type],
-      status,
-      tone: resolveStatusTone(status),
+      profile: profileContent,
+      statusLabel,
+      tone,
       parent,
       childNodes,
       childGroups,
       inbound,
       outbound,
-      profileFields: mapOverviewFields(profileContent.overview ?? []),
-      profileMeta: profileContent.meta,
     };
   }, [
     selection,
+    filteredNodeIds,
+    filteredGroupIds,
     nodeLookup,
     nodeLinkMap,
     groupLookup,
@@ -540,6 +548,19 @@ export const DashboardPage = ({
     profileContext,
   ]);
 
+  const profileSections = useMemo(
+    () => {
+      if (!selectedInsight) {
+        return { primary: [] as ProfileSection[], secondary: [] as ProfileSection[] };
+      }
+      const primary: ProfileSection[] = [];
+      if (selectedInsight.profile.overview && selectedInsight.profile.overview.length > 0) {
+        primary.push({
+          id: 'overview',
+          title: 'Overview',
+          items: selectedInsight.profile.overview,
+        });
+      }
   const handleSummaryTypeSelect = (type: NodeType) => {
     const candidate = nodes.find((node) => node.type === type);
     if (candidate) {
