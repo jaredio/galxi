@@ -161,6 +161,51 @@ const DashboardFieldList = ({ fields }: { fields: ProfileField[] }) => (
         <p className={`dashboard-field-value${field.value?.trim() ? '' : ' is-empty'}`}>
           {formatFieldValue(field.value)}
         </p>
+        {field.subtitle && <p className="dashboard-field-subtitle">{field.subtitle}</p>}
+      </li>
+    ))}
+  </ul>
+);
+
+const DashboardFieldCards = ({ fields }: { fields: ProfileField[] }) => (
+  <div className="dashboard-field-card-grid">
+    {fields.map((field) => (
+      <div key={field.id} className="dashboard-field-card">
+        <div className="dashboard-field-card-head">
+          {field.iconSrc && <img src={field.iconSrc} alt="" aria-hidden="true" />}
+          <div>
+            <p className="dashboard-field-label">{field.label}</p>
+            {field.subtitle && <p className="dashboard-field-subtitle">{field.subtitle}</p>}
+          </div>
+          {field.badge && <span className="dashboard-field-badge">{field.badge}</span>}
+        </div>
+        <p className={`dashboard-field-value${field.value?.trim() ? '' : ' is-empty'}`}>
+          {formatFieldValue(field.value)}
+        </p>
+      </div>
+    ))}
+  </div>
+);
+
+const DashboardProfileSectionCard = ({ section }: { section: ProfileSection }) => {
+  const hasItems = section.items.length > 0;
+  return (
+    <article className="dashboard-profile-card">
+      <header className="dashboard-profile-card-header">
+        <p className="dashboard-card-label">{section.title}</p>
+      </header>
+      {hasItems ? (
+        section.variant === 'cards' ? (
+          <DashboardFieldCards fields={section.items} />
+        ) : (
+          <DashboardFieldList fields={section.items} />
+        )
+      ) : (
+        <p className="dashboard-empty">No data captured yet.</p>
+      )}
+    </article>
+  );
+};
 
 export const DashboardPage = ({
   data,
@@ -173,14 +218,28 @@ export const DashboardPage = ({
 }: DashboardPageProps) => {
   const [selection, setSelection] = useState<DashboardEntity | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  const [categoryFilter, setCategoryFilter] = useState<NodeTypeCategory | 'all'>('all');
+  const [typeFilter, setTypeFilter] = useState<NodeType | 'all'>('all');
+  const [nodeSearch, setNodeSearch] = useState('');
 
   const nodeLookup = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
   const groupLookup = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
-  const virtualNetworkCount = useMemo(
-    () => groups.filter((group) => group.type === 'virtualNetwork').length,
-    [groups]
+  const nodeCategoryMap = useMemo(
+    () => new Map(nodeTypeOptions.map((option) => [option.value, option.category] as const)),
+    []
   );
-  const subnetCount = useMemo(() => groups.filter((group) => group.type === 'subnet').length, [groups]);
+  const typeFilterOptions = useMemo(
+    () => (categoryFilter === 'all' ? nodeTypeOptions : nodeTypeOptions.filter((option) => option.category === categoryFilter)),
+    [categoryFilter]
+  );
+
+  useEffect(() => {
+    if (typeFilter === 'all' || categoryFilter === 'all') {
+      return;
+    }
+    if (nodeCategoryMap.get(typeFilter) !== categoryFilter) {
+      setTypeFilter('all');
+    }
 
   useEffect(() => {
     setExpandedGroups((prev) => {
