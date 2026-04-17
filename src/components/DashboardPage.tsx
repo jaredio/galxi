@@ -240,12 +240,71 @@ export const DashboardPage = ({
     if (nodeCategoryMap.get(typeFilter) !== categoryFilter) {
       setTypeFilter('all');
     }
+  }, [categoryFilter, typeFilter, nodeCategoryMap]);
+
+  const filteredNodes = useMemo(() => {
+    const search = nodeSearch.trim().toLowerCase();
+    return nodes.filter((node) => {
+      if (categoryFilter !== 'all' && nodeCategoryMap.get(node.type) !== categoryFilter) {
+        return false;
+      }
+      if (typeFilter !== 'all' && node.type !== typeFilter) {
+        return false;
+      }
+      if (!search) {
+        return true;
+      }
+      const label = (node.label ?? '').toLowerCase();
+      const typeLabel = nodeTypeLabelMap[node.type]?.toLowerCase() ?? '';
+      const groupTitle = node.group ? groupLookup.get(node.group)?.title.toLowerCase() ?? '' : '';
+      return (
+        label.includes(search) ||
+        typeLabel.includes(search) ||
+        (!!groupTitle && groupTitle.includes(search))
+      );
+    });
+  }, [nodes, categoryFilter, typeFilter, nodeSearch, nodeCategoryMap, groupLookup]);
+
+  const filteredNodeIds = useMemo(() => new Set(filteredNodes.map((node) => node.id)), [filteredNodes]);
+  const filteredLinks = useMemo(
+    () => links.filter((link) => filteredNodeIds.has(link.source) && filteredNodeIds.has(link.target)),
+    [links, filteredNodeIds]
+  );
+  const visibleGroupIds = useMemo(() => {
+    const ids = new Set<string>();
+    const visit = (groupId: string | undefined) => {
+      if (!groupId || ids.has(groupId)) {
+        return;
+      }
+      ids.add(groupId);
+      const parentId = groupLookup.get(groupId)?.parentGroupId;
+      if (parentId) {
+        visit(parentId);
+      }
+    };
+    filteredNodes.forEach((node) => visit(node.group));
+    return ids;
+  }, [filteredNodes, groupLookup]);
+  const filteredGroups = useMemo(
+    () => groups.filter((group) => visibleGroupIds.has(group.id)),
+    [groups, visibleGroupIds]
+  );
+  const filteredGroupIds = useMemo(() => new Set(filteredGroups.map((group) => group.id)), [filteredGroups]);
+  const filteredGroupLinks = useMemo(
+    () =>
+      groupLinks.filter(
+        (link) => filteredGroupIds.has(link.sourceGroupId) && filteredGroupIds.has(link.targetGroupId)
+      ),
+    [groupLinks, filteredGroupIds]
+  );
+  const filtersActive =
+    categoryFilter !== 'all' || typeFilter !== 'all' || nodeSearch.trim().length > 0;
 
   useEffect(() => {
     setExpandedGroups((prev) => {
       let changed = false;
       const next: Record<string, boolean> = {};
-      groups.forEach((group) => {
+      filteredGroups.forEach((group) => {
         const existing = prev[group.id];
         if (existing === undefined) {
           next[group.id] = !group.parentGroupId;
@@ -259,18 +318,18 @@ export const DashboardPage = ({
       }
       return changed ? next : prev;
     });
-  }, [groups]);
+  }, [filteredGroups]);
 
   useEffect(() => {
     if (selection) {
       const exists =
-        (selection.kind === 'node' && nodeLookup.has(selection.id)) ||
-        (selection.kind === 'group' && groupLookup.has(selection.id));
+        (selection.kind === 'node' && filteredNodeIds.has(selection.id)) ||
+        (selection.kind === 'group' && filteredGroupIds.has(selection.id));
       if (exists) {
         return;
       }
     }
-    if (nodes.length > 0) {
+    if (filteredNodes.length > 0) {
       setSelection({ kind: 'node', id: nodes[0].id });
     } else if (groups.length > 0) {
       setSelection({ kind: 'group', id: groups[0].id });
