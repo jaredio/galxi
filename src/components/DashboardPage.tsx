@@ -561,6 +561,69 @@ export const DashboardPage = ({
           items: selectedInsight.profile.overview,
         });
       }
+      primary.push(...selectedInsight.profile.sections);
+      const secondary = selectedInsight.profile.connections ?? [];
+      return { primary, secondary };
+    },
+    [selectedInsight]
+  );
+
+  const insightMetaEntries = useMemo(
+    () => (selectedInsight?.profile.meta ?? []).filter((item) => item.value?.trim()),
+    [selectedInsight]
+  );
+
+  let locationMetaLabel = 'Location';
+  let locationMetaValue = 'Not set';
+  if (selectedInsight) {
+    const candidate = insightMetaEntries.find((item) => /region|location/i.test(item.label));
+    const fallback =
+      selectedInsight.kind === 'node'
+        ? selectedInsight.resource.profile?.['overview.location'] ?? ''
+        : selectedInsight.resource.profile?.['overview.region'] ?? '';
+    locationMetaLabel = candidate?.label ?? (selectedInsight.kind === 'group' ? 'Region' : 'Location');
+    locationMetaValue = candidate?.value?.trim() || fallback?.trim() || 'Not set';
+  }
+
+  const resourceMetaItems = selectedInsight
+    ? [
+        { label: 'Resource Type', value: selectedInsight.profile.typeLabel },
+        { label: 'State', value: selectedInsight.statusLabel },
+        { label: locationMetaLabel, value: locationMetaValue },
+      ]
+    : [];
+
+  const overallTotals = data.totals;
+  const filteredNodeTypeBreakdown = useMemo(() => {
+    const counts = new Map<NodeType, number>();
+    filteredNodes.forEach((node) => {
+      counts.set(node.type, (counts.get(node.type) ?? 0) + 1);
+    });
+    return Array.from(counts.entries())
+      .map(([type, count]) => ({ type, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [filteredNodes]);
+  const filteredGroupTypeBreakdown = useMemo(() => {
+    const counts = new Map<GroupType, number>();
+    filteredGroups.forEach((group) => {
+      counts.set(group.type, (counts.get(group.type) ?? 0) + 1);
+    });
+    return Array.from(counts.entries())
+      .map(([type, count]) => ({ type, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [filteredGroups]);
+  const filteredTotals = useMemo(() => {
+    let activeNodes = 0;
+    let inactiveNodes = 0;
+    filteredNodes.forEach((node) => {
+      const status = normalizeStatusValue(node.profile?.['overview.status']);
+      if (ACTIVE_STATES.has(status)) {
+        activeNodes += 1;
+      } else if (INACTIVE_STATES.has(status)) {
+        inactiveNodes += 1;
+      }
+    });
+    return {
   const handleSummaryTypeSelect = (type: NodeType) => {
     const candidate = nodes.find((node) => node.type === type);
     if (candidate) {
