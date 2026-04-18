@@ -624,8 +624,55 @@ export const DashboardPage = ({
       }
     });
     return {
+      nodes: filteredNodes.length,
+      groups: filteredGroups.length,
+      connections: filteredLinks.length + filteredGroupLinks.length,
+      nodeLinks: filteredLinks.length,
+      groupLinks: filteredGroupLinks.length,
+      activeNodes,
+      inactiveNodes,
+      unknownNodes: Math.max(filteredNodes.length - activeNodes - inactiveNodes, 0),
+    };
+  }, [filteredNodes, filteredGroups, filteredLinks, filteredGroupLinks]);
+  const summaryRows = filteredNodeTypeBreakdown.filter((row) => row.count > 0);
+  const healthTotal = filteredTotals.activeNodes + filteredTotals.inactiveNodes + filteredTotals.unknownNodes;
+  const groupBreakdown = orderedGroupTypes.map((type) => ({
+    type,
+    label: groupTypeLabelMap[type],
+    count: filteredGroupTypeBreakdown.find((entry) => entry.type === type)?.count ?? 0,
+  }));
+  const virtualNetworkCount = useMemo(
+    () => filteredGroups.filter((group) => group.type === 'virtualNetwork').length,
+    [filteredGroups]
+  );
+  const subnetCount = useMemo(
+    () => filteredGroups.filter((group) => group.type === 'subnet').length,
+    [filteredGroups]
+  );
+  const categoryCoverage = useMemo(() => {
+    const map = new Map<NodeTypeCategory, number>();
+    filteredNodes.forEach((node) => {
+      const category = nodeCategoryMap.get(node.type);
+      if (!category) {
+        return;
+      }
+      map.set(category, (map.get(category) ?? 0) + 1);
+    });
+    return map;
+  }, [filteredNodes, nodeCategoryMap]);
+  const topNodeTypes = filteredNodeTypeBreakdown.slice(0, 4);
+  const avgLinksPerNode =
+    filteredTotals.nodes === 0 ? 0 : (filteredTotals.nodeLinks * 2) / filteredTotals.nodes;
+  const formattedAvgLinks = avgLinksPerNode.toFixed(1);
+
+  const handleResetFilters = () => {
+    setCategoryFilter('all');
+    setTypeFilter('all');
+    setNodeSearch('');
+  };
+
   const handleSummaryTypeSelect = (type: NodeType) => {
-    const candidate = nodes.find((node) => node.type === type);
+    const candidate = filteredNodes.find((node) => node.type === type);
     if (candidate) {
       setSelection({ kind: 'node', id: candidate.id });
     }
@@ -731,22 +778,6 @@ export const DashboardPage = ({
     );
   };
 
-  const { totals, nodeTypeBreakdown, groupTypeBreakdown } = data;
-  const nodeMetricRows: NodeMetricRow[] = [
-    ...trackedNodeTypes.map((type) => ({
-      type,
-      label: formatNodeTypeLabel(type),
-      count: nodeTypeBreakdown.find((row) => row.type === type)?.count ?? 0,
-    })),
-    ...nodeTypeBreakdown.filter((row) => !trackedNodeTypes.includes(row.type)),
-  ].filter((row, index, array) => array.findIndex((entry) => entry.type === row.type) === index);
-
-  const summaryRows = nodeMetricRows.filter((row) => row.count > 0);
-  const healthTotal = totals.activeNodes + totals.inactiveNodes + totals.unknownNodes;
-  const groupBreakdown = orderedGroupTypes.map((type) => ({
-    type,
-    label: groupTypeLabelMap[type],
-    count: groupTypeBreakdown.find((entry) => entry.type === type)?.count ?? 0,
   }));
 
   return (
