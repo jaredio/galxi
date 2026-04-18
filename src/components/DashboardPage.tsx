@@ -778,8 +778,6 @@ export const DashboardPage = ({
     );
   };
 
-  }));
-
   return (
     <main className="dashboard-shell view-fade" aria-label="Galxi dashboard overview">
       <section className="dashboard-panel dashboard-summary-panel">
@@ -789,22 +787,26 @@ export const DashboardPage = ({
 
         <div className="dashboard-summary-cards">
           <article className="dashboard-summary-card">
-            <p className="dashboard-card-label">Active Workloads</p>
-            <p className="dashboard-metric-value">{totals.nodes}</p>
-            <p className="dashboard-card-subtitle">Virtual machines and services</p>
+            <p className="dashboard-card-label">Resources in Scope</p>
+            <p className="dashboard-metric-value">{filteredTotals.nodes}</p>
+            <p className="dashboard-card-subtitle">
+              {filtersActive
+                ? `${filteredTotals.nodes} of ${overallTotals.nodes} total`
+                : 'Entire catalog'}
+            </p>
           </article>
           <article className="dashboard-summary-card">
-            <p className="dashboard-card-label">Virtual Networks & Subnets</p>
-            <p className="dashboard-metric-value">{virtualNetworkCount + subnetCount}</p>
+            <p className="dashboard-card-label">Network Scopes</p>
+            <p className="dashboard-metric-value">{filteredTotals.groups}</p>
             <p className="dashboard-card-subtitle">
               {virtualNetworkCount} vNets / {subnetCount} subnets
             </p>
           </article>
           <article className="dashboard-summary-card">
-            <p className="dashboard-card-label">Dependency Links</p>
-            <p className="dashboard-metric-value">{totals.connections}</p>
+            <p className="dashboard-card-label">Link Density</p>
+            <p className="dashboard-metric-value">{formattedAvgLinks}</p>
             <p className="dashboard-card-subtitle">
-              {totals.nodeLinks} node / {totals.groupLinks} group links
+              {filteredTotals.nodeLinks} node / {filteredTotals.groupLinks} group links
             </p>
           </article>
         </div>
@@ -818,33 +820,35 @@ export const DashboardPage = ({
             <div className="dashboard-health-bar" aria-hidden="true">
               <span
                 className="dashboard-health-segment dashboard-health-segment--active"
-                style={{ width: `${healthTotal === 0 ? 0 : (totals.activeNodes / healthTotal) * 100}%` }}
+                style={{
+                  width: `${healthTotal === 0 ? 0 : (filteredTotals.activeNodes / healthTotal) * 100}%`,
+                }}
               />
               <span
                 className="dashboard-health-segment dashboard-health-segment--inactive"
                 style={{
-                  width: `${healthTotal === 0 ? 0 : (totals.inactiveNodes / healthTotal) * 100}%`,
+                  width: `${healthTotal === 0 ? 0 : (filteredTotals.inactiveNodes / healthTotal) * 100}%`,
                 }}
               />
               <span
                 className="dashboard-health-segment dashboard-health-segment--unknown"
                 style={{
-                  width: `${healthTotal === 0 ? 0 : (totals.unknownNodes / healthTotal) * 100}%`,
+                  width: `${healthTotal === 0 ? 0 : (filteredTotals.unknownNodes / healthTotal) * 100}%`,
                 }}
               />
             </div>
             <ul className="dashboard-health-legend">
               <li>
                 <span className="legend-dot legend-dot--active" />
-                Active&nbsp;{totals.activeNodes}
+                Active&nbsp;{filteredTotals.activeNodes}
               </li>
               <li>
                 <span className="legend-dot legend-dot--inactive" />
-                Inactive&nbsp;{totals.inactiveNodes}
+                Inactive&nbsp;{filteredTotals.inactiveNodes}
               </li>
               <li>
                 <span className="legend-dot legend-dot--unknown" />
-                Unknown&nbsp;{totals.unknownNodes}
+                Unknown&nbsp;{filteredTotals.unknownNodes}
               </li>
             </ul>
           </article>
@@ -857,14 +861,14 @@ export const DashboardPage = ({
                   <div className="dashboard-group-row">
                     <span>{entry.label}</span>
                     <span className="dashboard-group-count">
-                      {entry.count} ({formatPercent(entry.count, totals.groups)})
+                      {entry.count} ({formatPercent(entry.count, filteredTotals.groups)})
                     </span>
                   </div>
                   <div className="dashboard-group-bar">
                     <span
                       className="dashboard-group-fill"
                       style={{
-                        width: formatPercent(entry.count, totals.groups),
+                        width: formatPercent(entry.count, filteredTotals.groups),
                       }}
                     />
                   </div>
@@ -874,18 +878,55 @@ export const DashboardPage = ({
           </article>
 
           <article className="dashboard-groups-card">
+            <p className="dashboard-card-label">Category Coverage</p>
+            {categoryCoverage.size === 0 ? (
+              <p className="dashboard-empty">No resources in scope.</p>
+            ) : (
+              <div className="dashboard-category-chip-grid">
+                {nodeTypeCategoryOrder
+                  .filter((category) => categoryCoverage.has(category))
+                  .map((category) => {
+                    const count = categoryCoverage.get(category)!;
+                    return (
+                      <span key={category} className="dashboard-category-chip">
+                        <span className="dashboard-category-chip-label">
+                          {nodeTypeCategoryLabels[category]}
+                        </span>
+                        <span className="dashboard-category-chip-value">{count}</span>
+                      </span>
+                    );
+                  })}
+              </div>
+            )}
+          </article>
+
+          <article className="dashboard-groups-card">
             <p className="dashboard-card-label">Link Topology</p>
             <div className="dashboard-link-split">
               <div>
                 <p className="dashboard-link-label">Node links</p>
-                <p className="dashboard-link-value">{totals.nodeLinks}</p>
+                <p className="dashboard-link-value">{filteredTotals.nodeLinks}</p>
               </div>
               <div>
                 <p className="dashboard-link-label">Group links</p>
-                <p className="dashboard-link-value">{totals.groupLinks}</p>
+                <p className="dashboard-link-value">{filteredTotals.groupLinks}</p>
               </div>
             </div>
           </article>
+
+          <article className="dashboard-groups-card">
+            <p className="dashboard-card-label">Top Resource Types</p>
+            {topNodeTypes.length === 0 ? (
+              <p className="dashboard-empty">No resources match the current filters.</p>
+            ) : (
+              <ul className="dashboard-top-type-list">
+                {topNodeTypes.map((entry) => (
+                  <li key={entry.type}>
+                    <span>{formatNodeTypeLabel(entry.type)}</span>
+                    <span>
+                      {entry.count} ({formatPercent(entry.count, filteredTotals.nodes)})
+                    </span>
+                  </li>
         </div>
 
         {summaryRows.length > 0 && (
