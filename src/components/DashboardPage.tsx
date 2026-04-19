@@ -927,12 +927,16 @@ export const DashboardPage = ({
                       {entry.count} ({formatPercent(entry.count, filteredTotals.nodes)})
                     </span>
                   </li>
+                ))}
+              </ul>
+            )}
+          </article>
         </div>
 
-        {summaryRows.length > 0 && (
+        {summaryRows.length > 0 ? (
           <div className="dashboard-metric-table">
             <div className="dashboard-metric-table-header">
-            <p className="dashboard-card-label">Resource Inventory</p>
+              <p className="dashboard-card-label">Resource Inventory</p>
               <p className="dashboard-card-subtitle">
                 Tap any row to inspect that workload inside the hierarchy.
               </p>
@@ -948,16 +952,71 @@ export const DashboardPage = ({
               <tbody>
                 {summaryRows.map((row) => (
                   <tr key={row.type} onClick={() => handleSummaryTypeSelect(row.type)}>
-                    <td>{row.label ?? formatNodeTypeLabel(row.type)}</td>
+                    <td>{formatNodeTypeLabel(row.type)}</td>
                     <td>{row.count}</td>
-                    <td>{formatPercent(row.count, totals.nodes)}</td>
+                    <td>{formatPercent(row.count, filteredTotals.nodes)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        ) : (
+          <div className="dashboard-metric-table">
+            <div className="dashboard-metric-table-header">
+              <p className="dashboard-card-label">Resource Inventory</p>
+            </div>
+            <p className="dashboard-empty">No resources match the current filters.</p>
+          </div>
         )}
       </section>
+
+      <div className="dashboard-filter-bar">
+        <label className="dashboard-filter-field">
+          <span>Quick Search</span>
+          <input
+            type="search"
+            value={nodeSearch}
+            onChange={(event) => setNodeSearch(event.target.value)}
+            placeholder="Label, type, or group"
+          />
+        </label>
+        <label className="dashboard-filter-field">
+          <span>Category</span>
+          <select
+            value={categoryFilter}
+            onChange={(event) => setCategoryFilter(event.target.value as NodeTypeCategory | 'all')}
+          >
+            <option value="all">All categories</option>
+            {nodeTypeCategoryOrder
+              .filter((category) =>
+                nodeTypeOptions.some((option) => option.category === category)
+              )
+              .map((category) => (
+                <option key={category} value={category}>
+                  {nodeTypeCategoryLabels[category]}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="dashboard-filter-field">
+          <span>Resource Type</span>
+          <select
+            value={typeFilter}
+            onChange={(event) => setTypeFilter(event.target.value as NodeType | 'all')}
+          >
+            <option value="all">All resource types</option>
+            {typeFilterOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="dashboard-filter-actions">
+          <p className="dashboard-filter-hint">
+            {filtersActive
+              ? `Showing ${filteredTotals.nodes} of ${overallTotals.nodes} resources`
+              : 'All resources visible'}
 
       <div className="dashboard-grid">
         <section className="dashboard-panel dashboard-panel--hierarchy">
