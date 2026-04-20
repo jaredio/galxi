@@ -1017,6 +1017,14 @@ export const DashboardPage = ({
             {filtersActive
               ? `Showing ${filteredTotals.nodes} of ${overallTotals.nodes} resources`
               : 'All resources visible'}
+          </p>
+          {filtersActive && (
+            <button type="button" className="dashboard-filter-reset" onClick={handleResetFilters}>
+              Clear filters
+            </button>
+          )}
+        </div>
+      </div>
 
       <div className="dashboard-grid">
         <section className="dashboard-panel dashboard-panel--hierarchy">
@@ -1048,12 +1056,12 @@ export const DashboardPage = ({
               <>
                 <div className="dashboard-insight-header">
                   <div>
-                    <p className="dashboard-section-label">{selectedInsight.typeLabel}</p>
-                    <h3 className="dashboard-insight-title">{selectedInsight.title}</h3>
+                    <p className="dashboard-section-label">{selectedInsight.profile.typeLabel}</p>
+                    <h3 className="dashboard-insight-title">{selectedInsight.profile.title}</h3>
                   </div>
                   <div className="dashboard-insight-meta">
                     <span className={`dashboard-pill dashboard-pill--${selectedInsight.tone}`}>
-                      {selectedInsight.status}
+                      {selectedInsight.statusLabel}
                     </span>
                     <button
                       type="button"
@@ -1067,26 +1075,16 @@ export const DashboardPage = ({
                 </div>
                 <>
                   <div className="dashboard-resource-meta">
-                    <div>
-                      <p className="dashboard-meta-label">Resource Type</p>
-                      <p className="dashboard-meta-value">{selectedInsight.typeLabel}</p>
-                    </div>
-                    <div>
-                      <p className="dashboard-meta-label">State</p>
-                      <p className="dashboard-meta-value">{selectedInsight.status}</p>
-                    </div>
-                    <div>
-                      <p className="dashboard-meta-label">Location</p>
-                      <p className="dashboard-meta-value">
-                        {selectedInsight.kind === 'node'
-                          ? selectedInsight.resource.profile?.['overview.location'] || 'Unknown'
-                          : selectedInsight.resource.profile?.['overview.region'] || 'Unknown'}
-                      </p>
-                    </div>
+                    {resourceMetaItems.map((item) => (
+                      <div key={`${item.label}-${item.value}`}>
+                        <p className="dashboard-meta-label">{item.label}</p>
+                        <p className="dashboard-meta-value">{item.value}</p>
+                      </div>
+                    ))}
                   </div>
-                  {selectedInsight.profileMeta && selectedInsight.profileMeta.length > 0 && (
+                  {insightMetaEntries.length > 0 && (
                     <div className="dashboard-tag-grid">
-                      {selectedInsight.profileMeta.map((item) => (
+                      {insightMetaEntries.map((item) => (
                         <span key={`${item.label}-${item.value}`} className="dashboard-tag">
                           {item.label}: {item.value}
                         </span>
@@ -1203,22 +1201,27 @@ export const DashboardPage = ({
                           )}
                         </article>
 
-                    <article className="dashboard-insight-card">
-                      <p className="dashboard-card-label">Key Properties</p>
-                      {selectedInsight.profileFields.length === 0 ? (
-                        <p className="dashboard-empty">No profile properties captured yet.</p>
-                      ) : (
-                        <ul className="dashboard-key-properties">
-                          {selectedInsight.profileFields.map((field) => (
-                            <li key={field.id}>
-                              <p className="dashboard-key-label">{field.label}</p>
-                              <p className="dashboard-key-value">{field.value}</p>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </article>
                   </div>
+                  {profileSections.primary.length > 0 && (
+                    <div className="dashboard-profile-section">
+                      <p className="dashboard-section-label">Resource Details</p>
+                      <div className="dashboard-profile-stack">
+                        {profileSections.primary.map((section) => (
+                          <DashboardProfileSectionCard key={section.id} section={section} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {profileSections.secondary.length > 0 && (
+                    <div className="dashboard-profile-section">
+                      <p className="dashboard-section-label">Context</p>
+                      <div className="dashboard-profile-stack">
+                        {profileSections.secondary.map((section) => (
+                          <DashboardProfileSectionCard key={section.id} section={section} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </>
               </>
             ) : (
