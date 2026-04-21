@@ -43,3 +43,48 @@ export const saveGraph = (data: {
       groupCount: data.groups.length,
     });
 
+    return true;
+  } catch (error) {
+    logger.error('Failed to save graph data', error as Error, {
+      nodeCount: data.nodes.length,
+      linkCount: data.links.length,
+    });
+    return false;
+  }
+};
+
+/**
+ * Loads graph data from localStorage
+ */
+export const loadGraph = (): GraphData | null => {
+  try {
+    const serialized = localStorage.getItem(STORAGE_KEY);
+
+    if (!serialized) {
+      logger.debug('No saved graph data found');
+      return null;
+    }
+
+    const data = JSON.parse(serialized) as GraphData;
+
+    // Validate version
+    if (data.version !== STORAGE_VERSION) {
+      logger.warn('Graph data version mismatch, ignoring saved data', {
+        savedVersion: data.version,
+        currentVersion: STORAGE_VERSION,
+      });
+      return null;
+    }
+
+    logger.info('Graph data loaded from localStorage', {
+      nodeCount: data.nodes?.length || 0,
+      linkCount: data.links?.length || 0,
+      groupCount: data.groups?.length || 0,
+      timestamp: data.timestamp,
+    });
+
+    return data;
+  } catch (error) {
+    logger.error('Failed to load graph data', error as Error);
+    return null;
+  }
