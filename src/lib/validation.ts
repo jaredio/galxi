@@ -55,3 +55,61 @@ export const validateLabel = (label: string): ValidationResult => {
  */
 export const validateRelation = (relation: string): ValidationResult => {
   const sanitized = sanitizeInput(relation, 50);
+
+  if (sanitized.length > 50) {
+    return {
+      valid: false,
+      error: 'Relation is too long (max 50 characters)',
+    };
+  }
+
+  return {
+    valid: true,
+    value: sanitized,
+  };
+};
+
+/**
+ * Validates a profile field value
+ */
+export const validateProfileField = (value: string): ValidationResult => {
+  const sanitized = sanitizeInput(value, 500);
+
+  if (sanitized.length > 500) {
+    return {
+      valid: false,
+      error: 'Value is too long (max 500 characters)',
+    };
+  }
+
+  return {
+    valid: true,
+    value: sanitized,
+  };
+};
+
+/**
+ * Validates a group title
+ */
+export const validateGroupTitle = (title: string): ValidationResult => {
+  const sanitized = sanitizeInput(title, 100);
+
+  if (sanitized.length === 0) {
+    return {
+      valid: false,
+      error: 'Title cannot be empty',
+    };
+  }
+
+  if (sanitized.length > 100) {
+    return {
+      valid: false,
+      error: 'Title is too long (max 100 characters)',
+    };
+  }
+
+  return {
+    valid: true,
+    value: sanitized,
+  };
+};
