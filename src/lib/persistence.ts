@@ -88,3 +88,49 @@ export const loadGraph = (): GraphData | null => {
     logger.error('Failed to load graph data', error as Error);
     return null;
   }
+};
+
+/**
+ * Clears saved graph data
+ */
+export const clearGraph = (): boolean => {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    logger.info('Graph data cleared from localStorage');
+    return true;
+  } catch (error) {
+    logger.error('Failed to clear graph data', error as Error);
+    return false;
+  }
+};
+
+/**
+ * Checks if there is saved graph data
+ */
+export const hasSavedGraph = (): boolean => {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Debounce utility for auto-saving
+ */
+export const debounce = <T extends (...args: any[]) => any>(
+  func: T,
+  wait: number
+): ((...args: Parameters<T>) => void) => {
+  let timeout: ReturnType<typeof setTimeout> | null = null;
+
+  return (...args: Parameters<T>) => {
+    if (timeout) {
+      clearTimeout(timeout);
+    }
+
+    timeout = setTimeout(() => {
+      func(...args);
+    }, wait);
+  };
+};
