@@ -1574,6 +1574,45 @@
 .wizard-input-grid label span {
   font-size: 0.78rem;
   letter-spacing: 0.08em;
+  color: rgba(226, 232, 240, 0.65);
+  text-transform: uppercase;
+}
+
+.wizard-input-grid label {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.5rem;
+}
+
+.wizard-input-grid label + label {
+  margin-left: 0;
+}
+
+.wizard-input-grid label:last-child {
+  margin-bottom: 0;
+}
+
+.wizard-input-grid input {
+  margin-top: 0.45rem;
+  border: 1px solid rgba(100, 115, 140, 0.55);
+  border-radius: 0.35rem;
+  background: rgba(13, 15, 19, 0.9);
+  padding: 0.65rem 0.85rem;
+  color: var(--textPrimary);
+  font-size: 0.95rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.wizard-input-grid input:focus {
+  outline: none;
+  border-color: #00f5a0;
+  background: rgba(16, 18, 24, 0.95);
+}
+
+.wizard-divider {
+  height: 1px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .node-profile-form {
@@ -1759,32 +1798,41 @@
 
 .btn {
   flex: 1;
-  border-radius: 0.55rem;
-  font-size: 0.9rem;
+  border-radius: 0.35rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  padding: 0.6rem 0.95rem;
+  padding: 0.65rem 0.95rem;
   cursor: pointer;
-  border: 1px solid rgba(60, 65, 75, 0.55);
-  background: rgba(16, 18, 22, 0.75);
-  color: var(--textPrimary);
+  border: 1px solid rgba(82, 88, 104, 0.7);
+  background: rgba(14, 17, 22, 0.95);
+  color: rgba(248, 250, 252, 0.92);
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn:hover {
   color: var(--textPrimary);
-  border-color: var(--accent);
-  background: rgba(62, 207, 142, 0.08);
+  border-color: rgba(0, 245, 160, 0.4);
+  background: rgba(0, 245, 160, 0.08);
 }
 
 .btn-accent {
-  background: #3ecf8e;
-  color: #0e1014;
-  border-color: rgba(62, 207, 142, 0.5);
+  background: #00f5a0;
+  color: #06110d;
+  border-color: rgba(0, 245, 160, 0.7);
 }
 
 .btn-accent:hover {
-  background: #2eb67d;
-  border-color: rgba(62, 207, 142, 0.7);
+  background: #00d891;
+  border-color: rgba(0, 245, 160, 0.85);
+}
+
+.btn:disabled,
+.btn:disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.45;
+  border-color: rgba(148, 163, 184, 0.25);
+  background: rgba(13, 15, 19, 0.9);
+  color: rgba(226, 232, 240, 0.55);
 }
 
 .danger-link {
