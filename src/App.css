@@ -1513,6 +1513,67 @@
 }
 
 .wizard-field-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.08rem 0 0.6rem;
+}
+
+.wizard-field-row span {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.7);
+  flex: 0 0 60px;
+}
+
+.wizard-field-row input {
+  flex: 0 0 160px;
+  border: 1px solid rgba(100, 115, 140, 0.6);
+  border-radius: 0.35rem;
+  background: rgba(13, 15, 19, 0.95);
+  padding: 0.6rem 0.75rem;
+  color: var(--textPrimary);
+  font-size: 0.9rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.wizard-field-row input:focus {
+  outline: none;
+  border-color: #00f5a0;
+  background: rgba(16, 18, 24, 0.98);
+}
+
+.wizard-pane-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.wizard-pane-header p {
+  margin: 0.35rem 0 0;
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 0.9rem;
+}
+
+.wizard-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.5);
+}
+
+.wizard-input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+.wizard-input-grid label span {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
 }
 
 .node-profile-form {
