@@ -247,50 +247,49 @@ export const GroupEditorPanel = ({
           {showDetailsStep ? (
             <ProfileForm
               sections={profileSections}
-              <input
-                value={values.title}
-                onChange={(event) => onTitleChange(event.target.value)}
-                placeholder="Descriptive label"
-                autoFocus={mode === 'create'}
-              />
-            </label>
-            <div className="type-picker">
-              <div className="type-picker-head">
-                <span className="type-picker-label">Group Type</span>
-                <span className="type-picker-value">{groupTypeLabelMap[values.type]}</span>
+              values={profileDraft}
+              onChange={onProfileFieldChange}
+              hint="Document ownership, placement, or policy data for this scope. Everything stays optional."
+            />
+          ) : (
+            <section className="wizard-section">
+              <div className="wizard-pane">
+                <p className="wizard-eyebrow">New Group</p>
+                <label className="wizard-field-row">
+                  <span>Group Name</span>
+                  <input
+                    value={values.title}
+                    onChange={(event) => onTitleChange(event.target.value)}
+                    placeholder="Descriptive label"
+                    autoFocus={mode === 'create'}
+                  />
+                </label>
               </div>
-              {availableCategories.length > 1 && (
-                <div className="type-category-row" role="tablist" aria-label="Group type categories">
-                  {availableCategories.map((category) => (
-                    <button
-                      key={category}
-                      type="button"
-                      role="tab"
-                      aria-selected={groupCategory === category}
-                      className={`type-category${groupCategory === category ? ' selected' : ''}`}
-                      onClick={() => setGroupCategory(category)}
-                    >
-                      {groupTypeCategoryLabels[category]}
-                    </button>
-                  ))}
+              <div className="wizard-divider" />
+              <div className="type-picker type-picker--premium">
+                <div className="type-picker-head">
+                  <div>
+                    <span className="type-picker-label">Group Type</span>
+                    <span className="type-picker-value">{groupTypeLabelMap[values.type]}</span>
+                  </div>
                 </div>
-              )}
-              <div className="type-card-grid">
-                {filteredGroupOptions.map((option) => {
-                  const selected = option.value === values.type;
-                  return (
-                    <button
-                      type="button"
-                      key={option.value}
-                      className={`type-card${selected ? ' selected' : ''}`}
-                      onClick={() => onTypeChange(option.value)}
-                      aria-pressed={selected}
-                    >
-                      <img src={getGroupIcon(option.value)} alt="" aria-hidden="true" className="type-card-icon" />
-                      <div className="type-card-body">
-                        <span className="type-card-title">{option.label}</span>
-                        <span className="type-card-description">{option.description}</span>
-                      </div>
+                {availableCategories.length > 1 && (
+                  <div className="type-category-row" role="tablist" aria-label="Group type categories">
+                    {availableCategories.map((category) => (
+                      <button
+                        key={category}
+                        type="button"
+                        role="tab"
+                        aria-selected={groupCategory === category}
+                        className={`type-category${groupCategory === category ? ' selected' : ''}`}
+                        onClick={() => setGroupCategory(category)}
+                      >
+                        {groupTypeCategoryLabels[category]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div key={groupCategory} className="type-card-grid type-card-grid--animated">
                     </button>
                   );
                 })}
