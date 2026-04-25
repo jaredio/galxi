@@ -290,12 +290,30 @@ export const GroupEditorPanel = ({
                   </div>
                 )}
                 <div key={groupCategory} className="type-card-grid type-card-grid--animated">
-                    </button>
-                  );
-                })}
+                  {filteredGroupOptions.map((option) => {
+                    const selected = option.value === values.type;
+                    return (
+                      <button
+                        type="button"
+                        key={option.value}
+                        className={`type-card${selected ? ' selected' : ''}`}
+                        onClick={() => onTypeChange(option.value)}
+                        aria-pressed={selected}
+                      >
+                        <div className="type-card-icon" aria-hidden="true">
+                          <img src={getGroupIcon(option.value)} alt="" />
+                        </div>
+                        <div className="type-card-body">
+                          <span className="type-card-title">{option.label}</span>
+                          <span className="type-card-description">{option.description}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
         </div>
 
         <footer className="node-editor-footer">
@@ -303,9 +321,31 @@ export const GroupEditorPanel = ({
             <button type="button" className="btn" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-accent">
-              {saveButtonLabel}
-            </button>
+            {isCreateFlow ? (
+              showDetailsStep ? (
+                <>
+                  <button type="button" className="btn" onClick={() => setCreateStep('basics')}>
+                    Back
+                  </button>
+                  <button type="submit" className="btn btn-accent">
+                    {saveButtonLabel}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-accent"
+                  onClick={() => setCreateStep('details')}
+                  disabled={!canProceedToDetails}
+                >
+                  Continue
+                </button>
+              )
+            ) : (
+              <button type="submit" className="btn btn-accent">
+                {saveButtonLabel}
+              </button>
+            )}
           </div>
           {mode === 'edit' && onDelete && (
             <button type="button" className="danger-link" onClick={onDelete}>
