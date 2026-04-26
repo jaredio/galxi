@@ -1,5 +1,5 @@
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, PointerEvent as ReactPointerEvent } from 'react';
 
 import { CloseIcon, EditIcon, TrashIcon } from './icons';
@@ -9,7 +9,8 @@ import { getNodeIcon } from '../constants/nodeIcons';
 import type { NodeType } from '../types/graph';
 import type { NodeTypeCategory, NodeTypeOption } from '../constants/nodeOptions';
 import { nodeTypeCategoryLabels, nodeTypeCategoryOrder } from '../constants/nodeOptions';
-import type { ResourceProfileData } from '../types/profile';
+import type { ProfileFormSection, ResourceProfileData } from '../types/profile';
+import { ProfileForm } from './ProfileForm';
 
 export type NodeFormMode = 'create' | 'edit';
 
@@ -26,12 +27,6 @@ export type NodeConnection = {
   relation: string;
 };
 
-type NodeProfileSection = {
-  id: string;
-  title: string;
-  fields: Array<{ id: string; label: string; key: string }>;
-};
-
 type NodeEditorPanelProps = {
   mode: NodeFormMode;
   values: NodeFormValues;
@@ -43,7 +38,7 @@ type NodeEditorPanelProps = {
   onDeleteNode: () => void;
   nodeTypeOptions: NodeTypeOption[];
   profileDraft: ResourceProfileData;
-  profileSections: NodeProfileSection[];
+  profileSections: ProfileFormSection[];
   onProfileFieldChange: (fieldKey: string, value: string) => void;
   connections: NodeConnection[];
   onConnectionRelationChange: (key: string, relation: string) => void;
@@ -84,35 +79,6 @@ const resizeHandles: Array<{ key: ResizeHandle; className: string; cursor: strin
     cursor: 'nwse-resize',
   },
 ];
-
-type NodeProfileFormProps = {
-  sections: NodeProfileSection[];
-  values: ResourceProfileData;
-  onChange: (fieldKey: string, value: string) => void;
-};
-
-const NodeProfileForm = memo(({ sections, values, onChange }: NodeProfileFormProps) => (
-  <div className="node-profile-form">
-    {sections.map((section) => (
-      <section key={section.id} className="node-profile-section">
-        <p className="node-profile-section-title">{section.title}</p>
-        <div className="node-profile-field-grid">
-          {section.fields.map((field) => (
-            <label key={field.key}>
-              <span>{field.label}</span>
-              <input
-                value={values[field.key] ?? ''}
-                onChange={(event) => onChange(field.key, event.target.value)}
-                placeholder="Optional"
-              />
-            </label>
-          ))}
-        </div>
-      </section>
-    ))}
-  </div>
-));
-
 export const NodeEditorPanel = ({
   mode,
   values,
@@ -294,20 +260,18 @@ export const NodeEditorPanel = ({
   const nodeTypeLabel = useMemo(() => nodeTypeLabelMap[nodeType] ?? nodeType, [nodeType]);
   const totalConnections = connections.length;
   const connectionsTabDisabled = mode === 'create';
+  const panelClassName = `node-editor${mode === 'create' ? ' is-create' : ''}${isExpanded ? ' is-expanded' : ''}`;
+  const panelStyle = {
+    left: position.x,
+    top: position.y,
+    width: size.width,
+    height: size.height,
+  };
+  const headerTitle = mode === 'create' ? 'New Node' : values.label || 'Edit Node';
+  const headerSubtitle = mode === 'create' ? 'Create node' : nodeTypeLabel;
 
   return (
-    <aside
-      className={`node-editor${mode === 'create' ? ' is-create' : ''}${isExpanded ? ' is-expanded' : ''}`}
-      role="dialog"
-      aria-modal="false"
-      tabIndex={-1}
-      style={{
-        left: position.x,
-        top: position.y,
-        width: size.width,
-        height: size.height,
-      }}
-    >
+    <aside className={panelClassName} role="dialog" aria-modal="false" tabIndex={-1} style={panelStyle}>
       <header
         className="node-editor-header"
         onPointerDown={handleHeaderPointerDown}
@@ -321,7 +285,7 @@ export const NodeEditorPanel = ({
             <img src={nodeIcon} alt="" />
           </span>
           <div className="node-editor-title-text">
-            <h2>{values.label || 'Untitled Node'}</h2>
+            <h2>{headerTitle}</h2>
             <span className="node-editor-eyebrow">
               {mode === 'create' ? 'Create node' : nodeTypeLabel}
             </span>
