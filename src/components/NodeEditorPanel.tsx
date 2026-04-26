@@ -286,63 +286,71 @@ export const NodeEditorPanel = ({
           </span>
           <div className="node-editor-title-text">
             <h2>{headerTitle}</h2>
-            <span className="node-editor-eyebrow">
-              {mode === 'create' ? 'Create node' : nodeTypeLabel}
-            </span>
+            <span className="node-editor-eyebrow">{headerSubtitle}</span>
           </div>
         </div>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Close node editor">
+        <button type="button" className="icon-button icon-button--plain" onClick={onClose} aria-label="Close">
           <CloseIcon />
         </button>
       </header>
 
       <form className="node-editor-form" onSubmit={onSubmit}>
-        <div className="node-editor-tabs" role="tablist">
-          <button
-            type="button"
-            className={`node-editor-tab${activeTab === 'info' ? ' active' : ''}`}
-            role="tab"
-            aria-selected={activeTab === 'info'}
-            onClick={() => setActiveTab('info')}
-          >
-            Info
-          </button>
-          <button
-            type="button"
-            className={`node-editor-tab${activeTab === 'connections' ? ' active' : ''}`}
-            role="tab"
-            aria-selected={activeTab === 'connections'}
-            onClick={() => setActiveTab('connections')}
-            disabled={connectionsTabDisabled}
-          >
-            Connections
-            <span className="node-editor-tab-count">{totalConnections}</span>
-          </button>
-        </div>
+        {!isCreateFlow && (
+          <div className="node-editor-tabs" role="tablist">
+            <button
+              type="button"
+              className={`node-editor-tab${activeTab === 'info' ? ' active' : ''}`}
+              role="tab"
+              aria-selected={activeTab === 'info'}
+              onClick={() => setActiveTab('info')}
+            >
+              Info
+            </button>
+            <button
+              type="button"
+              className={`node-editor-tab${activeTab === 'connections' ? ' active' : ''}`}
+              role="tab"
+              aria-selected={activeTab === 'connections'}
+              onClick={() => setActiveTab('connections')}
+              disabled={connectionsTabDisabled}
+            >
+              Connections
+              <span className="node-editor-tab-count">{totalConnections}</span>
+            </button>
+          </div>
+        )}
 
         <div className="node-editor-body">
           {activeTab === 'info' && (
             <div className="node-editor-section-stack">
               {showDetailsStep ? (
-                <>
-                  <p className="node-profile-hint">All fields are optional. You can edit them later.</p>
-                  <NodeProfileForm sections={profileSections} values={profileDraft} onChange={onProfileFieldChange} />
-                </>
+                <ProfileForm
+                  sections={profileSections}
+                  values={profileDraft}
+                  onChange={onProfileFieldChange}
+                  hint="All profile fields are optional. Populate only what you have on hand."
+                />
               ) : (
-                <section className="node-editor-section">
-                  <label>
-                    <span>Label</span>
-                    <input
-                      value={values.label}
-                      onChange={(event) => onLabelChange(event.target.value)}
-                      placeholder="Enter node name"
-                      autoFocus={mode === 'create'}
-                    />
-                  </label>
-                  <div className="type-picker">
+                <section className="wizard-section">
+                  <div className="wizard-pane">
+                    <p className="wizard-eyebrow">New Node</p>
+                    <label className="wizard-field-row">
+                      <span>Label</span>
+                      <input
+                        value={values.label}
+                        onChange={(event) => onLabelChange(event.target.value)}
+                        placeholder="Enter node name"
+                        autoFocus={mode === 'create'}
+                      />
+                    </label>
+                  </div>
+                  <div className="wizard-divider" />
+                  <div className="type-picker type-picker--premium">
                     <div className="type-picker-head">
-                      <span className="type-picker-label">Type</span>
-                      <span className="type-picker-value">{nodeTypeLabelMap[values.type]}</span>
+                      <div>
+                        <span className="type-picker-label">Resource type</span>
+                        <span className="type-picker-value">{nodeTypeLabelMap[values.type]}</span>
+                      </div>
                     </div>
                     <div className="type-category-row" role="tablist" aria-label="Node type categories">
                       {availableCategories.map((category) => (
@@ -358,9 +366,9 @@ export const NodeEditorPanel = ({
                         </button>
                       ))}
                     </div>
-                    <div className="type-card-grid">
+                    <div key={typeCategory} className="type-card-grid type-card-grid--animated">
                       {filteredNodeTypeOptions.length === 0 ? (
-                        <p className="type-card-empty">No node types in this category yet.</p>
+                        <p className="type-card-empty">Nothing in this catalog yet.</p>
                       ) : (
                         filteredNodeTypeOptions.map((option) => {
                           const selected = option.value === values.type;
@@ -372,12 +380,9 @@ export const NodeEditorPanel = ({
                               onClick={() => onTypeChange(option.value)}
                               aria-pressed={selected}
                             >
-                              <img
-                                src={getNodeIcon(option.value)}
-                                alt=""
-                                aria-hidden="true"
-                                className="type-card-icon"
-                              />
+                              <div className="type-card-icon" aria-hidden="true">
+                                <img src={getNodeIcon(option.value)} alt="" />
+                              </div>
                               <div className="type-card-body">
                                 <span className="type-card-title">{option.label}</span>
                                 <span className="type-card-description">{option.description}</span>
