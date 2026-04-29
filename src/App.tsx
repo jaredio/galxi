@@ -47,11 +47,22 @@ import {
   getNodeProfileSchema,
   mergeProfileWithSchema,
 } from './schemas/resources';
+import { debounce, loadGraph, saveGraph } from './lib/persistence';
+import { logger } from './lib/logger';
+import {
+  sanitizeInput,
+  validateGroupTitle,
+  validateLabel,
+  validateProfileField,
+  validateRelation,
+} from './lib/validation';
 import type {
   CanvasGroup,
   GroupLink,
   GroupPositionMap,
   GroupType,
+  NetworkLink,
+  NetworkNode,
   NodePositionMap,
   NodeType,
   SimulationLink,
@@ -249,6 +260,14 @@ const createGroupId = () =>
     ? globalThis.crypto.randomUUID()
     : `group-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
+const formatTimestamp = (value: string) => {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return value;
+  }
+  return parsed.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+};
+
 const App = () => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomTransformRef = useRef<ZoomTransform>(d3.zoomIdentity);
@@ -264,6 +283,7 @@ const App = () => {
   const setLinks = useGraphStore((state) => state.setLinks);
   const setGroupLinks = useGraphStore((state) => state.setGroupLinks);
   const setGroups = useGraphStore((state) => state.setGroups);
+  const replaceGraph = useGraphStore((state) => state.replaceGraph);
   const [activeTab, setActiveTab] = useState<TabId>('canvas');
   const isCanvasView = activeTab === 'canvas';
   const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
@@ -322,9 +342,24 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
     relation: string;
   } | null>(null);
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const [persistenceReady, setPersistenceReady] = useState(false);
   const [profileWindows, setProfileWindows] = useState<ProfileWindowState[]>([]);
   const profileSpawnIndexRef = useRef(0);
   const profileZIndexRef = useRef(60);
+  const autosaveCallbackRef = useRef<
+    | null
+    | ((
+        payload: {
+          nodes: NetworkNode[];
+          links: NetworkLink[];
+          groups: CanvasGroup[];
+          groupLinks: GroupLink[];
+          nodePositions: NodePositionMap;
+          groupPositions: GroupPositionMap;
+        }
+      ) => void)
+  >(null);
+  const autosaveErrorRef = useRef(false);
   const [groupDraft, setGroupDraft] = useState<CanvasGroup | null>(null);
   const [connectionBuilderMode, setConnectionBuilderMode] = useState(false);
   const profileContext = useMemo(
@@ -612,6 +647,37 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   const showUtilityToast = useCallback((message: string) => {
     setUtilityToast({ id: Date.now(), message });
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      setPersistenceReady(true);
+      return;
+    }
+    const restored = loadGraph();
+    if (restored) {
+      replaceGraph(restored);
+      nodePositionsRef.current = restored.nodePositions ?? {};
+      groupPositionsRef.current = restored.groupPositions ?? {};
+      setWelcomeDismissed(true);
+      logger.info('Restored graph session from persistence', {
+        nodes: restored.nodes.length,
+        links: restored.links.length,
+        groups: restored.groups.length,
+        restoredAt: restored.timestamp,
+      });
+      showUtilityToast(`Restored session from ${formatTimestamp(restored.timestamp)}.`);
+    }
+    setPersistenceReady(true);
+  }, [replaceGraph, showUtilityToast]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    autosaveCallbackRef.current = debounce((payload) => {
+      const success = saveGraph(payload);
+      if (!success) {
+        if (!autosaveErrorRef.current) {
 
   const handleNodeHover = useCallback((nodeId: string | null) => {
     setHoveredNodeId(nodeId);
