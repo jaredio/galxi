@@ -678,6 +678,34 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
       const success = saveGraph(payload);
       if (!success) {
         if (!autosaveErrorRef.current) {
+          autosaveErrorRef.current = true;
+          showUtilityToast('Autosave failed. Check console logs.');
+        }
+        return;
+      }
+      if (autosaveErrorRef.current) {
+        autosaveErrorRef.current = false;
+        showUtilityToast('Autosave recovered.');
+      }
+    }, 1200);
+    return () => {
+      autosaveCallbackRef.current = null;
+    };
+  }, [showUtilityToast]);
+
+  useEffect(() => {
+    if (!persistenceReady || !autosaveCallbackRef.current) {
+      return;
+    }
+    autosaveCallbackRef.current({
+      nodes,
+      links,
+      groups,
+      groupLinks,
+      nodePositions: { ...nodePositionsRef.current },
+      groupPositions: { ...groupPositionsRef.current },
+    });
+  }, [persistenceReady, nodes, links, groups, groupLinks]);
 
   const handleNodeHover = useCallback((nodeId: string | null) => {
     setHoveredNodeId(nodeId);
@@ -1039,7 +1067,8 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   );
 
   const handleLabelChange = useCallback((value: string) => {
-    setFormValues((prev) => ({ ...prev, label: value }));
+    const sanitized = sanitizeInput(value, 100);
+    setFormValues((prev) => ({ ...prev, label: sanitized }));
   }, []);
 
   const handleTypeChange = useCallback(
@@ -1051,11 +1080,16 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   );
 
   const handleNodeProfileFieldChange = useCallback((fieldKey: string, value: string) => {
+    const result = validateProfileField(value);
+    if (!result.valid) {
+      return;
+    }
+    const nextValue = result.value ?? '';
     setNodeProfileDraft((prev) => {
-      if (prev[fieldKey] === value) {
+      if (prev[fieldKey] === nextValue) {
         return prev;
       }
-      return { ...prev, [fieldKey]: value };
+      return { ...prev, [fieldKey]: nextValue };
     });
   }, []);
 
@@ -1086,8 +1120,10 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
 
   const handleConnectionRelationChange = useCallback(
     (key: string, relation: string) => {
+      const result = validateRelation(relation);
+      const value = result.value ?? '';
       setLinks((prev) =>
-        prev.map((link) => (makeLinkKey(link) === key ? { ...link, relation } : link))
+        prev.map((link) => (makeLinkKey(link) === key ? { ...link, relation: value } : link))
       );
     },
     [setLinks]
@@ -1161,6 +1197,32 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
     setContextMenu,
     closeProfileWindowsByResource,
   ]);
+
+  const requestNodeRemoval = useCallback(
+    (nodeId: string) => {
+      const target = nodes.find((node) => node.id === nodeId);
+      const label = target?.label?.trim().length ? target!.label : 'this node';
+      if (!window.confirm(`Delete ${label} and all associated connections?`)) {
+        return false;
+      }
+      removeNodeById(nodeId);
+      return true;
+    },
+    [nodes, removeNodeById]
+  );
+
+  const requestGroupRemoval = useCallback(
+    (groupId: string) => {
+      const target = groups.find((group) => group.id === groupId);
+      const label = target?.title?.trim().length ? target!.title : 'this group';
+      if (
+        !window.confirm(`Delete ${label} along with nested links, connections, and placement info?`)
+      ) {
+        return false;
+      }
+      removeGroupById(groupId);
+      return true;
+    },
 
   const handleGroupHover = useCallback((groupId: string | null) => {
     setHoveredGroupId(groupId);
