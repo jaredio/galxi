@@ -1223,6 +1223,8 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
       removeGroupById(groupId);
       return true;
     },
+    [groups, removeGroupById]
+  );
 
   const handleGroupHover = useCallback((groupId: string | null) => {
     setHoveredGroupId(groupId);
@@ -1631,7 +1633,8 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   );
 
   const handleGroupTitleChange = useCallback((value: string) => {
-    setGroupFormValues((prev) => ({ ...prev, title: value }));
+    const sanitized = sanitizeInput(value, 100);
+    setGroupFormValues((prev) => ({ ...prev, title: sanitized }));
   }, []);
 
   const handleGroupTypeChange = useCallback((value: GroupType) => {
@@ -1640,11 +1643,16 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   }, []);
 
   const handleGroupProfileFieldChange = useCallback((fieldKey: string, value: string) => {
+    const result = validateProfileField(value);
+    if (!result.valid) {
+      return;
+    }
+    const nextValue = result.value ?? '';
     setGroupProfileDraft((prev) => {
-      if (prev[fieldKey] === value) {
+      if (prev[fieldKey] === nextValue) {
         return prev;
       }
-      return { ...prev, [fieldKey]: value };
+      return { ...prev, [fieldKey]: nextValue };
     });
   }, []);
 
@@ -1797,7 +1805,9 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   );
 
   const handleConnectionFormRelationChange = useCallback((value: string) => {
-    setConnectionForm((current) => (current ? { ...current, relation: value } : current));
+    const result = validateRelation(value);
+    const nextValue = result.value ?? '';
+    setConnectionForm((current) => (current ? { ...current, relation: nextValue } : current));
   }, []);
 
   const handleConnectionFormClose = useCallback(() => {
@@ -1842,6 +1852,16 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      const activeElement = document.activeElement as HTMLElement | null;
+      const isEditableElement =
+        !!activeElement &&
+        (activeElement.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeElement.tagName) ||
+          activeElement.getAttribute('role') === 'textbox');
+      const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
+      if (isEditableElement && !(event.key === 'Escape' && !hasModifier && !event.shiftKey)) {
+        return;
+      }
       if (event.key === 'Escape') {
         setConnectionDraft(null);
         setConnectionBuilderMode(false);
@@ -1897,7 +1917,13 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
 
       if (event.key === 'Delete' && activeNodeId) {
         event.preventDefault();
-        removeNodeById(activeNodeId);
+        requestNodeRemoval(activeNodeId);
+        return;
+      }
+
+      if (event.key === 'Delete' && selectedGroupId) {
+        event.preventDefault();
+        requestGroupRemoval(selectedGroupId);
         return;
       }
 
@@ -1948,7 +1974,9 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
     nodes,
     removeConnectionByKey,
     removeGroupConnectionByKey,
-    removeNodeById,
+    requestNodeRemoval,
+    requestGroupRemoval,
+    selectedGroupId,
     profileWindows.length,
     closeTopProfileWindow,
   ]);
@@ -1999,9 +2027,13 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
       if (!nodeForm) {
         return;
       }
-
-      const label = formValues.label.trim() || 'Untitled Node';
-      const group = formValues.group.trim();
+      const labelResult = validateLabel(formValues.label);
+      if (!labelResult.valid || !labelResult.value) {
+        showUtilityToast(labelResult.error ?? 'Enter a node name to continue.');
+        return;
+      }
+      const label = labelResult.value;
+      const group = sanitizeInput(formValues.group, 100);
 
       if (nodeForm.mode === 'create') {
         const newId = createNodeId();
@@ -2044,7 +2076,7 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
       setNodeForm(null);
       setNodeProfileDraft(createDefaultNodeProfile('vm'));
     },
-    [formValues, nodeForm, nodeProfileDraft]
+    [formValues, nodeForm, nodeProfileDraft, showUtilityToast]
   );
 
   const handleNodeFormClose = useCallback(() => {
@@ -2058,9 +2090,14 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
       if (!groupForm) {
         return;
       }
-      const title = groupFormValues.title.trim() || 'Untitled Group';
-       const schema = getGroupProfileSchema(groupFormValues.type);
-       const mergedProfile = mergeProfileWithSchema(schema, groupProfileDraft);
+      const titleResult = validateGroupTitle(groupFormValues.title);
+      if (!titleResult.valid || !titleResult.value) {
+        showUtilityToast(titleResult.error ?? 'Enter a group name to continue.');
+        return;
+      }
+      const title = titleResult.value;
+      const schema = getGroupProfileSchema(groupFormValues.type);
+      const mergedProfile = mergeProfileWithSchema(schema, groupProfileDraft);
       if (groupForm.mode === 'create') {
         if (!groupDraft || groupDraft.id !== groupForm.groupId) {
           return;
@@ -2086,7 +2123,7 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
       setGroupForm(null);
       setGroupProfileDraft(createDefaultGroupProfile('virtualNetwork'));
     },
-    [groupForm, groupFormValues, updateGroupById, groupDraft, setGroups, groupProfileDraft]
+    [groupForm, groupFormValues, updateGroupById, groupDraft, setGroups, groupProfileDraft, showUtilityToast]
   );
 
   const handleGroupFormClose = useCallback(() => {
@@ -2101,8 +2138,8 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
     if (!groupForm) {
       return;
     }
-    removeGroupById(groupForm.groupId);
-  }, [groupForm, removeGroupById]);
+    requestGroupRemoval(groupForm.groupId);
+  }, [groupForm, requestGroupRemoval]);
 
   const nodeEditorConnections = useMemo<NodeConnection[]>(() => {
     if (!nodeForm || nodeForm.mode !== 'edit') {
@@ -2281,8 +2318,9 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   }, [resetZoom]);
 
   const handleEmptyStateCreate = useCallback(() => {
+    handleSidebarCreateNode();
     setWelcomeDismissed(true);
-  }, []);
+  }, [handleSidebarCreateNode]);
 
   const contextMenuItems = useMemo(() => {
     if (!contextMenu) {
@@ -2392,7 +2430,7 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
           label: 'Delete group',
           icon: <TrashIcon />,
           tone: 'danger' as const,
-          onSelect: () => removeGroupById(contextMenu.groupId),
+          onSelect: () => requestGroupRemoval(contextMenu.groupId),
         },
       ];
     }
@@ -2410,14 +2448,14 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
         icon: <EditIcon />,
         onSelect: () => openNodeEditorById(contextMenu.nodeId),
       },
-      {
-        id: 'delete-node',
-        label: 'Delete node',
-        icon: <TrashIcon />,
-        tone: 'danger' as const,
-        onSelect: () => removeNodeById(contextMenu.nodeId),
-      },
-    ];
+        {
+          id: 'delete-node',
+          label: 'Delete node',
+          icon: <TrashIcon />,
+          tone: 'danger' as const,
+          onSelect: () => requestNodeRemoval(contextMenu.nodeId),
+        },
+      ];
   }, [
     contextMenu,
     handleContextMenuAddNode,
@@ -2425,9 +2463,9 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
     openNodeEditorById,
     removeConnectionByKey,
     removeGroupConnectionByKey,
-    removeNodeById,
+    requestNodeRemoval,
     openGroupEditor,
-    removeGroupById,
+    requestGroupRemoval,
     links,
     groupLinks,
     openProfileWindow,
@@ -2563,7 +2601,7 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
               onSubmit={handleNodeFormSubmit}
               onDeleteNode={() => {
                 if (nodeForm.mode === 'edit') {
-                  removeNodeById(nodeForm.nodeId);
+                  requestNodeRemoval(nodeForm.nodeId);
                 }
               }}
               nodeTypeOptions={nodeTypeOptions}
