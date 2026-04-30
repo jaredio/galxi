@@ -9,6 +9,7 @@ import { groupTypeLabelMap } from '../constants/groupLabels';
 import type { GroupType } from '../types/graph';
 import type { ProfileFormSection, ResourceProfileData } from '../types/profile';
 import { ProfileForm } from './ProfileForm';
+import { sanitizeInput, validateGroupTitle } from '../lib/validation';
 
 type ResizeHandle =
   | 'top'
@@ -93,7 +94,15 @@ export const GroupEditorPanel = ({
   const isCreateFlow = mode === 'create';
   const [createStep, setCreateStep] = useState<'basics' | 'details'>('basics');
   const showDetailsStep = isCreateFlow && createStep === 'details';
-  const canProceedToDetails = values.title.trim().length > 0;
+  const titleValidation = useMemo(() => validateGroupTitle(values.title), [values.title]);
+  const titleError = titleValidation.valid ? null : titleValidation.error;
+  const titleErrorId = 'group-title-error';
+  const canProceedToDetails = titleValidation.valid;
+  const submitDisabled = !titleValidation.valid;
+  const filteredGroupOptions = useMemo(
+    () => groupTypeOptions.filter((option) => option.category === groupCategory),
+    [groupCategory]
+  );
 
   useEffect(() => {
     setGroupCategory(resolveCategory(values.type));
@@ -104,9 +113,52 @@ export const GroupEditorPanel = ({
     }
   }, [mode, values.type]);
 
-  const filteredGroupOptions = useMemo(
-    () => groupTypeOptions.filter((option) => option.category === groupCategory),
-    [groupCategory]
+  const renderBasicsSection = useCallback(
+    (eyebrow: string, placeholder: string, autoFocus = false) => (
+      <section className="wizard-section">
+        <div className="wizard-pane">
+          <p className="wizard-eyebrow">{eyebrow}</p>
+          <label className="wizard-field-row">
+            <span>Group Name</span>
+            <input
+              value={values.title}
+              onChange={(event) => onTitleChange(sanitizeInput(event.target.value, 100))}
+              placeholder={placeholder}
+              autoFocus={autoFocus}
+              maxLength={100}
+              aria-invalid={!titleValidation.valid}
+              aria-describedby={titleError ? titleErrorId : undefined}
+            />
+          </label>
+          {titleError && (
+            <p className="wizard-field-error" id={titleErrorId} role="alert">
+              {titleError}
+            </p>
+          )}
+        </div>
+        <div className="wizard-divider" />
+        <div className="type-picker type-picker--premium">
+          <div className="type-picker-head">
+            <div>
+              <span className="type-picker-label">Group Type</span>
+              <span className="type-picker-value">{groupTypeLabelMap[values.type]}</span>
+            </div>
+          </div>
+          {availableCategories.length > 1 && (
+            <div className="type-category-row" role="tablist" aria-label="Group type categories">
+              {availableCategories.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={groupCategory === category}
+                  className={`type-category${groupCategory === category ? ' selected' : ''}`}
+                  onClick={() => setGroupCategory(category)}
+                >
+                  {groupTypeCategoryLabels[category]}
+                </button>
+              ))}
+            </div>
   );
 
   const stopTrackingPointer = useCallback(() => {
