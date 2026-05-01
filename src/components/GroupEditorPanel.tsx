@@ -159,6 +159,46 @@ export const GroupEditorPanel = ({
                 </button>
               ))}
             </div>
+          )}
+          <div key={groupCategory} className="type-card-grid type-card-grid--animated">
+            {filteredGroupOptions.map((option) => {
+              const selected = option.value === values.type;
+              return (
+                <button
+                  type="button"
+                  key={option.value}
+                  className={`type-card${selected ? ' selected' : ''}`}
+                  onClick={() => onTypeChange(option.value)}
+                  aria-pressed={selected}
+                >
+                  <div className="type-card-icon" aria-hidden="true">
+                    <img src={getGroupIcon(option.value)} alt="" />
+                  </div>
+                  <div className="type-card-body">
+                    <span className="type-card-title">{option.label}</span>
+                    <span className="type-card-description">{option.description}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    ),
+    [
+      availableCategories,
+      filteredGroupOptions,
+      groupCategory,
+      groupTypeCategoryLabels,
+      groupTypeLabelMap,
+      onTitleChange,
+      onTypeChange,
+      setGroupCategory,
+      titleError,
+      titleValidation.valid,
+      values.title,
+      values.type,
+    ]
   );
 
   const stopTrackingPointer = useCallback(() => {
@@ -296,20 +336,24 @@ export const GroupEditorPanel = ({
 
       <form className="node-editor-form" onSubmit={handleSubmit}>
         <div className="node-editor-body group-editor-body">
-          {showDetailsStep ? (
-            <ProfileForm
-              sections={profileSections}
-              values={profileDraft}
-              onChange={onProfileFieldChange}
-              hint="Document ownership, placement, or policy data for this scope. Everything stays optional."
-            />
+          {isCreateFlow ? (
+            showDetailsStep ? (
+              <ProfileForm
+                sections={profileSections}
+                values={profileDraft}
+                onChange={onProfileFieldChange}
+                hint="Document ownership, placement, or policy data for this scope. Everything stays optional."
+              />
+            ) : (
+              renderBasicsSection('New Group', 'Descriptive label', mode === 'create')
+            )
           ) : (
-            <section className="wizard-section">
-              <div className="wizard-pane">
-                <p className="wizard-eyebrow">New Group</p>
-                <label className="wizard-field-row">
-                  <span>Group Name</span>
-                  <input
+            <>
+              {renderBasicsSection('Group Basics', 'Descriptive label')}
+              <ProfileForm
+                sections={profileSections}
+                values={profileDraft}
+                onChange={onProfileFieldChange}
                     value={values.title}
                     onChange={(event) => onTitleChange(event.target.value)}
                     placeholder="Descriptive label"
