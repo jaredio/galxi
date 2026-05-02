@@ -11,6 +11,7 @@ import type { NodeTypeCategory, NodeTypeOption } from '../constants/nodeOptions'
 import { nodeTypeCategoryLabels, nodeTypeCategoryOrder } from '../constants/nodeOptions';
 import type { ProfileFormSection, ResourceProfileData } from '../types/profile';
 import { ProfileForm } from './ProfileForm';
+import { sanitizeInput, validateLabel } from '../lib/validation';
 
 export type NodeFormMode = 'create' | 'edit';
 
@@ -175,10 +176,66 @@ export const NodeEditorPanel = ({
 
   const isCreateFlow = mode === 'create';
   const showDetailsStep = isCreateFlow && createStep === 'details';
-  const canProceedToDetails = values.label.trim().length > 0;
+  const labelValidation = useMemo(() => validateLabel(values.label), [values.label]);
+  const labelError = labelValidation.valid ? null : labelValidation.error;
+  const labelErrorId = 'node-label-error';
+  const canProceedToDetails = labelValidation.valid;
+  const submitDisabled = !labelValidation.valid;
   const filteredNodeTypeOptions = useMemo(
     () => nodeTypeOptions.filter((option) => option.category === typeCategory),
     [nodeTypeOptions, typeCategory]
+  );
+
+  const renderBasicsSection = useCallback(
+    (eyebrow: string, placeholder: string, autoFocus = false) => (
+      <section className="wizard-section">
+        <div className="wizard-pane">
+          <p className="wizard-eyebrow">{eyebrow}</p>
+          <label className="wizard-field-row">
+            <span>Label</span>
+            <input
+              value={values.label}
+              onChange={(event) => onLabelChange(sanitizeInput(event.target.value, 100))}
+              placeholder={placeholder}
+              autoFocus={autoFocus}
+              maxLength={100}
+              aria-invalid={!labelValidation.valid}
+              aria-describedby={labelError ? labelErrorId : undefined}
+            />
+          </label>
+          {labelError && (
+            <p className="wizard-field-error" id={labelErrorId} role="alert">
+              {labelError}
+            </p>
+          )}
+        </div>
+        <div className="wizard-divider" />
+        <div className="type-picker type-picker--premium">
+          <div className="type-picker-head">
+            <div>
+              <span className="type-picker-label">Resource type</span>
+              <span className="type-picker-value">{nodeTypeLabelMap[values.type]}</span>
+            </div>
+          </div>
+          <div className="type-category-row" role="tablist" aria-label="Node type categories">
+            {availableCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={typeCategory === category}
+                className={`type-category${typeCategory === category ? ' selected' : ''}`}
+                onClick={() => setTypeCategory(category)}
+              >
+                {nodeTypeCategoryLabels[category]}
+              </button>
+            ))}
+          </div>
+          <div key={typeCategory} className="type-card-grid type-card-grid--animated">
+            {filteredNodeTypeOptions.length === 0 ? (
+              <p className="type-card-empty">Nothing in this catalog yet.</p>
+            ) : (
+              filteredNodeTypeOptions.map((option) => {
   );
 
   const handleHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
