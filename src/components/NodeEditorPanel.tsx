@@ -236,6 +236,44 @@ export const NodeEditorPanel = ({
               <p className="type-card-empty">Nothing in this catalog yet.</p>
             ) : (
               filteredNodeTypeOptions.map((option) => {
+                const selected = option.value === values.type;
+                return (
+                  <button
+                    type="button"
+                    key={option.value}
+                    className={`type-card${selected ? ' selected' : ''}`}
+                    onClick={() => onTypeChange(option.value)}
+                    aria-pressed={selected}
+                  >
+                    <div className="type-card-icon" aria-hidden="true">
+                      <img src={getNodeIcon(option.value)} alt="" />
+                    </div>
+                    <div className="type-card-body">
+                      <span className="type-card-title">{option.label}</span>
+                      <span className="type-card-description">{option.description}</span>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </section>
+    ),
+    [
+      availableCategories,
+      filteredNodeTypeOptions,
+      labelError,
+      labelValidation.valid,
+      nodeTypeCategoryLabels,
+      nodeTypeLabelMap,
+      onLabelChange,
+      onTypeChange,
+      setTypeCategory,
+      typeCategory,
+      values.label,
+      values.type,
+    ]
   );
 
   const handleHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -380,23 +418,27 @@ export const NodeEditorPanel = ({
         <div className="node-editor-body">
           {activeTab === 'info' && (
             <div className="node-editor-section-stack">
-              {showDetailsStep ? (
-                <ProfileForm
-                  sections={profileSections}
-                  values={profileDraft}
-                  onChange={onProfileFieldChange}
-                  hint="All profile fields are optional. Populate only what you have on hand."
-                />
+              {isCreateFlow ? (
+                showDetailsStep ? (
+                  <ProfileForm
+                    sections={profileSections}
+                    values={profileDraft}
+                    onChange={onProfileFieldChange}
+                    hint="All profile fields are optional. Populate only what you have on hand."
+                  />
+                ) : (
+                  renderBasicsSection('New Node', 'Enter node name', mode === 'create')
+                )
               ) : (
-                <section className="wizard-section">
-                  <div className="wizard-pane">
-                    <p className="wizard-eyebrow">New Node</p>
-                    <label className="wizard-field-row">
-                      <span>Label</span>
-                      <input
-                        value={values.label}
-                        onChange={(event) => onLabelChange(event.target.value)}
-                        placeholder="Enter node name"
+                <>
+                  {renderBasicsSection('Node Basics', 'Node name')}
+                  <ProfileForm
+                    sections={profileSections}
+                    values={profileDraft}
+                    onChange={onProfileFieldChange}
+                    hint="Update ownership, placement, or policy metadata for this resource."
+                  />
+                </>
                         autoFocus={mode === 'create'}
                       />
                     </label>
