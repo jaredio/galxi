@@ -439,60 +439,6 @@ export const NodeEditorPanel = ({
                     hint="Update ownership, placement, or policy metadata for this resource."
                   />
                 </>
-                        autoFocus={mode === 'create'}
-                      />
-                    </label>
-                  </div>
-                  <div className="wizard-divider" />
-                  <div className="type-picker type-picker--premium">
-                    <div className="type-picker-head">
-                      <div>
-                        <span className="type-picker-label">Resource type</span>
-                        <span className="type-picker-value">{nodeTypeLabelMap[values.type]}</span>
-                      </div>
-                    </div>
-                    <div className="type-category-row" role="tablist" aria-label="Node type categories">
-                      {availableCategories.map((category) => (
-                        <button
-                          key={category}
-                          type="button"
-                          role="tab"
-                          aria-selected={typeCategory === category}
-                          className={`type-category${typeCategory === category ? ' selected' : ''}`}
-                          onClick={() => setTypeCategory(category)}
-                        >
-                          {nodeTypeCategoryLabels[category]}
-                        </button>
-                      ))}
-                    </div>
-                    <div key={typeCategory} className="type-card-grid type-card-grid--animated">
-                      {filteredNodeTypeOptions.length === 0 ? (
-                        <p className="type-card-empty">Nothing in this catalog yet.</p>
-                      ) : (
-                        filteredNodeTypeOptions.map((option) => {
-                          const selected = option.value === values.type;
-                          return (
-                            <button
-                              type="button"
-                              key={option.value}
-                              className={`type-card${selected ? ' selected' : ''}`}
-                              onClick={() => onTypeChange(option.value)}
-                              aria-pressed={selected}
-                            >
-                              <div className="type-card-icon" aria-hidden="true">
-                                <img src={getNodeIcon(option.value)} alt="" />
-                              </div>
-                              <div className="type-card-body">
-                                <span className="type-card-title">{option.label}</span>
-                                <span className="type-card-description">{option.description}</span>
-                              </div>
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-                </section>
               )}
             </div>
           )}
@@ -522,6 +468,7 @@ export const NodeEditorPanel = ({
                                 onConnectionRelationChange(connection.key, event.target.value)
                               }
                               placeholder="Describe relation"
+                              maxLength={50}
                             />
                           </div>
                           <button
@@ -549,6 +496,7 @@ export const NodeEditorPanel = ({
                                 onConnectionRelationChange(connection.key, event.target.value)
                               }
                               placeholder="Describe relation"
+                              maxLength={50}
                             />
                           </div>
                           <button
@@ -580,7 +528,7 @@ export const NodeEditorPanel = ({
                   <button type="button" className="btn" onClick={() => setCreateStep('basics')}>
                     Back
                   </button>
-                  <button type="submit" className="btn btn-accent">
+                  <button type="submit" className="btn btn-accent" disabled={submitDisabled}>
                     Create Node
                   </button>
                 </>
@@ -595,7 +543,7 @@ export const NodeEditorPanel = ({
                 </button>
               )
             ) : (
-              <button type="submit" className="btn btn-accent">
+              <button type="submit" className="btn btn-accent" disabled={submitDisabled}>
                 Save Changes
               </button>
             )}
