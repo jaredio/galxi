@@ -1236,6 +1236,18 @@ const App = () => {
       return;
     }
     if (pendingDeletion.kind === 'node') {
+      removeNodeById(pendingDeletion.id);
+      showUtilityToast(`${pendingDeletion.label} deleted.`);
+    } else {
+      removeGroupById(pendingDeletion.id);
+      showUtilityToast(`${pendingDeletion.label} deleted.`);
+    }
+    setPendingDeletion(null);
+  }, [pendingDeletion, removeNodeById, removeGroupById, showUtilityToast]);
+
+  const cancelPendingDeletion = useCallback(() => {
+    setPendingDeletion(null);
+  }, []);
 
   const handleGroupHover = useCallback((groupId: string | null) => {
     setHoveredGroupId(groupId);
@@ -1644,13 +1656,12 @@ const App = () => {
   );
 
   const handleGroupTitleChange = useCallback((value: string) => {
-    const sanitized = sanitizeInput(value, 100);
-    setGroupFormValues((prev) => ({ ...prev, title: sanitized }));
+    setGroupFormValues((prev) => ({ ...prev, title: value }));
   }, []);
 
   const handleGroupTypeChange = useCallback((value: GroupType) => {
     setGroupFormValues((prev) => ({ ...prev, type: value }));
-    setGroupProfileDraft(createDefaultGroupProfile(value));
+    setGroupProfileDraft((prev) => mergeProfileWithSchema(getGroupProfileSchema(value), prev));
   }, []);
 
   const handleGroupProfileFieldChange = useCallback((fieldKey: string, value: string) => {
@@ -1863,6 +1874,25 @@ const App = () => {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (pendingDeletion) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          cancelPendingDeletion();
+          return;
+        }
+        if (
+          event.key === 'Enter' &&
+          !event.shiftKey &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey
+        ) {
+          event.preventDefault();
+          confirmPendingDeletion();
+          return;
+        }
+        return;
+      }
       const activeElement = document.activeElement as HTMLElement | null;
       const isEditableElement =
         !!activeElement &&
@@ -1975,6 +2005,9 @@ const App = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    pendingDeletion,
+    cancelPendingDeletion,
+    confirmPendingDeletion,
     activeNodeId,
     connectionEditorSelection,
     connectionForm,
@@ -2431,9 +2464,15 @@ const App = () => {
           onSelect: () => openProfileWindow('group', contextMenu.groupId),
         },
         {
+          id: 'edit-group-profile',
+          label: 'Edit profile details',
+          icon: <EditIcon />,
+          onSelect: () => openProfileWindow('group', contextMenu.groupId, { startEditing: true }),
+        },
+        {
           id: 'edit-group',
           label: 'Edit group',
-          icon: <EditIcon />,
+          icon: <SettingsIcon />,
           onSelect: () => openGroupEditor(contextMenu.groupId),
         },
         {
@@ -2454,6 +2493,11 @@ const App = () => {
         onSelect: () => openProfileWindow('node', contextMenu.nodeId),
       },
       {
+        id: 'edit-node-profile',
+        label: 'Edit profile details',
+        icon: <EditIcon />,
+        onSelect: () => openProfileWindow('node', contextMenu.nodeId, { startEditing: true }),
+      },
         id: 'edit-node',
         label: 'Edit node',
         icon: <EditIcon />,
