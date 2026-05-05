@@ -12,7 +12,7 @@ import { ConnectionEditorPanel } from './components/ConnectionEditorPanel';
 import { GroupEditorPanel } from './components/GroupEditorPanel';
 import { NodeEditorPanel, type NodeConnection, type NodeFormValues } from './components/NodeEditorPanel';
 import { ProfileWindow } from './components/ProfileWindow';
-import { EditIcon, PlusIcon, TrashIcon, EyeIcon } from './components/icons';
+import { EditIcon, PlusIcon, TrashIcon, EyeIcon, SettingsIcon } from './components/icons';
 import { DashboardPage, type DashboardEntity } from './components/DashboardPage';
 import { Topbar } from './components/Topbar';
 import { ZoomControls } from './components/ZoomControls';
@@ -157,6 +157,13 @@ type ProfileWindowState = {
   resourceId: string;
   position: { x: number; y: number };
   zIndex: number;
+  editNonce: number;
+};
+
+type PendingDeletion = {
+  kind: 'node' | 'group';
+  id: string;
+  label: string;
 };
 
 type GroupDraftType = GroupType;
@@ -299,12 +306,12 @@ const App = () => {
     type: 'vm',
     group: '',
   });
-const [nodeProfileDraft, setNodeProfileDraft] = useState<ResourceProfileData>(() =>
-  createDefaultNodeProfile('vm')
-);
-const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(() =>
-  createDefaultGroupProfile('virtualNetwork')
-);
+  const [nodeProfileDraft, setNodeProfileDraft] = useState<ResourceProfileData>(() =>
+    createDefaultNodeProfile('vm')
+  );
+  const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(() =>
+    createDefaultGroupProfile('virtualNetwork')
+  );
   useEffect(() => {
     if (!nodeForm || nodeForm.mode !== 'edit') {
       return;
@@ -346,6 +353,8 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   const [profileWindows, setProfileWindows] = useState<ProfileWindowState[]>([]);
   const profileSpawnIndexRef = useRef(0);
   const profileZIndexRef = useRef(60);
+  const profileEditNonceRef = useRef(0);
+  const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion | null>(null);
   const autosaveCallbackRef = useRef<
     | null
     | ((
@@ -427,13 +436,19 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   }, []);
 
   const openProfileWindow = useCallback(
-    (kind: ProfileWindowState['kind'], resourceId: string) => {
+    (kind: ProfileWindowState['kind'], resourceId: string, options?: { startEditing?: boolean }) => {
       const windowId = `${kind}:${resourceId}`;
+      const shouldEdit = Boolean(options?.startEditing);
+      const editNonce = shouldEdit ? ++profileEditNonceRef.current : 0;
       setProfileWindows((prev) => {
         const existing = prev.find((win) => win.id === windowId);
         const zIndex = getNextProfileZIndex();
         if (existing) {
-          return prev.map((win) => (win.id === windowId ? { ...win, zIndex } : win));
+          return prev.map((win) =>
+            win.id === windowId
+              ? { ...win, zIndex, editNonce: shouldEdit ? editNonce : win.editNonce }
+              : win
+          );
         }
         return [
           ...prev,
@@ -443,6 +458,7 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
             resourceId,
             position: getProfileSpawnPosition(),
             zIndex,
+            editNonce: shouldEdit ? editNonce : 0,
           },
         ];
       });
@@ -665,7 +681,7 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
         groups: restored.groups.length,
         restoredAt: restored.timestamp,
       });
-      showUtilityToast(`Restored session from ${formatTimestamp(restored.timestamp)}.`);
+      showUtilityToast(`Restored from: ${formatTimestamp(restored.timestamp)}.`);
     }
     setPersistenceReady(true);
   }, [replaceGraph, showUtilityToast]);
@@ -1067,8 +1083,7 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
   );
 
   const handleLabelChange = useCallback((value: string) => {
-    const sanitized = sanitizeInput(value, 100);
-    setFormValues((prev) => ({ ...prev, label: sanitized }));
+    setFormValues((prev) => ({ ...prev, label: value }));
   }, []);
 
   const handleTypeChange = useCallback(
@@ -1202,29 +1217,25 @@ const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(
     (nodeId: string) => {
       const target = nodes.find((node) => node.id === nodeId);
       const label = target?.label?.trim().length ? target!.label : 'this node';
-      if (!window.confirm(`Delete ${label} and all associated connections?`)) {
-        return false;
-      }
-      removeNodeById(nodeId);
-      return true;
+      setPendingDeletion({ kind: 'node', id: nodeId, label });
     },
-    [nodes, removeNodeById]
+    [nodes]
   );
 
   const requestGroupRemoval = useCallback(
     (groupId: string) => {
       const target = groups.find((group) => group.id === groupId);
       const label = target?.title?.trim().length ? target!.title : 'this group';
-      if (
-        !window.confirm(`Delete ${label} along with nested links, connections, and placement info?`)
-      ) {
-        return false;
-      }
-      removeGroupById(groupId);
-      return true;
+      setPendingDeletion({ kind: 'group', id: groupId, label });
     },
-    [groups, removeGroupById]
+    [groups]
   );
+
+  const confirmPendingDeletion = useCallback(() => {
+    if (!pendingDeletion) {
+      return;
+    }
+    if (pendingDeletion.kind === 'node') {
 
   const handleGroupHover = useCallback((groupId: string | null) => {
     setHoveredGroupId(groupId);
