@@ -2498,19 +2498,20 @@ const App = () => {
         icon: <EditIcon />,
         onSelect: () => openProfileWindow('node', contextMenu.nodeId, { startEditing: true }),
       },
+      {
         id: 'edit-node',
         label: 'Edit node',
-        icon: <EditIcon />,
+        icon: <SettingsIcon />,
         onSelect: () => openNodeEditorById(contextMenu.nodeId),
       },
-        {
-          id: 'delete-node',
-          label: 'Delete node',
-          icon: <TrashIcon />,
-          tone: 'danger' as const,
-          onSelect: () => requestNodeRemoval(contextMenu.nodeId),
-        },
-      ];
+      {
+        id: 'delete-node',
+        label: 'Delete node',
+        icon: <TrashIcon />,
+        tone: 'danger' as const,
+        onSelect: () => requestNodeRemoval(contextMenu.nodeId),
+      },
+    ];
   }, [
     contextMenu,
     handleContextMenuAddNode,
@@ -2610,16 +2611,15 @@ const App = () => {
                     {...content}
                     position={window.position}
                     zIndex={window.zIndex}
+                    startEditNonce={window.editNonce}
                     onMove={(position) => moveProfileWindow(window.id, position)}
-                    onClose={() => closeProfileWindowById(window.id)}
-                    onFocus={() => focusProfileWindow(window.id)}
-                    editable
-                    onFieldChange={(fieldKey, value) =>
-                      handleProfileFieldChange('node', window.resourceId, fieldKey, value)
-                    }
-                    onOpenEditor={() => openNodeEditorById(window.resourceId)}
-                  />
-                );
+                  onClose={() => closeProfileWindowById(window.id)}
+                  onFocus={() => focusProfileWindow(window.id)}
+                  onFieldChange={(fieldKey, value) =>
+                    handleProfileFieldChange('node', window.resourceId, fieldKey, value)
+                  }
+                />
+              );
               }
               const targetGroup = groups.find((group) => group.id === window.resourceId);
               if (!targetGroup) {
@@ -2632,14 +2632,13 @@ const App = () => {
                   {...content}
                   position={window.position}
                   zIndex={window.zIndex}
+                  startEditNonce={window.editNonce}
                   onMove={(position) => moveProfileWindow(window.id, position)}
                   onClose={() => closeProfileWindowById(window.id)}
                   onFocus={() => focusProfileWindow(window.id)}
-                  editable
                   onFieldChange={(fieldKey, value) =>
                     handleProfileFieldChange('group', window.resourceId, fieldKey, value)
                   }
-                  onOpenEditor={() => openGroupEditor(window.resourceId)}
                 />
               );
             })}
@@ -2736,6 +2735,32 @@ const App = () => {
           onFocusOnCanvas={handleDashboardEntityFocus}
           profileContext={profileContext}
         />
+      )}
+
+      {pendingDeletion && (
+        <div
+          className="deletion-banner"
+          role="alertdialog"
+          aria-live="assertive"
+          aria-label="Delete resource confirmation"
+        >
+          <div className="deletion-banner__body">
+            <p>
+              Delete <strong>{pendingDeletion.label}</strong>? This removes the{' '}
+              {pendingDeletion.kind === 'node'
+                ? 'resource and its connections.'
+                : 'group, nested links, and placement data.'}
+            </p>
+            <div className="deletion-banner__actions">
+              <button type="button" className="btn" onClick={cancelPendingDeletion}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn-danger" onClick={confirmPendingDeletion}>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
