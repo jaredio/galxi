@@ -64,3 +64,53 @@ export const ContextMenu = ({ x, y, items, onRequestClose }: ContextMenuProps) =
       },
     }),
     [onRequestClose]
+  );
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) {
+      return;
+    }
+    const buttons = list.querySelectorAll<HTMLButtonElement>('button.context-menu-item');
+    buttons[0]?.focus();
+    const handler = handlers.handleKeyDown;
+    list.addEventListener('keydown', handler);
+    return () => list.removeEventListener('keydown', handler);
+  }, [handlers, items]);
+
+  buttonRefs.current = [];
+
+  return (
+    <div
+      className="context-menu"
+      style={{ left: x, top: y }}
+      onClick={(event) => event.stopPropagation()}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        onRequestClose();
+      }}
+    >
+      <ul className="context-menu-list" role="menu" ref={listRef}>
+        {items.map((item, index) => (
+          <li key={item.id} role="none">
+            <button
+              ref={(el) => {
+                buttonRefs.current[index] = el;
+              }}
+              type="button"
+              className={`context-menu-item${item.tone === 'danger' ? ' danger' : ''}`}
+              role="menuitem"
+              onClick={() => {
+                item.onSelect();
+                onRequestClose();
+              }}
+            >
+              {item.icon && <span className="context-menu-icon">{item.icon}</span>}
+              <span className="context-menu-label">{item.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
