@@ -75,6 +75,33 @@ export const GalxiSidebar = ({
         submenuRefs.current[next]?.focus();
         return;
       }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const prev = index - 1 < 0 ? submenuRefs.current.length - 1 : index - 1;
+        submenuRefs.current[prev]?.focus();
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setGroupMenuOpen(false);
+        groupButtonRef.current?.focus();
+      }
+    },
+    []
+  );
+
+  const handleGroupCreate = useCallback(
+    (type: GroupType) => {
+      onCreateGroup(type);
+      setGroupMenuOpen(false);
+    },
+    [onCreateGroup]
+  );
+
+  submenuRefs.current = [];
+
+  return (
+    <aside className="galxi-sidebar" aria-label="Canvas create and utility controls">
     <div className="galxi-sidebar__section">
       <div className="galxi-sidebar__section-heading">
         <img
@@ -96,23 +123,41 @@ export const GalxiSidebar = ({
         <span className="galxi-sidebar__label">Connection</span>
       </button>
 
-      <div className="galxi-sidebar__group">
+      <div
+        className={`galxi-sidebar__group${groupMenuOpen ? ' galxi-sidebar__group--open' : ''}`}
+        ref={groupWrapperRef}
+      >
         <button
           type="button"
           className="galxi-sidebar__command galxi-sidebar__command--group"
-          onClick={() => onCreateGroup('virtualNetwork')}
+          aria-haspopup="menu"
+          aria-expanded={groupMenuOpen}
+          aria-controls="galxi-group-menu"
+          onClick={handleGroupMenuToggle}
+          onKeyDown={handleGroupButtonKeyDown}
+          ref={groupButtonRef}
         >
           <NetworkIcon className="galxi-sidebar__icon" />
           <span className="galxi-sidebar__label">Group</span>
         </button>
 
-        <div className="galxi-sidebar__submenu" role="menu">
-          {groupOptions.map((option) => (
+        <div
+          className="galxi-sidebar__submenu"
+          role="menu"
+          id="galxi-group-menu"
+          aria-hidden={!groupMenuOpen}
+        >
+          {groupOptions.map((option, index) => (
             <button
               key={option.id}
               type="button"
               className="galxi-sidebar__submenu-item"
-              onClick={() => onCreateGroup(option.id)}
+              role="menuitem"
+              ref={(element) => {
+                submenuRefs.current[index] = element;
+              }}
+              onClick={() => handleGroupCreate(option.id)}
+              onKeyDown={(event) => handleSubmenuKeyDown(event, index)}
             >
               {option.label}
             </button>
@@ -137,4 +182,5 @@ export const GalxiSidebar = ({
       </button>
     </div>
   </aside>
-);
+  );
+};
