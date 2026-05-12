@@ -216,6 +216,40 @@ export const useForceGraph = ({
   hoveredGroupId,
   isActive,
 }: UseForceGraphArgs) => {
+  const canvasHandlersRef = useRef({
+    onCanvasClick,
+    onContextMenuDismiss,
+  });
+  const interactionHandlersRef = useRef<ForceGraphCallbacks>({
+    onNodeHover,
+    onNodeClick,
+    onNodeDoubleClick,
+    onNodeAuxClick,
+    onNodeDragEnd,
+    onEdgeHover,
+    onLinkContextMenu,
+    onCanvasClick,
+    onContextMenuDismiss,
+    onNodeContextMenu,
+    onGroupHover,
+    onGroupLinkHover,
+    onGroupLinkContextMenu,
+    onGroupSelect,
+    onGroupAuxClick,
+    onGroupContextMenu,
+    onGroupDoubleClick,
+    onGroupMove,
+    onGroupResize,
+  });
+  type HandlerArgs<K extends keyof ForceGraphCallbacks> = ForceGraphCallbacks[K] extends (
+    ...handlerArgs: infer P
+  ) => unknown
+    ? P
+    : never;
+  const invoke = <K extends keyof ForceGraphCallbacks>(key: K, ...args: HandlerArgs<K>) => {
+    const handler = interactionHandlersRef.current[key] as (...handlerArgs: HandlerArgs<K>) => unknown;
+    handler(...args);
+  };
   const svgSelectionRef = useRef<d3.Selection<SVGSVGElement, any, any, any> | null>(null);
   const containerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
   const groupLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
@@ -261,6 +295,36 @@ export const useForceGraph = ({
   } | null>(null);
   const groupGeometryRef = useRef<Record<string, { x: number; y: number; width: number; height: number }>>({});
   const positionFrameRef = useRef<number | null>(null);
+  useEffect(() => {
+    canvasHandlersRef.current = {
+      onCanvasClick,
+      onContextMenuDismiss,
+    };
+  }, [onCanvasClick, onContextMenuDismiss]);
+  useEffect(() => {
+    interactionHandlersRef.current = {
+      onNodeHover,
+      onNodeClick,
+      onNodeDoubleClick,
+      onNodeAuxClick,
+      onNodeDragEnd,
+      onEdgeHover,
+      onLinkContextMenu,
+      onCanvasClick,
+      onContextMenuDismiss,
+      onNodeContextMenu,
+      onGroupHover,
+      onGroupLinkHover,
+      onGroupLinkContextMenu,
+      onGroupSelect,
+      onGroupAuxClick,
+      onGroupContextMenu,
+      onGroupDoubleClick,
+      onGroupMove,
+      onGroupResize,
+    };
+  }, [
+    onNodeHover,
   const computeRectEdgeIntersection = (
     centerX: number,
     centerY: number,
