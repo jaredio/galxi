@@ -325,6 +325,25 @@ export const useForceGraph = ({
     };
   }, [
     onNodeHover,
+    onNodeClick,
+    onNodeDoubleClick,
+    onNodeAuxClick,
+    onNodeDragEnd,
+    onEdgeHover,
+    onLinkContextMenu,
+    onCanvasClick,
+    onContextMenuDismiss,
+    onNodeContextMenu,
+    onGroupHover,
+    onGroupLinkHover,
+    onGroupLinkContextMenu,
+    onGroupSelect,
+    onGroupAuxClick,
+    onGroupContextMenu,
+    onGroupDoubleClick,
+    onGroupMove,
+    onGroupResize,
+  ]);
   const computeRectEdgeIntersection = (
     centerX: number,
     centerY: number,
@@ -494,11 +513,22 @@ export const useForceGraph = ({
     updateGroupLinkPositions();
   };
   useEffect(() => {
+    canvasHandlersRef.current = { onCanvasClick, onContextMenuDismiss };
+  }, [onCanvasClick, onContextMenuDismiss]);
+
+  useEffect(() => {
     if (!isActive) {
       return;
     }
     const svgElement = svgRef.current;
     if (!svgElement) {
+      return;
+    }
+    if (containerRef.current) {
+      const width = svgElement.clientWidth || window.innerWidth;
+      const height = svgElement.clientHeight || window.innerHeight;
+      viewDimensionsRef.current = { width, height };
+      d3.select(svgElement).attr('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
       return;
     }
     const svg = d3.select(svgElement);
@@ -511,31 +541,31 @@ export const useForceGraph = ({
       svg.attr('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
     };
     updateViewBox();
-  const container = svg.append('g').attr('class', 'graph-root');
-  containerRef.current = container;
-  const groupLayer = container.append('g').attr('class', 'group-layer');
-  const groupLinkLayer = container
-    .append('g')
-    .attr('class', 'group-link-layer')
-    .style('pointer-events', 'none');
-  const groupLinkHitLayer = container.append('g').attr('class', 'group-link-hit-layer');
-  const groupLinkLabelLayer = container
-    .append('g')
-    .attr('class', 'group-link-label-layer')
-    .style('pointer-events', 'none');
-  const linkHitLayer = container.append('g').attr('class', 'link-hit-layer');
-  const linkLayer = container.append('g').attr('class', 'link-layer');
-  const linkLabelLayer = container.append('g').attr('class', 'link-label-layer');
-  const nodeLayer = container.append('g').attr('class', 'node-layer');
-  const draftLayer = container.append('g').attr('class', 'draft-layer').style('pointer-events', 'none');
-  groupLayerRef.current = groupLayer;
-  groupLinkLayerRef.current = groupLinkLayer;
-  groupLinkHitLayerRef.current = groupLinkHitLayer;
-  groupLinkLabelLayerRef.current = groupLinkLabelLayer;
-  linkHitLayerRef.current = linkHitLayer;
-  linkLayerRef.current = linkLayer;
-  linkLabelLayerRef.current = linkLabelLayer;
-  nodeLayerRef.current = nodeLayer;
+    const container = svg.append('g').attr('class', 'graph-root');
+    containerRef.current = container;
+    const groupLayer = container.append('g').attr('class', 'group-layer');
+    const groupLinkLayer = container
+      .append('g')
+      .attr('class', 'group-link-layer')
+      .style('pointer-events', 'none');
+    const groupLinkHitLayer = container.append('g').attr('class', 'group-link-hit-layer');
+    const groupLinkLabelLayer = container
+      .append('g')
+      .attr('class', 'group-link-label-layer')
+      .style('pointer-events', 'none');
+    const linkHitLayer = container.append('g').attr('class', 'link-hit-layer');
+    const linkLayer = container.append('g').attr('class', 'link-layer');
+    const linkLabelLayer = container.append('g').attr('class', 'link-label-layer');
+    const nodeLayer = container.append('g').attr('class', 'node-layer');
+    const draftLayer = container.append('g').attr('class', 'draft-layer').style('pointer-events', 'none');
+    groupLayerRef.current = groupLayer;
+    groupLinkLayerRef.current = groupLinkLayer;
+    groupLinkHitLayerRef.current = groupLinkHitLayer;
+    groupLinkLabelLayerRef.current = groupLinkLabelLayer;
+    linkHitLayerRef.current = linkHitLayer;
+    linkLayerRef.current = linkLayer;
+    linkLabelLayerRef.current = linkLabelLayer;
+    nodeLayerRef.current = nodeLayer;
     draftLayerRef.current = draftLayer;
     const draftLine = draftLayer
       .append('line')
@@ -592,12 +622,15 @@ export const useForceGraph = ({
       });
     zoomBehaviourRef.current = zoom;
     svg.call(zoom).call(zoom.transform, zoomTransformRef.current);
-    svg.on('click', (event: MouseEvent) => {
+    const handleSvgClick = (event: MouseEvent) => {
       if (event.target === svgElement) {
-        onContextMenuDismiss();
-        onCanvasClick();
+        const { onCanvasClick: handleCanvasClick, onContextMenuDismiss: handleDismiss } =
+          canvasHandlersRef.current;
+        handleDismiss();
+        handleCanvasClick();
       }
-    });
+    };
+    svg.on('click', handleSvgClick as unknown as null);
     const handleResize = () => updateViewBox();
     window.addEventListener('resize', handleResize);
     return () => {
@@ -625,7 +658,7 @@ export const useForceGraph = ({
       draftLineRef.current = null;
       svgSelectionRef.current = null;
     };
-  }, [svgRef, zoomTransformRef, onCanvasClick, onContextMenuDismiss, isActive]);
+  }, [isActive]);
   useEffect(() => {
     const nodeLayer = nodeLayerRef.current;
     const linkHitLayer = linkHitLayerRef.current;
@@ -659,6 +692,8 @@ export const useForceGraph = ({
     if (!groupLayer) {
       return;
     }
+    simNodes.forEach((node) => {
+      const nextX = node.x ?? 0;
     const groupDragBehaviour = d3
       .drag<SVGGElement, CanvasGroup>()
       .on('start', (event, datum) => {
