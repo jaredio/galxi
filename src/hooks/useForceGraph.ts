@@ -694,12 +694,16 @@ export const useForceGraph = ({
     }
     simNodes.forEach((node) => {
       const nextX = node.x ?? 0;
+      const nextY = node.y ?? 0;
+      node.fx = nextX;
+      node.fy = nextY;
+    });
     const groupDragBehaviour = d3
       .drag<SVGGElement, CanvasGroup>()
       .on('start', (event, datum) => {
         event.sourceEvent?.stopPropagation();
         groupDragStateRef.current = { id: datum.id, x: datum.x, y: datum.y };
-        onGroupSelect(datum.id);
+        invoke('onGroupSelect', datum.id);
       })
       .on('drag', function (event) {
         const dragState = groupDragStateRef.current;
@@ -717,7 +721,7 @@ export const useForceGraph = ({
       .on('end', () => {
         const dragState = groupDragStateRef.current;
         if (dragState) {
-          onGroupMove(dragState.id, { x: dragState.x, y: dragState.y });
+          invoke('onGroupMove', dragState.id, { x: dragState.x, y: dragState.y });
         }
         groupDragStateRef.current = null;
       });
@@ -738,7 +742,7 @@ export const useForceGraph = ({
           dy: 0,
           next: { x: datum.x, y: datum.y, width: datum.width, height: datum.height },
         };
-        onGroupSelect(datum.id);
+        invoke('onGroupSelect', datum.id);
       })
       .on('drag', function (event) {
         const resizeState = groupResizeStateRef.current;
@@ -764,7 +768,7 @@ export const useForceGraph = ({
       .on('end', () => {
         const resizeState = groupResizeStateRef.current;
         if (resizeState) {
-          onGroupResize(resizeState.id, resizeState.next);
+          invoke('onGroupResize', resizeState.id, resizeState.next);
         }
         groupResizeStateRef.current = null;
       });
@@ -809,31 +813,31 @@ export const useForceGraph = ({
     >;
     typedGroupSelection
       .on('mouseenter', (_event: MouseEvent, datum: CanvasGroup) => {
-        onGroupHover(datum.id);
+        invoke('onGroupHover', datum.id);
       })
       .on('mouseleave', () => {
-        onGroupHover(null);
+        invoke('onGroupHover', null);
       })
       .on('click', (event: MouseEvent, datum: CanvasGroup) => {
         event.stopPropagation();
-        onContextMenuDismiss();
-        onGroupSelect(datum.id);
+        invoke('onContextMenuDismiss');
+        invoke('onGroupSelect', datum.id);
       })
       .on('auxclick', (event: MouseEvent, datum: CanvasGroup) => {
         if (event.button === 1) {
           event.preventDefault();
           event.stopPropagation();
-          onGroupAuxClick(event, datum);
+          invoke('onGroupAuxClick', event, datum);
         }
       })
       .on('dblclick', (event: MouseEvent, datum: CanvasGroup) => {
         event.stopPropagation();
-        onGroupDoubleClick(datum);
+        invoke('onGroupDoubleClick', datum);
       })
       .on('contextmenu', (event: MouseEvent, datum: CanvasGroup) => {
         event.preventDefault();
         event.stopPropagation();
-        onGroupContextMenu(event, datum);
+        invoke('onGroupContextMenu', event, datum);
       });
     (typedGroupSelection as unknown as d3.Selection<SVGGElement, CanvasGroup, any, any>).call(
       groupDragBehaviour as unknown as (
@@ -898,20 +902,20 @@ export const useForceGraph = ({
         );
       groupLinkHitSelection
         .on('mouseenter', (_event, datum) => {
-          onGroupLinkHover(makeGroupLinkKey(datum));
+          invoke('onGroupLinkHover', makeGroupLinkKey(datum));
         })
         .on('mouseleave', () => {
-          onGroupLinkHover(null);
+          invoke('onGroupLinkHover', null);
         })
         .on('contextmenu', (event: MouseEvent, datum: GroupLink) => {
           event.preventDefault();
           event.stopPropagation();
-          onContextMenuDismiss();
-          onGroupLinkContextMenu(event, datum);
+          invoke('onContextMenuDismiss');
+          invoke('onGroupLinkContextMenu', event, datum);
         })
         .on('click', (event: MouseEvent) => {
           event.stopPropagation();
-          onContextMenuDismiss();
+          invoke('onContextMenuDismiss');
         });
       const groupLinkLabelSelection = groupLinkLabelLayer
         .selectAll<SVGTextElement, GroupLink>('text.group-link-label')
@@ -1114,37 +1118,37 @@ export const useForceGraph = ({
     };
     nodesSelection
       .on('mouseenter', (_event: MouseEvent, datum: SimulationNode) => {
-        onNodeHover(datum.id);
+        invoke('onNodeHover', datum.id);
       })
       .on('mouseleave', () => {
-        onNodeHover(null);
+        invoke('onNodeHover', null);
       })
       .on('click', (event: MouseEvent, datum: SimulationNode) => {
         event.stopPropagation();
-        onContextMenuDismiss();
-        onEdgeHover(null);
-        onNodeClick(datum);
-        onNodeHover(datum.id);
+        invoke('onContextMenuDismiss');
+        invoke('onEdgeHover', null);
+        invoke('onNodeClick', datum);
+        invoke('onNodeHover', datum.id);
       })
       .on('dblclick', (event: MouseEvent, datum: SimulationNode) => {
         event.stopPropagation();
-        onContextMenuDismiss();
-        onEdgeHover(null);
-        onNodeClick(datum);
-        onNodeHover(datum.id);
-        onNodeDoubleClick(datum);
+        invoke('onContextMenuDismiss');
+        invoke('onEdgeHover', null);
+        invoke('onNodeClick', datum);
+        invoke('onNodeHover', datum.id);
+        invoke('onNodeDoubleClick', datum);
       })
       .on('auxclick', (event: MouseEvent, datum: SimulationNode) => {
         if (event.button === 1) {
           event.preventDefault();
           event.stopPropagation();
-          onNodeAuxClick(event, datum);
+          invoke('onNodeAuxClick', event, datum);
         }
       })
       .on('contextmenu', (event: MouseEvent, datum: SimulationNode) => {
         event.preventDefault();
         event.stopPropagation();
-        onNodeContextMenu(event, datum);
+        invoke('onNodeContextMenu', event, datum);
       });
                     const dragBehaviour = d3
       .drag<SVGGElement, SimulationNode>()
@@ -1195,7 +1199,7 @@ export const useForceGraph = ({
         const datum = node.datum();
         node.style('cursor', 'grab');
         if (datum) {
-          onNodeDragEnd(datum.id, { x: datum.x ?? 0, y: datum.y ?? 0 });
+          invoke('onNodeDragEnd', datum.id, { x: datum.x ?? 0, y: datum.y ?? 0 });
         }
         schedulePositionsUpdate();
       });
@@ -1207,10 +1211,10 @@ export const useForceGraph = ({
 
 
     const handleLinkEnter = (_event: MouseEvent, datum: SimulationLink) => {
-      onEdgeHover(makeEdgeKey(datum));
+      invoke('onEdgeHover', makeEdgeKey(datum));
     };
     const handleLinkLeave = () => {
-      onEdgeHover(null);
+      invoke('onEdgeHover', null);
     };
     linkSelection.on('mouseenter', handleLinkEnter).on('mouseleave', handleLinkLeave);
     linkHitSelection
@@ -1219,12 +1223,12 @@ export const useForceGraph = ({
       .on('contextmenu', (event: MouseEvent, datum: SimulationLink) => {
         event.preventDefault();
         event.stopPropagation();
-        onContextMenuDismiss();
-        onLinkContextMenu(event, datum);
+        invoke('onContextMenuDismiss');
+        invoke('onLinkContextMenu', event, datum);
       })
       .on('click', (event: MouseEvent) => {
         event.stopPropagation();
-        onContextMenuDismiss();
+        invoke('onContextMenuDismiss');
       });
     applyPositions();
     nodeSelectionRef.current = nodesSelection as d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown>;
@@ -1247,31 +1251,7 @@ export const useForceGraph = ({
         positionFrameRef.current = null;
       }
     };
-  }, [
-    nodes,
-    links,
-    groupLinks,
-    groups,
-    nodePositionsRef,
-    groupPositionsRef,
-    onNodeHover,
-    onNodeClick,
-    onNodeAuxClick,
-    onNodeDoubleClick,
-    onEdgeHover,
-    onLinkContextMenu,
-    onContextMenuDismiss,
-    onNodeContextMenu,
-    onGroupHover,
-    onGroupLinkHover,
-    onGroupLinkContextMenu,
-    onGroupSelect,
-    onGroupAuxClick,
-    onGroupContextMenu,
-    onGroupDoubleClick,
-    onGroupMove,
-    onGroupResize,
-  ]);
+  }, [nodes, links, groupLinks, groups, nodePositionsRef, groupPositionsRef]);
   useEffect(() => {
     const selection = groupSelectionRef.current;
     if (!selection) {
@@ -1390,3 +1370,4 @@ export const useForceGraph = ({
     resetZoom,
   };
 };
+
