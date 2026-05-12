@@ -56,3 +56,61 @@ const buildCandidateMapByType = (
     list.sort((a, b) => cachedGroupArea(a, areaCache) - cachedGroupArea(b, areaCache));
   });
   return map;
+};
+
+type SpatialIndex = Map<GroupType, Map<string, CanvasGroup[]>>;
+
+const toCellCoord = (value: number) => Math.floor(value / SPATIAL_CELL_SIZE);
+
+const buildSpatialIndex = (groups: CanvasGroup[]): SpatialIndex => {
+  const index: SpatialIndex = new Map();
+  groups.forEach((group) => {
+    const minX = toCellCoord(group.x);
+    const maxX = toCellCoord(group.x + group.width);
+    const minY = toCellCoord(group.y);
+    const maxY = toCellCoord(group.y + group.height);
+    let bucketsByType = index.get(group.type);
+    if (!bucketsByType) {
+      bucketsByType = new Map();
+      index.set(group.type, bucketsByType);
+    }
+    for (let x = minX; x <= maxX; x += 1) {
+      for (let y = minY; y <= maxY; y += 1) {
+        const key = `${x}:${y}`;
+        const bucket = bucketsByType.get(key);
+        if (bucket) {
+          bucket.push(group);
+        } else {
+          bucketsByType.set(key, [group]);
+        }
+      }
+    }
+  });
+  return index;
+};
+
+const collectSpatialCandidateIds = (
+  group: CanvasGroup,
+  parentType: GroupType,
+  spatialIndex: SpatialIndex
+): Set<string> | null => {
+  const bucketsByType = spatialIndex.get(parentType);
+  if (!bucketsByType) {
+    return null;
+  }
+  const minX = toCellCoord(group.x);
+  const maxX = toCellCoord(group.x + group.width);
+  const minY = toCellCoord(group.y);
+  const maxY = toCellCoord(group.y + group.height);
+  let found = false;
+  const ids = new Set<string>();
+  for (let x = minX; x <= maxX; x += 1) {
+    for (let y = minY; y <= maxY; y += 1) {
+      const key = `${x}:${y}`;
+      const bucket = bucketsByType.get(key);
+      if (!bucket) {
+        continue;
+      }
+      found = true;
+      bucket.forEach((candidate) => ids.add(candidate.id));
+    }
