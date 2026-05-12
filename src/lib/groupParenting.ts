@@ -114,3 +114,62 @@ const collectSpatialCandidateIds = (
       found = true;
       bucket.forEach((candidate) => ids.add(candidate.id));
     }
+  }
+  return found ? ids : null;
+};
+
+const determineGroupParentId = (
+  group: CanvasGroup,
+  candidatesByType: Map<GroupType, CanvasGroup[]>,
+  spatialIndex: SpatialIndex,
+  areaCache: Map<string, number>
+) => {
+  const allowedParents = GROUP_PARENT_RULES[group.type] ?? [];
+  if (allowedParents.length === 0) {
+    return undefined;
+  }
+  const sortedParentTypes = sortParentTypesByPriority(allowedParents);
+  const childArea = cachedGroupArea(group, areaCache);
+  for (const parentType of sortedParentTypes) {
+    const candidates = candidatesByType.get(parentType);
+    if (!candidates || candidates.length === 0) {
+      continue;
+    }
+    const bucketFilter = collectSpatialCandidateIds(group, parentType, spatialIndex);
+    for (const candidate of candidates) {
+      if (bucketFilter && !bucketFilter.has(candidate.id)) {
+        continue;
+      }
+      if (candidate.id === group.id) {
+        continue;
+      }
+      if (cachedGroupArea(candidate, areaCache) < childArea) {
+        continue;
+      }
+      if (groupContainsGroup(group, candidate)) {
+        return candidate.id;
+      }
+    }
+  }
+  return undefined;
+};
+
+export const applyParentAssignments = (groups: CanvasGroup[]) => {
+  if (groups.length <= 1) {
+    return groups;
+  }
+  const areaCache = new Map<string, number>();
+  const candidatesByType = buildCandidateMapByType(groups, areaCache);
+  const spatialIndex = buildSpatialIndex(groups);
+  let changed = false;
+  const next = groups.map((group) => {
+    const parentGroupId = determineGroupParentId(group, candidatesByType, spatialIndex, areaCache);
+    if (group.parentGroupId === parentGroupId) {
+      return group;
+    }
+    changed = true;
+    return { ...group, parentGroupId };
+  });
+  return changed ? next : groups;
+};
+
