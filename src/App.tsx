@@ -1084,6 +1084,38 @@ const App = () => {
     const originalPosition = nodePositionsRef.current[activeNodeId] ?? { x: 0, y: 0 };
     const newId = createNodeId();
     const newPosition = { x: originalPosition.x + 40, y: originalPosition.y + 40 };
+    nodePositionsRef.current[newId] = newPosition;
+    setNodes((prev) => [
+      ...prev,
+      {
+        ...original,
+        id: newId,
+        label: original.label ? `${original.label} Copy` : 'Node Copy',
+        profile: mergeProfileWithSchema(getNodeProfileSchema(original.type), original.profile),
+      },
+    ]);
+    setLinks((prev) => [
+      ...prev,
+      ...prev
+        .filter((link) => resolveId(link.source) === activeNodeId)
+        .map((link) => ({ ...link, source: newId })),
+    ]);
+    setActiveNodeId(newId);
+    setHoveredNodeId(newId);
+    setHoveredEdgeKey(null);
+  }, [
+    activeNodeId,
+    nodes,
+    nodePositionsRef,
+    setNodes,
+    setLinks,
+    mergeProfileWithSchema,
+    setActiveNodeId,
+    setHoveredNodeId,
+    getNodeProfileSchema,
+    setHoveredEdgeKey,
+  ]);
+
   const confirmPendingDeletion = useCallback(() => {
     if (!pendingDeletion) {
       return;
@@ -1531,7 +1563,7 @@ const App = () => {
     });
   }, []);
 
-  const connectionEditorSelection = useMemo(() => {
+  const connectionEditorSelection = useMemo<ConnectionEditorSelection | null>(() => {
     if (!connectionForm) {
       return null;
     }
@@ -1725,33 +1757,7 @@ const App = () => {
     });
   }, [setLinks, setGroupLinks, showUtilityToast]);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (pendingDeletion) {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          cancelPendingDeletion();
-          return;
-        }
-        if (
-          event.key === 'Enter' &&
-          !event.shiftKey &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.altKey
-        ) {
-          event.preventDefault();
-          confirmPendingDeletion();
-          return;
-        }
-        return;
-      }
-      const activeElement = document.activeElement as HTMLElement | null;
-      const isEditableElement =
-        !!activeElement &&
-        (activeElement.isContentEditable ||
-          ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeElement.tagName) ||
-          activeElement.getAttribute('role') === 'textbox');
+  useKeyboardShortcuts({
       const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
       if (isEditableElement && !(event.key === 'Escape' && !hasModifier && !event.shiftKey)) {
         return;
