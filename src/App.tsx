@@ -83,42 +83,6 @@ import type {
   PendingDeletion,
   ProfileWindowState,
 } from './types/appState';
-    }
-  | {
-      kind: 'group';
-      sourceGroupId: string;
-      cursor: { x: number; y: number };
-    };
-
-type GroupFormState =
-  | {
-      mode: 'create';
-      groupId: string;
-    }
-  | {
-      mode: 'edit';
-      groupId: string;
-    };
-
-type GroupFormValues = {
-  title: string;
-  type: GroupType;
-};
-
-type ProfileWindowState = {
-  id: string;
-  kind: 'node' | 'group';
-  resourceId: string;
-  position: { x: number; y: number };
-  zIndex: number;
-  editNonce: number;
-};
-
-type PendingDeletion = {
-  kind: 'node' | 'group';
-  id: string;
-  label: string;
-};
 
 type GroupDraftType = GroupType;
 
@@ -135,19 +99,6 @@ const NODE_GROUP_PRIORITY_SCORE: Record<GroupType, number> = {
 };
 
 type UtilityToastState = { id: number; message: string };
-type ConnectionFormState =
-  | {
-      mode: 'edit';
-      kind: 'node';
-      linkKey: string;
-      relation: string;
-    }
-  | {
-      mode: 'edit';
-      kind: 'group';
-      linkKey: string;
-      relation: string;
-    };
 const createNodeId = () =>
   typeof globalThis.crypto?.randomUUID === 'function'
     ? globalThis.crypto.randomUUID()
@@ -1122,6 +1073,17 @@ const App = () => {
     [groups]
   );
 
+  const duplicateActiveNode = useCallback(() => {
+    if (!activeNodeId) {
+      return;
+    }
+    const original = nodes.find((node) => node.id === activeNodeId);
+    if (!original) {
+      return;
+    }
+    const originalPosition = nodePositionsRef.current[activeNodeId] ?? { x: 0, y: 0 };
+    const newId = createNodeId();
+    const newPosition = { x: originalPosition.x + 40, y: originalPosition.y + 40 };
   const confirmPendingDeletion = useCallback(() => {
     if (!pendingDeletion) {
       return;
