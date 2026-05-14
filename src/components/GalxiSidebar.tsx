@@ -19,62 +19,29 @@ export const GalxiSidebar = ({
   onOpenTheme,
   onOpenSettings,
 }: GalxiSidebarProps) => {
-        event.preventDefault();
-        const next = (index + 1) % submenuRefs.current.length;
-        submenuRefs.current[next]?.focus();
-        return;
-      }
-      if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        const prev = index - 1 < 0 ? submenuRefs.current.length - 1 : index - 1;
-        submenuRefs.current[prev]?.focus();
-        return;
-      }
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setGroupMenuOpen(false);
-        groupButtonRef.current?.focus();
-      }
-    },
-    []
-  );
-
-  const handleGroupCreate = useCallback(
-    (type: GroupType) => {
-      onCreateGroup(type);
-      setGroupMenuOpen(false);
-    },
-    [onCreateGroup]
-  );
-
-  submenuRefs.current = [];
-
   return (
     <aside className="galxi-sidebar" aria-label="Canvas create and utility controls">
-    <div className="galxi-sidebar__section">
-      <div className="galxi-sidebar__section-heading">
-        <img
-          src={brandLogo}
-          alt=""
-          aria-hidden="true"
-          className="galxi-sidebar__section-logo"
-        />
-        <p className="galxi-sidebar__section-title">Create</p>
-      </div>
+      <div className="galxi-sidebar__section">
+        <div className="galxi-sidebar__section-heading">
+          <img
+            src={brandLogo}
+            alt=""
+            aria-hidden="true"
+            className="galxi-sidebar__section-logo"
+          />
+          <p className="galxi-sidebar__section-title">Create</p>
+        </div>
 
-      <button type="button" className="galxi-sidebar__command" onClick={onCreateNode}>
-        <PlusCircleIcon className="galxi-sidebar__icon" />
-        <span className="galxi-sidebar__label">Node</span>
-      </button>
+        <button type="button" className="galxi-sidebar__command" onClick={onCreateNode}>
+          <PlusCircleIcon className="galxi-sidebar__icon" />
+          <span className="galxi-sidebar__label">Node</span>
+        </button>
 
-      <button type="button" className="galxi-sidebar__command" onClick={onStartConnection}>
-        <LinkIcon className="galxi-sidebar__icon" />
-        <span className="galxi-sidebar__label">Connection</span>
-      </button>
+        <button type="button" className="galxi-sidebar__command" onClick={onStartConnection}>
+          <LinkIcon className="galxi-sidebar__icon" />
+          <span className="galxi-sidebar__label">Connection</span>
+        </button>
 
-      <div
-        className={`galxi-sidebar__group${groupMenuOpen ? ' galxi-sidebar__group--open' : ''}`}
-        ref={groupWrapperRef}
       >
         <button
           type="button"
