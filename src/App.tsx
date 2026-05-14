@@ -29,6 +29,7 @@ import { nodeTypeOptions } from './constants/nodeOptions';
 import type { TabId } from './constants/tabs';
 import { accent, applyTheme, baseTheme, edgeBase, textPrimary, textSecondary } from './constants/theme';
 import { useForceGraph } from './hooks/useForceGraph';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import {
   linkTouchesNode,
   makeEdgeKey,
@@ -71,65 +72,17 @@ import type {
 } from './types/graph';
 import type { ProfileFormSection, ResourceProfileData } from './types/profile';
 import { useGraphStore } from './state/graphStore';
-
-type CanvasContextMenuState = {
-  kind: 'canvas';
-  screenX: number;
-  screenY: number;
-  graphX: number;
-  graphY: number;
-};
-
-type NodeContextMenuState = {
-  kind: 'node';
-  screenX: number;
-  screenY: number;
-  nodeId: string;
-};
-
-type ConnectionContextMenuState = {
-  kind: 'connection';
-  screenX: number;
-  screenY: number;
-  edgeKey: string;
-};
-
-type GroupConnectionContextMenuState = {
-  kind: 'group-connection';
-  screenX: number;
-  screenY: number;
-  linkKey: string;
-};
-
-type GroupContextMenuState = {
-  kind: 'group';
-  screenX: number;
-  screenY: number;
-  groupId: string;
-};
-
-type ContextMenuState =
-  | CanvasContextMenuState
-  | NodeContextMenuState
-  | ConnectionContextMenuState
-  | GroupConnectionContextMenuState
-  | GroupContextMenuState;
-
-type NodeFormState =
-  | {
-      mode: 'create';
-      position: { x: number; y: number };
-    }
-  | {
-      mode: 'edit';
-      nodeId: string;
-    };
-
-type ConnectionDraft =
-  | {
-      kind: 'node';
-      sourceNodeId: string;
-      cursor: { x: number; y: number };
+import type {
+  ConnectionDraft,
+  ConnectionEditorSelection,
+  ConnectionFormState,
+  ContextMenuState,
+  GroupFormState,
+  GroupFormValues,
+  NodeFormState,
+  PendingDeletion,
+  ProfileWindowState,
+} from './types/appState';
     }
   | {
       kind: 'group';
