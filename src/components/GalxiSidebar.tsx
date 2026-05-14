@@ -1,6 +1,3 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-
 import { LinkIcon, NetworkIcon, PaletteIcon, PlusCircleIcon, SettingsIcon } from './icons';
 
 type GroupType = 'virtualNetwork' | 'subnet' | 'logicalGroup';
@@ -13,12 +10,6 @@ type GalxiSidebarProps = {
   onOpenSettings: () => void;
 };
 
-const groupOptions: Array<{ id: GroupType; label: string }> = [
-  { id: 'virtualNetwork', label: 'Virtual Network' },
-  { id: 'subnet', label: 'Subnet' },
-  { id: 'logicalGroup', label: 'Logical Grouping' },
-];
-
 const brandLogo = new URL('../../icons/galxi_green (2).png', import.meta.url).href;
 
 export const GalxiSidebar = ({
@@ -28,48 +19,6 @@ export const GalxiSidebar = ({
   onOpenTheme,
   onOpenSettings,
 }: GalxiSidebarProps) => {
-  const [groupMenuOpen, setGroupMenuOpen] = useState(false);
-  const groupWrapperRef = useRef<HTMLDivElement | null>(null);
-  const groupButtonRef = useRef<HTMLButtonElement | null>(null);
-  const submenuRefs = useRef<Array<HTMLButtonElement | null>>([]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (groupWrapperRef.current?.contains(event.target as Node)) {
-        return;
-      }
-      setGroupMenuOpen(false);
-    };
-    window.addEventListener('mousedown', handleClickOutside);
-    return () => window.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    if (groupMenuOpen) {
-      submenuRefs.current[0]?.focus();
-    }
-  }, [groupMenuOpen]);
-
-  const handleGroupMenuToggle = useCallback(() => {
-    setGroupMenuOpen((prev) => !prev);
-  }, []);
-
-  const handleGroupButtonKeyDown = useCallback(
-    (event: ReactKeyboardEvent<HTMLButtonElement>) => {
-      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        setGroupMenuOpen(true);
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        setGroupMenuOpen(false);
-      }
-    },
-    []
-  );
-
-  const handleSubmenuKeyDown = useCallback(
-    (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
-      if (event.key === 'ArrowDown') {
         event.preventDefault();
         const next = (index + 1) % submenuRefs.current.length;
         submenuRefs.current[next]?.focus();
