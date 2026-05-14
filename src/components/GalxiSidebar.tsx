@@ -42,61 +42,31 @@ export const GalxiSidebar = ({
           <span className="galxi-sidebar__label">Connection</span>
         </button>
 
-      >
         <button
           type="button"
-          className="galxi-sidebar__command galxi-sidebar__command--group"
-          aria-haspopup="menu"
-          aria-expanded={groupMenuOpen}
-          aria-controls="galxi-group-menu"
-          onClick={handleGroupMenuToggle}
-          onKeyDown={handleGroupButtonKeyDown}
-          ref={groupButtonRef}
+          className="galxi-sidebar__command"
+          onClick={() => onCreateGroup('logicalGroup')}
         >
           <NetworkIcon className="galxi-sidebar__icon" />
           <span className="galxi-sidebar__label">Group</span>
         </button>
+      </div>
 
-        <div
-          className="galxi-sidebar__submenu"
-          role="menu"
-          id="galxi-group-menu"
-          aria-hidden={!groupMenuOpen}
-        >
-          {groupOptions.map((option, index) => (
-            <button
-              key={option.id}
-              type="button"
-              className="galxi-sidebar__submenu-item"
-              role="menuitem"
-              ref={(element) => {
-                submenuRefs.current[index] = element;
-              }}
-              onClick={() => handleGroupCreate(option.id)}
-              onKeyDown={(event) => handleSubmenuKeyDown(event, index)}
-            >
-              {option.label}
-            </button>
-          ))}
+      <div className="galxi-sidebar__section">
+        <div className="galxi-sidebar__section-heading">
+          <p className="galxi-sidebar__section-title">Utilities</p>
         </div>
+
+        <button type="button" className="galxi-sidebar__command" onClick={onOpenTheme}>
+          <PaletteIcon className="galxi-sidebar__icon" />
+          <span className="galxi-sidebar__label">Theme</span>
+        </button>
+
+        <button type="button" className="galxi-sidebar__command" onClick={onOpenSettings}>
+          <SettingsIcon className="galxi-sidebar__icon" />
+          <span className="galxi-sidebar__label">Settings</span>
+        </button>
       </div>
-    </div>
-
-    <div className="galxi-sidebar__section">
-      <div className="galxi-sidebar__section-heading">
-        <p className="galxi-sidebar__section-title">Utilities</p>
-      </div>
-
-      <button type="button" className="galxi-sidebar__command" onClick={onOpenTheme}>
-        <PaletteIcon className="galxi-sidebar__icon" />
-        <span className="galxi-sidebar__label">Theme</span>
-      </button>
-
-      <button type="button" className="galxi-sidebar__command" onClick={onOpenSettings}>
-        <SettingsIcon className="galxi-sidebar__icon" />
-        <span className="galxi-sidebar__label">Settings</span>
-      </button>
-    </div>
-  </aside>
+    </aside>
   );
 };
