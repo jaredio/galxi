@@ -1758,66 +1758,6 @@ const App = () => {
   }, [setLinks, setGroupLinks, showUtilityToast]);
 
   useKeyboardShortcuts({
-      const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
-      if (isEditableElement && !(event.key === 'Escape' && !hasModifier && !event.shiftKey)) {
-        return;
-      }
-      if (event.key === 'Escape') {
-        setConnectionDraft(null);
-        setConnectionBuilderMode(false);
-        if (connectionForm) {
-          setConnectionForm(null);
-          return;
-        }
-        if (nodeForm) {
-          setNodeForm(null);
-          return;
-        }
-        if (profileWindows.length > 0) {
-          event.preventDefault();
-          closeTopProfileWindow();
-          return;
-        }
-        if (contextMenu) {
-          handleContextMenuDismiss();
-          return;
-        }
-        setActiveNodeId(null);
-        setHoveredNodeId(null);
-        setHoveredEdgeKey(null);
-        setHoveredGroupLinkKey(null);
-      }
-
-      if (connectionForm) {
-        if (event.key === 'Delete' && connectionEditorSelection) {
-          event.preventDefault();
-          if (connectionForm.kind === 'node') {
-            removeConnectionByKey(connectionForm.linkKey);
-          } else {
-            removeGroupConnectionByKey(connectionForm.linkKey);
-          }
-          return;
-        }
-        if (
-          event.key === 'Enter' &&
-          !event.shiftKey &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.altKey
-        ) {
-          event.preventDefault();
-          handleConnectionFormSubmit();
-        }
-        return;
-      }
-
-      if (nodeForm) {
-        return;
-      }
-
-      if (event.key === 'Delete' && activeNodeId) {
-        event.preventDefault();
-        requestNodeRemoval(activeNodeId);
         return;
       }
 
