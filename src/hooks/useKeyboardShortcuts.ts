@@ -49,3 +49,55 @@ export const useKeyboardShortcuts = ({
   contextMenu,
   handleContextMenuDismiss,
   handleConnectionFormSubmit,
+  nodeForm,
+  activeNodeId,
+  selectedGroupId,
+  removeConnectionByKey,
+  removeGroupConnectionByKey,
+  requestNodeRemoval,
+  requestGroupRemoval,
+  setConnectionDraft,
+  setConnectionBuilderMode,
+  setConnectionForm,
+  setNodeForm,
+  setActiveNodeId,
+  setHoveredNodeId,
+  setHoveredEdgeKey,
+  setHoveredGroupLinkKey,
+  profileWindowCount,
+  closeTopProfileWindow,
+  onDuplicateActiveNode,
+}: UseKeyboardShortcutsOptions) => {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (pendingDeletion) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          cancelPendingDeletion();
+          return;
+        }
+        if (
+          event.key === 'Enter' &&
+          !event.shiftKey &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey
+        ) {
+          event.preventDefault();
+          confirmPendingDeletion();
+        }
+        return;
+      }
+
+      const activeElement = document.activeElement as HTMLElement | null;
+      const isEditableElement =
+        !!activeElement &&
+        (activeElement.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeElement.tagName) ||
+          activeElement.getAttribute('role') === 'textbox');
+      const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
+      if (isEditableElement && !(event.key === 'Escape' && !hasModifier && !event.shiftKey)) {
+        return;
+      }
+
+      if (event.key === 'Escape') {
