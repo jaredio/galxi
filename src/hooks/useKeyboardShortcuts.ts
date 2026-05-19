@@ -152,3 +152,55 @@ export const useKeyboardShortcuts = ({
 
       if (nodeForm) {
         return;
+      }
+
+      if (event.key === 'Delete' && activeNodeId) {
+        event.preventDefault();
+        requestNodeRemoval(activeNodeId);
+        return;
+      }
+
+      if (event.key === 'Delete' && selectedGroupId) {
+        event.preventDefault();
+        requestGroupRemoval(selectedGroupId);
+        return;
+      }
+
+      const isDuplicateShortcut = (event.key === 'd' || event.key === 'D') && event.ctrlKey;
+      if (isDuplicateShortcut && activeNodeId) {
+        event.preventDefault();
+        onDuplicateActiveNode();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    pendingDeletion,
+    cancelPendingDeletion,
+    confirmPendingDeletion,
+    connectionEditorSelection,
+    connectionForm,
+    contextMenu,
+    handleContextMenuDismiss,
+    handleConnectionFormSubmit,
+    nodeForm,
+    activeNodeId,
+    selectedGroupId,
+    removeConnectionByKey,
+    removeGroupConnectionByKey,
+    requestNodeRemoval,
+    requestGroupRemoval,
+    setConnectionDraft,
+    setConnectionBuilderMode,
+    setConnectionForm,
+    setNodeForm,
+    setActiveNodeId,
+    setHoveredNodeId,
+    setHoveredEdgeKey,
+    setHoveredGroupLinkKey,
+    profileWindowCount,
+    closeTopProfileWindow,
+    onDuplicateActiveNode,
+  ]);
+};
