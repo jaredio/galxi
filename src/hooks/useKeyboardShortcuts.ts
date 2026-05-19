@@ -101,3 +101,54 @@ export const useKeyboardShortcuts = ({
       }
 
       if (event.key === 'Escape') {
+        setConnectionDraft(null);
+        setConnectionBuilderMode(false);
+        if (connectionForm) {
+          setConnectionForm(null);
+          return;
+        }
+        if (nodeForm) {
+          setNodeForm(null);
+          return;
+        }
+        if (profileWindowCount > 0) {
+          event.preventDefault();
+          closeTopProfileWindow();
+          return;
+        }
+        if (contextMenu) {
+          handleContextMenuDismiss();
+          return;
+        }
+        setActiveNodeId(null);
+        setHoveredNodeId(null);
+        setHoveredEdgeKey(null);
+        setHoveredGroupLinkKey(null);
+        return;
+      }
+
+      if (connectionForm) {
+        if (event.key === 'Delete' && connectionEditorSelection) {
+          event.preventDefault();
+          if (connectionForm.kind === 'node') {
+            removeConnectionByKey(connectionForm.linkKey);
+          } else {
+            removeGroupConnectionByKey(connectionForm.linkKey);
+          }
+          return;
+        }
+        if (
+          event.key === 'Enter' &&
+          !event.shiftKey &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey
+        ) {
+          event.preventDefault();
+          handleConnectionFormSubmit();
+        }
+        return;
+      }
+
+      if (nodeForm) {
+        return;
