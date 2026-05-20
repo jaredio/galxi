@@ -93,3 +93,51 @@ export type ProfileWindowState = {
 export type PendingDeletion = {
   kind: 'node' | 'group';
   id: string;
+  label: string;
+};
+
+export type ConnectionFormState =
+  | {
+      mode: 'edit';
+      kind: 'node';
+      linkKey: string;
+      relation: string;
+    }
+  | {
+      mode: 'edit';
+      kind: 'group';
+      linkKey: string;
+      relation: string;
+    };
+
+export type NodeConnectionEndpoint = {
+  kind: 'node';
+  id: string;
+  label: string;
+  type: NodeType;
+};
+
+export type GroupConnectionEndpoint = {
+  kind: 'group';
+  id: string;
+  label: string;
+  type: GroupType;
+};
+
+export type ConnectionEditorSelection =
+  | {
+      kind: 'node';
+      key: string;
+      relation: string;
+      source: NodeConnectionEndpoint | null;
+      target: NodeConnectionEndpoint | null;
+    }
+  | {
+      kind: 'group';
+      key: string;
+      relation: string;
+      source: GroupConnectionEndpoint | null;
+      target: GroupConnectionEndpoint | null;
+    };
+
+export type BooleanStateSetter = Dispatch<SetStateAction<boolean>>;
