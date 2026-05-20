@@ -45,3 +45,51 @@ export type ContextMenuState =
   | GroupContextMenuState;
 
 export type NodeFormState =
+  | {
+      mode: 'create';
+      position: { x: number; y: number };
+    }
+  | {
+      mode: 'edit';
+      nodeId: string;
+    };
+
+export type ConnectionDraft =
+  | {
+      kind: 'node';
+      sourceNodeId: string;
+      cursor: { x: number; y: number };
+    }
+  | {
+      kind: 'group';
+      sourceGroupId: string;
+      cursor: { x: number; y: number };
+    };
+
+export type GroupFormState =
+  | {
+      mode: 'create';
+      groupId: string;
+    }
+  | {
+      mode: 'edit';
+      groupId: string;
+    };
+
+export type GroupFormValues = {
+  title: string;
+  type: GroupType;
+};
+
+export type ProfileWindowState = {
+  id: string;
+  kind: 'node' | 'group';
+  resourceId: string;
+  position: { x: number; y: number };
+  zIndex: number;
+  editNonce: number;
+};
+
+export type PendingDeletion = {
+  kind: 'node' | 'group';
+  id: string;
