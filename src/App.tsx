@@ -477,15 +477,6 @@ const App = () => {
     notify: showUtilityToast,
     onRestore: handlePersistenceRestore,
   });
-    autosaveCallbackRef.current({
-      nodes,
-      links,
-      groups,
-      groupLinks,
-      nodePositions: { ...nodePositionsRef.current },
-      groupPositions: { ...groupPositionsRef.current },
-    });
-  }, [persistenceReady, nodes, links, groups, groupLinks]);
 
   const handleNodeHover = useCallback((nodeId: string | null) => {
     setHoveredNodeId(nodeId);
@@ -623,8 +614,7 @@ const App = () => {
         setHoveredGroupId(null);
 
         if (created) {
-          setPanelExpanded(false);
-          setPanelGeometry((prev) => clampPanelGeometry(prev));
+          collapsePanel();
           lastSyncedConnectionRef.current = {
             kind: 'node',
             key: linkKey,
@@ -676,8 +666,7 @@ const App = () => {
         setContextMenu(null);
 
         if (created) {
-          setPanelExpanded(false);
-          setPanelGeometry((prev) => clampPanelGeometry(prev));
+          collapsePanel();
           lastSyncedConnectionRef.current = {
             kind: 'group',
             key: linkKey,
@@ -709,9 +698,7 @@ const App = () => {
       setConnectionForm,
       setSelectedGroupId,
       setHoveredGroupId,
-      clampPanelGeometry,
-      setPanelGeometry,
-      setPanelExpanded,
+      collapsePanel,
     ]
   );
 
@@ -838,12 +825,12 @@ const App = () => {
       setActiveNodeId(nodeId);
       setHoveredNodeId(nodeId);
       setContextMenu(null);
-      setPanelGeometry((prev) => clampPanelGeometry(prev));
+      ensurePanelVisible();
       setSelectedGroupId(null);
       setGroupForm(null);
       setHoveredGroupId(null);
     },
-    [nodes, clampPanelGeometry]
+    [nodes, ensurePanelVisible]
   );
 
   const handleLabelChange = useCallback((value: string) => {
@@ -1185,7 +1172,7 @@ const App = () => {
       setNodeForm(null);
       setConnectionForm(null);
       setContextMenu(null);
-      setPanelGeometry((prev) => clampPanelGeometry(prev));
+      ensurePanelVisible();
     },
     [
       groups,
@@ -1196,8 +1183,7 @@ const App = () => {
       setNodeForm,
       setConnectionForm,
       setContextMenu,
-      setPanelGeometry,
-      clampPanelGeometry,
+      ensurePanelVisible,
     ]
   );
 
@@ -1405,19 +1391,12 @@ const App = () => {
       });
       handleContextMenuDismiss();
       setConnectionForm(null);
-      setPanelExpanded(false);
       setSelectedGroupId(null);
       setHoveredGroupId(null);
       setGroupForm(null);
-      setPanelGeometry((prev) =>
-        clampPanelGeometry({
-          ...prev,
-          width: 820,
-          height: 860,
-        })
-      );
+      collapsePanel();
     },
-    [clampPanelGeometry, handleContextMenuDismiss]
+    [collapsePanel, handleContextMenuDismiss]
   );
 
   const handleContextMenuAddNode = useCallback(() => {
@@ -1457,9 +1436,9 @@ const App = () => {
       setNodeForm(null);
       setConnectionForm(null);
       setContextMenu(null);
-      setPanelGeometry((prev) => clampPanelGeometry(prev));
+      ensurePanelVisible();
     },
-    [getGraphCenterPosition, clampPanelGeometry, setPanelGeometry]
+    [getGraphCenterPosition, ensurePanelVisible]
   );
 
   const handleGroupTitleChange = useCallback((value: string) => {
@@ -1619,15 +1598,13 @@ const App = () => {
         setHoveredGroupLinkKey(linkKey);
       }
       handleContextMenuDismiss();
-      setPanelExpanded(false);
-      setPanelGeometry((prev) => clampPanelGeometry(prev));
+      collapsePanel();
     },
     [
       links,
       groupLinks,
       handleContextMenuDismiss,
-      clampPanelGeometry,
-      setPanelGeometry,
+      collapsePanel,
       setNodeForm,
       setGroupForm,
     ]
@@ -2049,27 +2026,7 @@ const App = () => {
     setWelcomeDismissed(true);
   }, [handleSidebarCreateNode]);
 
-  const contextMenuItems = useMemo(() => {
-    if (!contextMenu) {
-      return [];
-    }
-    if (contextMenu.kind === 'canvas') {
-      return [
-        {
-          id: 'add-node',
-          label: 'Add node here',
-          icon: <PlusIcon />,
-          onSelect: handleContextMenuAddNode,
-        },
-      ];
-    }
-
-    if (contextMenu.kind === 'connection') {
-      const targetLink = links.find((link) => makeEdgeKey(link) === contextMenu.edgeKey);
-      const items = [];
-      if (targetLink) {
-        items.push(
-          {
+  const contextMenuItems = useContextMenuItems({
             id: 'open-source-node',
             label: 'Open source profile',
             icon: <EyeIcon />,
