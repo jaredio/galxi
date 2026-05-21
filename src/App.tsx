@@ -12,7 +12,6 @@ import { ConnectionEditorPanel } from './components/ConnectionEditorPanel';
 import { GroupEditorPanel } from './components/GroupEditorPanel';
 import { NodeEditorPanel, type NodeConnection, type NodeFormValues } from './components/NodeEditorPanel';
 import { ProfileWindow } from './components/ProfileWindow';
-import { EditIcon, PlusIcon, TrashIcon, EyeIcon, SettingsIcon } from './components/icons';
 import { DashboardPage, type DashboardEntity } from './components/DashboardPage';
 import { Topbar } from './components/Topbar';
 import { ZoomControls } from './components/ZoomControls';
@@ -30,6 +29,9 @@ import type { TabId } from './constants/tabs';
 import { accent, applyTheme, baseTheme, edgeBase, textPrimary, textSecondary } from './constants/theme';
 import { useForceGraph } from './hooks/useForceGraph';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useGraphPersistence } from './hooks/useGraphPersistence';
+import { usePanelLayout } from './hooks/usePanelLayout';
+import { useContextMenuItems } from './hooks/useContextMenuItems';
 import {
   linkTouchesNode,
   makeEdgeKey,
@@ -49,8 +51,6 @@ import {
   mergeProfileWithSchema,
 } from './schemas/resources';
 import { applyParentAssignments, groupArea, pointWithinGroup } from './lib/groupParenting';
-import { debounce, loadGraph, saveGraph } from './lib/persistence';
-import { logger } from './lib/logger';
 import {
   sanitizeInput,
   validateGroupTitle,
@@ -63,8 +63,6 @@ import type {
   GroupLink,
   GroupPositionMap,
   GroupType,
-  NetworkLink,
-  NetworkNode,
   NodePositionMap,
   NodeType,
   SimulationLink,
@@ -124,7 +122,6 @@ const App = () => {
   const zoomTransformRef = useRef<ZoomTransform>(d3.zoomIdentity);
   const nodePositionsRef = useRef<NodePositionMap>({});
   const groupPositionsRef = useRef<GroupPositionMap>({});
-  const panelViewportRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
 
   const nodes = useGraphStore((state) => state.nodes);
   const links = useGraphStore((state) => state.links);
@@ -178,13 +175,15 @@ const App = () => {
     hoveredNodeId: string | null;
     hoveredEdgeKey: string | null;
   }>({ activeNodeId: null, hoveredNodeId: null, hoveredEdgeKey: null });
-  const [panelGeometry, setPanelGeometry] = useState<{ x: number; y: number; width: number; height: number }>(() => ({
-    x: 48,
-    y: 72,
-    width: 820,
-    height: 860,
-  }));
-  const [panelExpanded, setPanelExpanded] = useState(false);
+  const {
+    panelGeometry,
+    panelExpanded,
+    collapsePanel,
+    ensurePanelVisible,
+    handlePanelMove,
+    handlePanelResize,
+    handlePanelToggleExpand,
+  } = usePanelLayout();
   const [utilityToast, setUtilityToast] = useState<UtilityToastState | null>(null);
   const [connectionForm, setConnectionForm] = useState<ConnectionFormState | null>(null);
   const lastSyncedConnectionRef = useRef<{
@@ -193,26 +192,11 @@ const App = () => {
     relation: string;
   } | null>(null);
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
-  const [persistenceReady, setPersistenceReady] = useState(false);
   const [profileWindows, setProfileWindows] = useState<ProfileWindowState[]>([]);
   const profileSpawnIndexRef = useRef(0);
   const profileZIndexRef = useRef(60);
   const profileEditNonceRef = useRef(0);
   const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion | null>(null);
-  const autosaveCallbackRef = useRef<
-    | null
-    | ((
-        payload: {
-          nodes: NetworkNode[];
-          links: NetworkLink[];
-          groups: CanvasGroup[];
-          groupLinks: GroupLink[];
-          nodePositions: NodePositionMap;
-          groupPositions: GroupPositionMap;
-        }
-      ) => void)
-  >(null);
-  const autosaveErrorRef = useRef(false);
   const [groupDraft, setGroupDraft] = useState<CanvasGroup | null>(null);
   const [connectionBuilderMode, setConnectionBuilderMode] = useState(false);
   const profileContext = useMemo(
@@ -466,29 +450,6 @@ const App = () => {
     setGroupFormValues({ title: target.title, type: target.type });
   }, [groupForm, groups]);
 
-  const clampPanelGeometry = useCallback(
-    (geometry: { x: number; y: number; width: number; height: number }) => {
-      const viewport = panelViewportRef.current;
-      const minWidth = 320;
-      const minHeight = 260;
-      const maxWidth = viewport.width ? Math.max(minWidth, viewport.width - 80) : 1600;
-      const maxHeight = viewport.height ? Math.max(minHeight, viewport.height - 80) : 1200;
-      const width = Math.min(Math.max(geometry.width, minWidth), maxWidth);
-      const height = Math.min(Math.max(geometry.height, minHeight), maxHeight);
-      const maxX = Math.max(0, (viewport.width || width) - width - 24);
-      const maxY = Math.max(0, (viewport.height || height) - height - 24);
-      const x = Math.min(Math.max(geometry.x, 16), maxX);
-      const y = Math.min(Math.max(geometry.y, 48), maxY);
-      return { x, y, width, height };
-    },
-    []
-  );
-
-  useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
-    const updateViewport = () => {
       panelViewportRef.current = {
         width: window.innerWidth,
         height: window.innerHeight,
