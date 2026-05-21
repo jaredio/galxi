@@ -450,17 +450,6 @@ const App = () => {
     setGroupFormValues({ title: target.title, type: target.type });
   }, [groupForm, groups]);
 
-      panelViewportRef.current = {
-        width: window.innerWidth,
-        height: window.innerHeight,
-      };
-      setPanelGeometry((prev) => clampPanelGeometry(prev));
-    };
-    updateViewport();
-    window.addEventListener('resize', updateViewport);
-    return () => window.removeEventListener('resize', updateViewport);
-  }, [clampPanelGeometry]);
-
   const handleContextMenuDismiss = useCallback(() => {
     setContextMenu(null);
   }, []);
@@ -469,55 +458,25 @@ const App = () => {
     setUtilityToast({ id: Date.now(), message });
   }, []);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') {
-      setPersistenceReady(true);
-      return;
-    }
-    const restored = loadGraph();
-    if (restored) {
-      replaceGraph(restored);
-      nodePositionsRef.current = restored.nodePositions ?? {};
-      groupPositionsRef.current = restored.groupPositions ?? {};
+  const handlePersistenceRestore = useCallback(
+    (restored: { timestamp: string }) => {
       setWelcomeDismissed(true);
-      logger.info('Restored graph session from persistence', {
-        nodes: restored.nodes.length,
-        links: restored.links.length,
-        groups: restored.groups.length,
-        restoredAt: restored.timestamp,
-      });
       showUtilityToast(`Restored from: ${formatTimestamp(restored.timestamp)}.`);
-    }
-    setPersistenceReady(true);
-  }, [replaceGraph, showUtilityToast]);
+    },
+    [showUtilityToast]
+  );
 
-  useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
-    autosaveCallbackRef.current = debounce((payload) => {
-      const success = saveGraph(payload);
-      if (!success) {
-        if (!autosaveErrorRef.current) {
-          autosaveErrorRef.current = true;
-          showUtilityToast('Autosave failed. Check console logs.');
-        }
-        return;
-      }
-      if (autosaveErrorRef.current) {
-        autosaveErrorRef.current = false;
-        showUtilityToast('Autosave recovered.');
-      }
-    }, 1200);
-    return () => {
-      autosaveCallbackRef.current = null;
-    };
-  }, [showUtilityToast]);
-
-  useEffect(() => {
-    if (!persistenceReady || !autosaveCallbackRef.current) {
-      return;
-    }
+  useGraphPersistence({
+    nodes,
+    links,
+    groups,
+    groupLinks,
+    nodePositionsRef,
+    groupPositionsRef,
+    replaceGraph,
+    notify: showUtilityToast,
+    onRestore: handlePersistenceRestore,
+  });
     autosaveCallbackRef.current({
       nodes,
       links,
