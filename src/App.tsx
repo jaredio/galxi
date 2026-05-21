@@ -2027,63 +2027,6 @@ const App = () => {
   }, [handleSidebarCreateNode]);
 
   const contextMenuItems = useContextMenuItems({
-            id: 'open-source-node',
-            label: 'Open source profile',
-            icon: <EyeIcon />,
-            onSelect: () => openProfileWindow('node', targetLink.source),
-          },
-          {
-            id: 'open-target-node',
-            label: 'Open target profile',
-            icon: <EyeIcon />,
-            onSelect: () => openProfileWindow('node', targetLink.target),
-          }
-        );
-      }
-      items.push(
-        {
-          id: 'edit-connection',
-          label: 'Edit connection',
-          icon: <EditIcon />,
-          onSelect: () => openConnectionEditorByKey(contextMenu.edgeKey, 'node'),
-        },
-        {
-          id: 'delete-connection',
-          label: 'Delete connection',
-          icon: <TrashIcon />,
-          tone: 'danger' as const,
-          onSelect: () => removeConnectionByKey(contextMenu.edgeKey),
-        }
-      );
-      return items;
-    }
-
-    if (contextMenu.kind === 'group-connection') {
-      const targetLink = groupLinks.find((link) => makeGroupLinkKey(link) === contextMenu.linkKey);
-      const items = [];
-      if (targetLink) {
-        items.push(
-          {
-            id: 'open-source-group',
-            label: 'Open source profile',
-            icon: <EyeIcon />,
-            onSelect: () => openProfileWindow('group', targetLink.sourceGroupId),
-          },
-          {
-            id: 'open-target-group',
-            label: 'Open target profile',
-            icon: <EyeIcon />,
-            onSelect: () => openProfileWindow('group', targetLink.targetGroupId),
-          }
-        );
-      }
-      items.push(
-        {
-          id: 'edit-group-connection',
-          label: 'Edit group link',
-          icon: <EditIcon />,
-          onSelect: () => openConnectionEditorByKey(contextMenu.linkKey, 'group'),
-        },
         {
           id: 'delete-group-connection',
           label: 'Delete group link',
