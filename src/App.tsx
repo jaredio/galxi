@@ -2027,63 +2027,6 @@ const App = () => {
   }, [handleSidebarCreateNode]);
 
   const contextMenuItems = useContextMenuItems({
-        {
-          id: 'delete-group-connection',
-          label: 'Delete group link',
-          icon: <TrashIcon />,
-          tone: 'danger' as const,
-          onSelect: () => removeGroupConnectionByKey(contextMenu.linkKey),
-        }
-      );
-      return items;
-    }
-
-    if (contextMenu.kind === 'group') {
-      return [
-        {
-          id: 'open-group-profile',
-          label: 'Open profile',
-          icon: <EyeIcon />,
-          onSelect: () => openProfileWindow('group', contextMenu.groupId),
-        },
-        {
-          id: 'edit-group-profile',
-          label: 'Edit profile details',
-          icon: <EditIcon />,
-          onSelect: () => openProfileWindow('group', contextMenu.groupId, { startEditing: true }),
-        },
-        {
-          id: 'edit-group',
-          label: 'Edit group',
-          icon: <SettingsIcon />,
-          onSelect: () => openGroupEditor(contextMenu.groupId),
-        },
-        {
-          id: 'delete-group',
-          label: 'Delete group',
-          icon: <TrashIcon />,
-          tone: 'danger' as const,
-          onSelect: () => requestGroupRemoval(contextMenu.groupId),
-        },
-      ];
-    }
-
-    return [
-      {
-        id: 'open-node-profile',
-        label: 'Open profile',
-        icon: <EyeIcon />,
-        onSelect: () => openProfileWindow('node', contextMenu.nodeId),
-      },
-      {
-        id: 'edit-node-profile',
-        label: 'Edit profile details',
-        icon: <EditIcon />,
-        onSelect: () => openProfileWindow('node', contextMenu.nodeId, { startEditing: true }),
-      },
-      {
-        id: 'edit-node',
-        label: 'Edit node',
         icon: <SettingsIcon />,
         onSelect: () => openNodeEditorById(contextMenu.nodeId),
       },
