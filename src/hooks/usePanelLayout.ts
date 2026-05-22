@@ -54,3 +54,59 @@ export const usePanelLayout = () => {
     };
     updateViewport();
     window.addEventListener('resize', updateViewport);
+    return () => window.removeEventListener('resize', updateViewport);
+  }, [updatePanelGeometry]);
+
+  const ensurePanelVisible = useCallback(() => {
+    updatePanelGeometry((prev) => prev);
+  }, [updatePanelGeometry]);
+
+  const collapsePanel = useCallback(() => {
+    setPanelExpanded(false);
+    updatePanelGeometry((prev) => ({
+      ...prev,
+      width: INITIAL_GEOMETRY.width,
+      height: INITIAL_GEOMETRY.height,
+    }));
+  }, [updatePanelGeometry]);
+
+  const handlePanelMove = useCallback(
+    (position: { x: number; y: number }) => {
+      updatePanelGeometry((prev) => ({
+        ...prev,
+        x: position.x,
+        y: position.y,
+      }));
+    },
+    [updatePanelGeometry]
+  );
+
+  const handlePanelResize = useCallback(
+    (geometry: PanelGeometry) => {
+      updatePanelGeometry(() => geometry);
+    },
+    [updatePanelGeometry]
+  );
+
+  const handlePanelToggleExpand = useCallback(() => {
+    setPanelExpanded((prev) => {
+      const next = !prev;
+      updatePanelGeometry((current) => ({
+        ...current,
+        width: next ? EXPANDED_GEOMETRY.width : INITIAL_GEOMETRY.width,
+        height: next ? EXPANDED_GEOMETRY.height : INITIAL_GEOMETRY.height,
+      }));
+      return next;
+    });
+  }, [updatePanelGeometry]);
+
+  return {
+    panelGeometry,
+    panelExpanded,
+    collapsePanel,
+    ensurePanelVisible,
+    handlePanelMove,
+    handlePanelResize,
+    handlePanelToggleExpand,
+  };
+};
