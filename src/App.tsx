@@ -2027,66 +2027,19 @@ const App = () => {
   }, [handleSidebarCreateNode]);
 
   const contextMenuItems = useContextMenuItems({
-        icon: <SettingsIcon />,
-        onSelect: () => openNodeEditorById(contextMenu.nodeId),
-      },
-      {
-        id: 'delete-node',
-        label: 'Delete node',
-        icon: <TrashIcon />,
-        tone: 'danger' as const,
-        onSelect: () => requestNodeRemoval(contextMenu.nodeId),
-      },
-    ];
-  }, [
     contextMenu,
-    handleContextMenuAddNode,
-    openConnectionEditorByKey,
-    openNodeEditorById,
-    removeConnectionByKey,
-    removeGroupConnectionByKey,
-    requestNodeRemoval,
-    openGroupEditor,
-    requestGroupRemoval,
     links,
     groupLinks,
+    onAddNodeAtPosition: handleContextMenuAddNode,
     openProfileWindow,
-  ]);
-
-  const handlePanelMove = useCallback(
-    (position: { x: number; y: number }) => {
-      setPanelGeometry((prev) => clampPanelGeometry({ ...prev, ...position }));
-    },
-    [clampPanelGeometry]
-  );
-
-  const handlePanelResize = useCallback(
-    (geometry: { x: number; y: number; width: number; height: number }) => {
-      setPanelGeometry(() =>
-        clampPanelGeometry({
-          x: geometry.x,
-          y: geometry.y,
-          width: geometry.width,
-          height: geometry.height,
-        })
-      );
-    },
-    [clampPanelGeometry]
-  );
-
-  const handlePanelToggleExpand = useCallback(() => {
-    setPanelExpanded((prev) => {
-      const next = !prev;
-      setPanelGeometry((current) =>
-        clampPanelGeometry({
-          ...current,
-          width: next ? 960 : 820,
-          height: next ? 980 : 860,
-        })
-      );
-      return next;
-    });
-  }, [clampPanelGeometry]);
+    openConnectionEditorByKey,
+    removeConnectionByKey,
+    removeGroupConnectionByKey,
+    openGroupEditor,
+    requestGroupRemoval,
+    openNodeEditorById,
+    requestNodeRemoval,
+  });
 
   const showWelcome = !welcomeDismissed && nodes.length === 0 && groups.length === 0;
 
