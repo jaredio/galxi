@@ -239,66 +239,6 @@ const App = () => {
 
   useEffect(() => {
     applyTheme(baseTheme);
-            id: windowId,
-            kind,
-            resourceId,
-            position: getProfileSpawnPosition(),
-            zIndex,
-            editNonce: shouldEdit ? editNonce : 0,
-          },
-        ];
-      });
-    },
-    [getNextProfileZIndex, getProfileSpawnPosition]
-  );
-
-  const focusProfileWindow = useCallback(
-    (windowId: string) => {
-      setProfileWindows((prev) => {
-        if (!prev.some((win) => win.id === windowId)) {
-          return prev;
-        }
-        const zIndex = getNextProfileZIndex();
-        return prev.map((win) => (win.id === windowId ? { ...win, zIndex } : win));
-      });
-    },
-    [getNextProfileZIndex]
-  );
-
-  const moveProfileWindow = useCallback(
-    (windowId: string, position: { x: number; y: number }) => {
-      setProfileWindows((prev) =>
-        prev.map((win) =>
-          win.id === windowId ? { ...win, position: clampProfilePosition(position) } : win
-        )
-      );
-    },
-    [clampProfilePosition]
-  );
-
-  const closeProfileWindowById = useCallback((windowId: string) => {
-    setProfileWindows((prev) => prev.filter((win) => win.id !== windowId));
-  }, []);
-
-  const closeProfileWindowsByResource = useCallback(
-    (kind: ProfileWindowState['kind'], resourceId: string) => {
-      setProfileWindows((prev) =>
-        prev.filter((win) => !(win.kind === kind && win.resourceId === resourceId))
-      );
-    },
-    []
-  );
-
-  const closeTopProfileWindow = useCallback(() => {
-    setProfileWindows((prev) => {
-      if (prev.length === 0) {
-        return prev;
-      }
-      const topWindow = prev.reduce((highest, next) =>
-        next.zIndex > highest.zIndex ? next : highest
-      );
-      return prev.filter((win) => win.id !== topWindow.id);
-    });
   }, []);
 
   const handleProfileFieldChange = useCallback(
@@ -1638,7 +1578,7 @@ const App = () => {
     setHoveredNodeId,
     setHoveredEdgeKey,
     setHoveredGroupLinkKey,
-    profileWindowCount: profileWindows.length,
+    profileWindowCount,
     closeTopProfileWindow,
     onDuplicateActiveNode: duplicateActiveNode,
   });
