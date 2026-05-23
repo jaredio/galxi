@@ -42,3 +42,48 @@ export const useProfileWindows = () => {
   }, []);
 
   const openProfileWindow = useCallback(
+    (kind: ProfileWindowState['kind'], resourceId: string, options?: OpenOptions) => {
+      const windowId = `${kind}:${resourceId}`;
+      const shouldEdit = Boolean(options?.startEditing);
+      const editNonce = shouldEdit ? ++profileEditNonceRef.current : 0;
+      setProfileWindows((prev) => {
+        const existing = prev.find((win) => win.id === windowId);
+        const zIndex = getNextProfileZIndex();
+        if (existing) {
+          return prev.map((win) =>
+            win.id === windowId
+              ? { ...win, zIndex, editNonce: shouldEdit ? editNonce : win.editNonce }
+              : win
+          );
+        }
+        return [
+          ...prev,
+          {
+            id: windowId,
+            kind,
+            resourceId,
+            position: getProfileSpawnPosition(),
+            zIndex,
+            editNonce: shouldEdit ? editNonce : 0,
+          },
+        ];
+      });
+    },
+    [getNextProfileZIndex, getProfileSpawnPosition]
+  );
+
+  const focusProfileWindow = useCallback(
+    (windowId: string) => {
+      setProfileWindows((prev) => {
+        if (!prev.some((win) => win.id === windowId)) {
+          return prev;
+        }
+        const zIndex = getNextProfileZIndex();
+        return prev.map((win) => (win.id === windowId ? { ...win, zIndex } : win));
+      });
+    },
+    [getNextProfileZIndex]
+  );
+
+  const moveProfileWindow = useCallback(
+    (windowId: string, position: { x: number; y: number }) => {
