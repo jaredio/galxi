@@ -87,3 +87,48 @@ export const useProfileWindows = () => {
 
   const moveProfileWindow = useCallback(
     (windowId: string, position: { x: number; y: number }) => {
+      setProfileWindows((prev) =>
+        prev.map((win) =>
+          win.id === windowId ? { ...win, position: clampProfilePosition(position) } : win
+        )
+      );
+    },
+    [clampProfilePosition]
+  );
+
+  const closeProfileWindowById = useCallback((windowId: string) => {
+    setProfileWindows((prev) => prev.filter((win) => win.id !== windowId));
+  }, []);
+
+  const closeProfileWindowsByResource = useCallback(
+    (kind: ProfileWindowState['kind'], resourceId: string) => {
+      setProfileWindows((prev) =>
+        prev.filter((win) => !(win.kind === kind && win.resourceId === resourceId))
+      );
+    },
+    []
+  );
+
+  const closeTopProfileWindow = useCallback(() => {
+    setProfileWindows((prev) => {
+      if (prev.length === 0) {
+        return prev;
+      }
+      const topWindow = prev.reduce((highest, next) =>
+        next.zIndex > highest.zIndex ? next : highest
+      );
+      return prev.filter((win) => win.id !== topWindow.id);
+    });
+  }, []);
+
+  return {
+    profileWindows,
+    profileWindowCount: profileWindows.length,
+    openProfileWindow,
+    focusProfileWindow,
+    moveProfileWindow,
+    closeProfileWindowById,
+    closeProfileWindowsByResource,
+    closeTopProfileWindow,
+  };
+};
