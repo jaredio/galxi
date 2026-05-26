@@ -33,3 +33,39 @@ export const useDeletionBanner = ({
   const requestGroupRemoval = useCallback(
     (groupId: string) => {
       setPendingDeletion({
+        kind: 'group',
+        id: groupId,
+        label: resolveGroupLabel(groupId),
+      });
+    },
+    [resolveGroupLabel]
+  );
+
+  const confirmPendingDeletion = useCallback(() => {
+    setPendingDeletion((current) => {
+      if (!current) {
+        return current;
+      }
+      if (current.kind === 'node') {
+        removeNodeById(current.id);
+        notify?.(`${current.label} deleted.`);
+      } else {
+        removeGroupById(current.id);
+        notify?.(`${current.label} deleted.`);
+      }
+      return null;
+    });
+  }, [notify, removeGroupById, removeNodeById]);
+
+  const cancelPendingDeletion = useCallback(() => {
+    setPendingDeletion(null);
+  }, []);
+
+  return {
+    pendingDeletion,
+    requestNodeRemoval,
+    requestGroupRemoval,
+    confirmPendingDeletion,
+    cancelPendingDeletion,
+  };
+};
