@@ -71,6 +71,49 @@ const isCanvasGroup = (value: unknown): value is CanvasGroup => {
   );
 };
 
+const isGroupLink = (value: unknown): value is GroupLink => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    typeof value.sourceGroupId === 'string' &&
+    typeof value.targetGroupId === 'string' &&
+    typeof value.relation === 'string'
+  );
+};
+
+const isGraphDataPayload = (value: unknown): value is GraphData => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  if (typeof value.version !== 'number' || typeof value.timestamp !== 'string') {
+    return false;
+  }
+  if (
+    !Array.isArray(value.nodes) ||
+    !value.nodes.every(isNetworkNode) ||
+    !Array.isArray(value.links) ||
+    !value.links.every(isNetworkLink)
+  ) {
+    return false;
+  }
+  if (
+    !Array.isArray(value.groups) ||
+    !value.groups.every(isCanvasGroup) ||
+    !Array.isArray(value.groupLinks) ||
+    !value.groupLinks.every(isGroupLink)
+  ) {
+    return false;
+  }
+  if (!isNodePositionMap(value.nodePositions ?? {})) {
+    return false;
+  }
+  if (!isNodePositionMap(value.groupPositions ?? {})) {
+    return false;
+  }
+  return true;
+};
+
 export type GraphData = {
   version: number;
   timestamp: string;
@@ -133,7 +176,18 @@ export const loadGraph = (): GraphData | null => {
       return null;
     }
 
-    const data = JSON.parse(serialized) as GraphData;
+    const parsed = JSON.parse(serialized) as unknown;
+
+    if (!isGraphDataPayload(parsed)) {
+      logger.warn('Saved graph data failed validation, ignoring payload');
+      return null;
+    }
+
+    const data: GraphData = {
+      ...parsed,
+      nodePositions: parsed.nodePositions ?? {},
+      groupPositions: parsed.groupPositions ?? {},
+    };
 
     // Validate version
     if (data.version !== STORAGE_VERSION) {
