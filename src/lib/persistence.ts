@@ -16,6 +16,61 @@ import { logger } from './logger';
 const STORAGE_KEY = 'galxi-graph-data';
 const STORAGE_VERSION = 1;
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const isNodePositionMap = (value: unknown): value is NodePositionMap => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return Object.values(value).every(
+    (coords) =>
+      isRecord(coords) &&
+      typeof coords.x === 'number' &&
+      Number.isFinite(coords.x) &&
+      typeof coords.y === 'number' &&
+      Number.isFinite(coords.y)
+  );
+};
+
+const isNetworkNode = (value: unknown): value is NetworkNode => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    typeof value.id === 'string' &&
+    typeof value.type === 'string' &&
+    typeof value.label === 'string' &&
+    (typeof value.group === 'string' || typeof value.group === 'undefined')
+  );
+};
+
+const isNetworkLink = (value: unknown): value is NetworkLink => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    typeof value.source === 'string' &&
+    typeof value.target === 'string' &&
+    typeof value.relation === 'string'
+  );
+};
+
+const isCanvasGroup = (value: unknown): value is CanvasGroup => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    typeof value.id === 'string' &&
+    typeof value.type === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.x === 'number' &&
+    typeof value.y === 'number' &&
+    typeof value.width === 'number' &&
+    typeof value.height === 'number'
+  );
+};
+
 export type GraphData = {
   version: number;
   timestamp: string;
