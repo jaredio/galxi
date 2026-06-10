@@ -34,6 +34,7 @@ import { usePanelLayout } from './hooks/usePanelLayout';
 import { useContextMenuItems } from './hooks/useContextMenuItems';
 import { useProfileWindows } from './hooks/useProfileWindows';
 import { useDeletionBanner } from './hooks/useDeletionBanner';
+import { useGraphOrchestration } from './hooks/useGraphOrchestration';
 import {
   linkTouchesNode,
   makeEdgeKey,
@@ -136,13 +137,6 @@ const App = () => {
   const replaceGraph = useGraphStore((state) => state.replaceGraph);
   const [activeTab, setActiveTab] = useState<TabId>('canvas');
   const isCanvasView = activeTab === 'canvas';
-  const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
-  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
-  const [hoveredEdgeKey, setHoveredEdgeKey] = useState<string | null>(null);
-  const [hoveredGroupLinkKey, setHoveredGroupLinkKey] = useState<string | null>(null);
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
-  const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
-  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [nodeForm, setNodeForm] = useState<NodeFormState | null>(null);
   const [formValues, setFormValues] = useState<NodeFormValues>({
     label: '',
@@ -166,7 +160,6 @@ const App = () => {
     const normalizedGroup = currentNode.group ?? '';
     setFormValues((prev) => (prev.group === normalizedGroup ? prev : { ...prev, group: normalizedGroup }));
   }, [nodeForm, nodes]);
-  const [connectionDraft, setConnectionDraft] = useState<ConnectionDraft | null>(null);
   const [groupForm, setGroupForm] = useState<GroupFormState | null>(null);
   const [groupFormValues, setGroupFormValues] = useState<GroupFormValues>({
     title: '',
@@ -205,7 +198,6 @@ const App = () => {
     closeTopProfileWindow,
   } = useProfileWindows();
   const [groupDraft, setGroupDraft] = useState<CanvasGroup | null>(null);
-  const [connectionBuilderMode, setConnectionBuilderMode] = useState(false);
   const profileContext = useMemo(
     () => ({
       nodes,
@@ -364,13 +356,61 @@ const App = () => {
     setGroupFormValues({ title: target.title, type: target.type });
   }, [groupForm, groups]);
 
-  const handleContextMenuDismiss = useCallback(() => {
-    setContextMenu(null);
-  }, []);
-
   const showUtilityToast = useCallback((message: string) => {
     setUtilityToast({ id: Date.now(), message });
   }, []);
+
+  const {
+    state: {
+      connectionDraft,
+      connectionBuilderMode,
+      activeNodeId,
+      hoveredNodeId,
+      hoveredEdgeKey,
+      hoveredGroupLinkKey,
+      hoveredGroupId,
+      selectedGroupId,
+      contextMenu,
+    },
+    actions: {
+      setConnectionDraft,
+      setConnectionBuilderMode,
+      setActiveNodeId,
+      setHoveredNodeId,
+      setHoveredEdgeKey,
+      setHoveredGroupLinkKey,
+      setHoveredGroupId,
+      setSelectedGroupId,
+      setContextMenu,
+      handleSidebarStartConnection,
+      handleCanvasBackgroundClick,
+      handleNodeClick,
+      handleNodeAuxClick,
+      handleNodeDoubleClick,
+      handleNodeContextMenu,
+      handleEdgeHover,
+      handleGroupHover,
+      handleGroupLinkHover,
+      handleGroupLinkContextMenu,
+      handleGroupAuxClick,
+      handleGroupSelect,
+      handleGroupContextMenu,
+      handleGroupDoubleClick,
+      handleContextMenuDismiss,
+    },
+  } = useGraphOrchestration({
+    links,
+    groupLinks,
+    setLinks,
+    setGroupLinks,
+    collapsePanel,
+    setConnectionForm,
+    setNodeForm,
+    setGroupForm,
+    showUtilityToast,
+    openProfileWindow,
+    nodePositionsRef,
+    groupPositionsRef,
 
   const handlePersistenceRestore = useCallback(
     (restored: { timestamp: string }) => {
