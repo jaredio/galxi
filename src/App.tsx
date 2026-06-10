@@ -411,6 +411,8 @@ const App = () => {
     openProfileWindow,
     nodePositionsRef,
     groupPositionsRef,
+    lastSyncedConnectionRef,
+  });
 
   const handlePersistenceRestore = useCallback(
     (restored: { timestamp: string }) => {
@@ -436,22 +438,12 @@ const App = () => {
     setHoveredNodeId(nodeId);
   }, []);
 
-  const handleEdgeHover = useCallback((edgeKey: string | null) => {
-    setHoveredEdgeKey(edgeKey);
-  }, []);
-
   const handleThemeUtilities = useCallback(() => {
     showUtilityToast('Theme controls coming soon.');
   }, [showUtilityToast]);
 
   const handleSettingsUtilities = useCallback(() => {
     showUtilityToast('Settings panel coming soon.');
-  }, [showUtilityToast]);
-
-  const handleSidebarStartConnection = useCallback(() => {
-    setConnectionDraft(null);
-    setConnectionBuilderMode(true);
-    showUtilityToast('Select the source node to start a connection.');
   }, [showUtilityToast]);
 
   const findBestGroupForPoint = useCallback(
@@ -515,60 +507,6 @@ const App = () => {
     });
   }, [findBestGroupForPoint, groups, setNodes]);
 
-  const handleCanvasBackgroundClick = useCallback(() => {
-    setConnectionDraft(null);
-    setConnectionBuilderMode(false);
-    setActiveNodeId(null);
-    setHoveredNodeId(null);
-    setHoveredEdgeKey(null);
-    setHoveredGroupLinkKey(null);
-    setContextMenu(null);
-    setConnectionForm(null);
-    setSelectedGroupId(null);
-    setHoveredGroupId(null);
-    setGroupForm(null);
-  }, []);
-
-  const finalizeConnectionDraft = useCallback(
-    (target: { kind: 'node'; nodeId: string } | { kind: 'group'; groupId: string }) => {
-      if (!connectionDraft) {
-        return false;
-      }
-
-      if (connectionDraft.kind === 'node' && target.kind === 'node') {
-        const targetNodeId = target.nodeId;
-        if (connectionDraft.sourceNodeId === targetNodeId) {
-          setConnectionDraft(null);
-          return true;
-        }
-
-        const sourceId = connectionDraft.sourceNodeId;
-        const linkKey = `${sourceId}->${targetNodeId}`;
-        const linkExists = links.some((link) => link.source === sourceId && link.target === targetNodeId);
-        const created = !linkExists;
-
-        if (created) {
-          setLinks((prev) => [
-            ...prev,
-            {
-              source: sourceId,
-              target: targetNodeId,
-              relation: '',
-            },
-          ]);
-        }
-
-        setConnectionDraft(null);
-        setActiveNodeId(targetNodeId);
-        setHoveredNodeId(targetNodeId);
-        setHoveredEdgeKey(linkKey);
-        setHoveredGroupLinkKey(null);
-        setContextMenu(null);
-        setSelectedGroupId(null);
-        setHoveredGroupId(null);
-
-        if (created) {
-          collapsePanel();
           lastSyncedConnectionRef.current = {
             kind: 'node',
             key: linkKey,
