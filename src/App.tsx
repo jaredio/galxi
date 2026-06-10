@@ -507,62 +507,12 @@ const App = () => {
     });
   }, [findBestGroupForPoint, groups, setNodes]);
 
-      const sourcePosition =
-        nodePositionsRef.current[node.id] ?? { x: node.x ?? 0, y: node.y ?? 0 };
-
-      setConnectionDraft({
-        kind: 'node',
-        sourceNodeId: node.id,
-        cursor: { x: sourcePosition.x, y: sourcePosition.y },
-      });
-      setActiveNodeId(node.id);
-      setHoveredNodeId(node.id);
-      setContextMenu(null);
-      setHoveredGroupLinkKey(null);
-      setConnectionForm(null);
-      setSelectedGroupId(null);
-      setGroupForm(null);
-      setHoveredGroupId(null);
-    },
-    [finalizeConnectionDraft]
-  );
-
-  const handleNodeDoubleClick = useCallback(
-    (node: SimulationNode) => {
-      if (finalizeConnectionDraft({ kind: 'node', nodeId: node.id })) {
-        return;
-      }
-      openProfileWindow('node', node.id);
-    },
-    [finalizeConnectionDraft, openProfileWindow]
-  );
-
   const handleNodeDragEnd = useCallback(
     (nodeId: string, position: { x: number; y: number }) => {
       assignNodeToGroupByPosition(nodeId, position);
     },
     [assignNodeToGroupByPosition]
   );
-
-  const handleNodeContextMenu = useCallback((event: MouseEvent, node: SimulationNode) => {
-    event.preventDefault();
-    setConnectionDraft(null);
-    setActiveNodeId(node.id);
-    setHoveredNodeId(node.id);
-    setHoveredEdgeKey(null);
-    setHoveredGroupLinkKey(null);
-    setConnectionForm(null);
-    setSelectedGroupId(null);
-    setGroupForm(null);
-    setHoveredGroupId(null);
-    setContextMenu({
-      kind: 'node',
-      screenX: event.clientX,
-      screenY: event.clientY,
-      nodeId: node.id,
-    });
-  }, [setHoveredEdgeKey, setSelectedGroupId, setGroupForm, setHoveredGroupId]);
-
   const openNodeEditorById = useCallback(
     (nodeId: string) => {
       const target = nodes.find((candidate) => candidate.id === nodeId);
@@ -784,22 +734,6 @@ const App = () => {
     notify: showUtilityToast,
   });
 
-  const handleGroupHover = useCallback((groupId: string | null) => {
-    setHoveredGroupId(groupId);
-  }, []);
-
-  const handleGroupLinkHover = useCallback((linkKey: string | null) => {
-    setHoveredGroupLinkKey(linkKey);
-  }, []);
-
-  const handleGroupLinkContextMenu = useCallback(
-    (event: MouseEvent, link: GroupLink) => {
-      const linkKey = makeGroupLinkKey(link);
-      setConnectionDraft(null);
-      setActiveNodeId(null);
-      setHoveredNodeId(null);
-      setHoveredEdgeKey(null);
-      setSelectedGroupId(null);
       setHoveredGroupId(null);
       setConnectionForm(null);
       setHoveredGroupLinkKey(linkKey);
