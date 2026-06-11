@@ -62,3 +62,68 @@ export const useGraphOrchestration = ({
   const [hoveredEdgeKey, setHoveredEdgeKey] = useState<string | null>(null);
   const [hoveredGroupLinkKey, setHoveredGroupLinkKey] = useState<string | null>(null);
   const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+
+  const handleSidebarStartConnection = useCallback(() => {
+    setConnectionDraft(null);
+    setConnectionBuilderMode(true);
+    showUtilityToast('Select the source node to start a connection.');
+  }, [showUtilityToast]);
+
+  const handleCanvasBackgroundClick = useCallback(() => {
+    setConnectionDraft(null);
+    setConnectionBuilderMode(false);
+    setActiveNodeId(null);
+    setHoveredNodeId(null);
+    setHoveredEdgeKey(null);
+    setHoveredGroupLinkKey(null);
+    setContextMenu(null);
+    setConnectionForm(null);
+    setSelectedGroupId(null);
+    setHoveredGroupId(null);
+    setGroupForm(null);
+  }, [setConnectionForm, setGroupForm]);
+
+  const finalizeConnectionDraft = useCallback(
+    (target: { kind: 'node'; nodeId: string } | { kind: 'group'; groupId: string }) => {
+      if (!connectionDraft) {
+        return false;
+      }
+
+      if (connectionDraft.kind === 'node' && target.kind === 'node') {
+        const targetNodeId = target.nodeId;
+        if (connectionDraft.sourceNodeId === targetNodeId) {
+          setConnectionDraft(null);
+          return true;
+        }
+        const sourceId = connectionDraft.sourceNodeId;
+        const linkKey = `${sourceId}->${targetNodeId}`;
+        const linkExists = links.some((link) => link.source === sourceId && link.target === targetNodeId);
+        const created = !linkExists;
+        if (created) {
+          setLinks((prev) => [
+            ...prev,
+            {
+              source: sourceId,
+              target: targetNodeId,
+              relation: '',
+            },
+          ]);
+        }
+        setConnectionDraft(null);
+        setActiveNodeId(targetNodeId);
+        setHoveredNodeId(targetNodeId);
+        setHoveredEdgeKey(linkKey);
+        setHoveredGroupLinkKey(null);
+        setContextMenu(null);
+        setSelectedGroupId(null);
+        setHoveredGroupId(null);
+        if (created) {
+          collapsePanel();
+          lastSyncedConnectionRef.current = {
+            kind: 'node',
+            key: linkKey,
+            relation: '',
+          };
+          setConnectionForm({
