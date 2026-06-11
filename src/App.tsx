@@ -734,34 +734,6 @@ const App = () => {
     notify: showUtilityToast,
   });
 
-    (groupId: string | null) => {
-      if (groupId && finalizeConnectionDraft({ kind: 'group', groupId })) {
-        return;
-      }
-
-      setSelectedGroupId(groupId);
-      if (groupId) {
-        setActiveNodeId(null);
-        setNodeForm(null);
-        setContextMenu(null);
-        setHoveredEdgeKey(null);
-      } else {
-        setGroupForm(null);
-        setConnectionForm(null);
-      }
-    },
-    [
-      finalizeConnectionDraft,
-      setActiveNodeId,
-      setNodeForm,
-      setConnectionForm,
-      setContextMenu,
-      setHoveredEdgeKey,
-      setHoveredGroupLinkKey,
-      setGroupForm,
-    ]
-  );
-
   const openGroupEditor = useCallback(
     (groupId: string, mode: GroupFormState['mode'] = 'edit') => {
       const target = groups.find((group) => group.id === groupId);
@@ -794,44 +766,6 @@ const App = () => {
       setContextMenu,
       ensurePanelVisible,
     ]
-  );
-
-  const handleGroupContextMenu = useCallback(
-    (event: MouseEvent, group: CanvasGroup) => {
-      setContextMenu({
-        kind: 'group',
-        screenX: event.clientX,
-        screenY: event.clientY,
-        groupId: group.id,
-      });
-      setSelectedGroupId(group.id);
-      setHoveredGroupId(group.id);
-      setActiveNodeId(null);
-      setNodeForm(null);
-      setConnectionForm(null);
-      setHoveredEdgeKey(null);
-      setHoveredGroupLinkKey(null);
-    },
-    [
-      setContextMenu,
-      setSelectedGroupId,
-      setHoveredGroupId,
-      setActiveNodeId,
-      setNodeForm,
-      setConnectionForm,
-      setHoveredEdgeKey,
-      setHoveredGroupLinkKey,
-    ]
-  );
-
-  const handleGroupDoubleClick = useCallback(
-    (group: CanvasGroup) => {
-      if (finalizeConnectionDraft({ kind: 'group', groupId: group.id })) {
-        return;
-      }
-      openProfileWindow('group', group.id);
-    },
-    [finalizeConnectionDraft, openProfileWindow]
   );
 
   const handleGroupMove = useCallback(
