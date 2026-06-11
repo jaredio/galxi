@@ -192,3 +192,68 @@ export const useGraphOrchestration = ({
       lastSyncedConnectionRef,
       links,
       setConnectionForm,
+      setGroupLinks,
+      setLinks,
+    ]
+  );
+
+  const handleNodeClick = useCallback(
+    (node: SimulationNode) => {
+      if (connectionBuilderMode && !connectionDraft) {
+        setConnectionBuilderMode(false);
+        const sourcePosition =
+          nodePositionsRef.current[node.id] ?? { x: node.x ?? 0, y: node.y ?? 0 };
+        setConnectionDraft({
+          kind: 'node',
+          sourceNodeId: node.id,
+          cursor: { x: sourcePosition.x, y: sourcePosition.y },
+        });
+        setActiveNodeId(node.id);
+        setHoveredNodeId(node.id);
+        setContextMenu(null);
+        setHoveredGroupLinkKey(null);
+        setConnectionForm(null);
+        setSelectedGroupId(null);
+        setGroupForm(null);
+        setHoveredGroupId(null);
+        showUtilityToast('Select the target to finish the connection.');
+        return;
+      }
+      if (finalizeConnectionDraft({ kind: 'node', nodeId: node.id })) {
+        return;
+      }
+      setConnectionDraft(null);
+      setActiveNodeId(node.id);
+      setHoveredNodeId(node.id);
+      setContextMenu(null);
+      setHoveredGroupLinkKey(null);
+      setConnectionForm(null);
+      setSelectedGroupId(null);
+      setGroupForm(null);
+      setHoveredGroupId(null);
+    },
+    [
+      connectionBuilderMode,
+      connectionDraft,
+      finalizeConnectionDraft,
+      nodePositionsRef,
+      setConnectionForm,
+      setGroupForm,
+      showUtilityToast,
+    ]
+  );
+
+  const handleNodeAuxClick = useCallback(
+    (_event: MouseEvent, node: SimulationNode) => {
+      if (finalizeConnectionDraft({ kind: 'node', nodeId: node.id })) {
+        return;
+      }
+      const sourcePosition =
+        nodePositionsRef.current[node.id] ?? { x: node.x ?? 0, y: node.y ?? 0 };
+      setConnectionDraft({
+        kind: 'node',
+        sourceNodeId: node.id,
+        cursor: { x: sourcePosition.x, y: sourcePosition.y },
+      });
+      setActiveNodeId(node.id);
+      setHoveredNodeId(node.id);
