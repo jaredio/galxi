@@ -127,3 +127,68 @@ export const useGraphOrchestration = ({
             relation: '',
           };
           setConnectionForm({
+            mode: 'edit',
+            kind: 'node',
+            linkKey,
+            relation: '',
+          });
+        }
+        return true;
+      }
+
+      if (connectionDraft.kind === 'group' && target.kind === 'group') {
+        const targetGroupId = target.groupId;
+        if (connectionDraft.sourceGroupId === targetGroupId) {
+          setConnectionDraft(null);
+          return true;
+        }
+        const sourceGroupId = connectionDraft.sourceGroupId;
+        const linkKey = `${sourceGroupId}->${targetGroupId}`;
+        const linkExists = groupLinks.some(
+          (link) => link.sourceGroupId === sourceGroupId && link.targetGroupId === targetGroupId
+        );
+        const created = !linkExists;
+        if (created) {
+          setGroupLinks((prev) => [
+            ...prev,
+            {
+              sourceGroupId,
+              targetGroupId,
+              relation: '',
+            },
+          ]);
+        }
+        setConnectionDraft(null);
+        setSelectedGroupId(targetGroupId);
+        setHoveredGroupId(targetGroupId);
+        setActiveNodeId(null);
+        setHoveredNodeId(null);
+        setHoveredEdgeKey(null);
+        setHoveredGroupLinkKey(linkKey);
+        setContextMenu(null);
+        if (created) {
+          collapsePanel();
+          lastSyncedConnectionRef.current = {
+            kind: 'group',
+            key: linkKey,
+            relation: '',
+          };
+          setConnectionForm({
+            mode: 'edit',
+            kind: 'group',
+            linkKey,
+            relation: '',
+          });
+        }
+        return true;
+      }
+
+      return false;
+    },
+    [
+      collapsePanel,
+      connectionDraft,
+      groupLinks,
+      lastSyncedConnectionRef,
+      links,
+      setConnectionForm,
