@@ -322,3 +322,68 @@ export const useGraphOrchestration = ({
       setHoveredGroupId(null);
       setConnectionForm(null);
       setHoveredGroupLinkKey(linkKey);
+      setContextMenu({
+        kind: 'group-connection',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        linkKey,
+      });
+    },
+    [setConnectionForm]
+  );
+
+  const handleGroupAuxClick = useCallback(
+    (_event: MouseEvent, group: CanvasGroup) => {
+      if (finalizeConnectionDraft({ kind: 'group', groupId: group.id })) {
+        return;
+      }
+      const sourcePosition =
+        groupPositionsRef.current[group.id] ?? {
+          x: group.x + group.width / 2,
+          y: group.y + group.height / 2,
+        };
+      setConnectionDraft({
+        kind: 'group',
+        sourceGroupId: group.id,
+        cursor: { x: sourcePosition.x, y: sourcePosition.y },
+      });
+      setSelectedGroupId(group.id);
+      setHoveredGroupId(group.id);
+      setActiveNodeId(null);
+      setHoveredNodeId(null);
+      setHoveredEdgeKey(null);
+      setHoveredGroupLinkKey(null);
+      setContextMenu(null);
+      setConnectionForm(null);
+      setGroupForm(null);
+    },
+    [finalizeConnectionDraft, groupPositionsRef, setConnectionForm, setGroupForm]
+  );
+
+  const handleGroupSelect = useCallback(
+    (groupId: string | null) => {
+      if (groupId && finalizeConnectionDraft({ kind: 'group', groupId })) {
+        return;
+      }
+      setSelectedGroupId(groupId);
+      if (groupId) {
+        setActiveNodeId(null);
+        setNodeForm(null);
+        setContextMenu(null);
+        setHoveredEdgeKey(null);
+      } else {
+        setGroupForm(null);
+        setConnectionForm(null);
+      }
+    },
+    [finalizeConnectionDraft, setConnectionForm, setGroupForm, setNodeForm]
+  );
+
+  const handleGroupContextMenu = useCallback(
+    (event: MouseEvent, group: CanvasGroup) => {
+      setContextMenu({
+        kind: 'group',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        groupId: group.id,
+      });
