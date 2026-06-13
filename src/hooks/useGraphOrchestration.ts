@@ -387,3 +387,68 @@ export const useGraphOrchestration = ({
         screenY: event.clientY,
         groupId: group.id,
       });
+      setSelectedGroupId(group.id);
+      setHoveredGroupId(group.id);
+      setActiveNodeId(null);
+      setNodeForm(null);
+      setConnectionForm(null);
+      setHoveredEdgeKey(null);
+      setHoveredGroupLinkKey(null);
+    },
+    [setConnectionForm, setNodeForm]
+  );
+
+  const handleGroupDoubleClick = useCallback(
+    (group: CanvasGroup) => {
+      if (finalizeConnectionDraft({ kind: 'group', groupId: group.id })) {
+        return;
+      }
+      openProfileWindow('group', group.id);
+    },
+    [finalizeConnectionDraft, openProfileWindow]
+  );
+
+  const handleContextMenuDismiss = useCallback(() => {
+    setContextMenu(null);
+  }, []);
+
+  return {
+    state: {
+      connectionDraft,
+      connectionBuilderMode,
+      activeNodeId,
+      hoveredNodeId,
+      hoveredEdgeKey,
+      hoveredGroupLinkKey,
+      hoveredGroupId,
+      selectedGroupId,
+      contextMenu,
+    },
+    actions: {
+      setConnectionDraft,
+      setConnectionBuilderMode,
+      setActiveNodeId,
+      setHoveredNodeId,
+      setHoveredEdgeKey,
+      setHoveredGroupLinkKey,
+      setHoveredGroupId,
+      setSelectedGroupId,
+      setContextMenu,
+      handleSidebarStartConnection,
+      handleCanvasBackgroundClick,
+      handleNodeClick,
+      handleNodeAuxClick,
+      handleNodeDoubleClick,
+      handleNodeContextMenu,
+      handleEdgeHover,
+      handleGroupHover,
+      handleGroupLinkHover,
+      handleGroupLinkContextMenu,
+      handleGroupAuxClick,
+      handleGroupSelect,
+      handleGroupContextMenu,
+      handleGroupDoubleClick,
+      handleContextMenuDismiss,
+    },
+  };
+};
