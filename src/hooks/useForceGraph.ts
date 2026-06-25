@@ -258,3 +258,69 @@ export const useForceGraph = ({
   const groupSelectionRef = useRef<
     d3.Selection<SVGGElement, CanvasGroup, SVGGElement, unknown> | null
   >(null);
+  const nodeSelectionRef = useRef<d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown> | null>(null);
+  const linkSelectionRef = useRef<d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
+  const linkHitSelectionRef = useRef<d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
+  const linkLabelSelectionRef = useRef<d3.Selection<SVGTextElement, SimulationLink, SVGGElement, unknown> | null>(
+    null
+  );
+  const groupDragStateRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const groupResizeStateRef = useRef<
+    | {
+        id: string;
+        handle: GroupResizeHandle;
+        origin: { x: number; y: number; width: number; height: number };
+        dx: number;
+        dy: number;
+        next: { x: number; y: number; width: number; height: number };
+      }
+    | null
+  >(null);
+  const zoomBehaviourRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const viewDimensionsRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
+  const nodeDragStateRef = useRef<{
+    id: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  const groupGeometryRef = useRef<Record<string, { x: number; y: number; width: number; height: number }>>({});
+  const positionFrameRef = useRef<number | null>(null);
+  useEffect(() => {
+    canvasHandlersRef.current = {
+      onCanvasClick,
+      onContextMenuDismiss,
+    };
+  }, [onCanvasClick, onContextMenuDismiss]);
+  useEffect(() => {
+    interactionHandlersRef.current = {
+      onNodeHover,
+      onNodeClick,
+      onNodeDoubleClick,
+      onNodeAuxClick,
+      onNodeDragEnd,
+      onEdgeHover,
+      onLinkContextMenu,
+      onCanvasClick,
+      onContextMenuDismiss,
+      onNodeContextMenu,
+      onGroupHover,
+      onGroupLinkHover,
+      onGroupLinkContextMenu,
+      onGroupSelect,
+      onGroupAuxClick,
+      onGroupContextMenu,
+      onGroupDoubleClick,
+      onGroupMove,
+      onGroupResize,
+    };
+  }, [
+    onNodeHover,
+    onNodeClick,
+    onNodeDoubleClick,
+    onNodeAuxClick,
+    onNodeDragEnd,
+    onEdgeHover,
+    onLinkContextMenu,
+    onCanvasClick,
+    onContextMenuDismiss,
+    onNodeContextMenu,
