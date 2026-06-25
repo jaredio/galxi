@@ -193,3 +193,68 @@ export const useForceGraph = ({
   onCanvasClick,
   onContextMenuDismiss,
   onNodeContextMenu,
+  onGroupHover,
+  onGroupLinkHover,
+  onGroupLinkContextMenu,
+  onGroupSelect,
+  onGroupAuxClick,
+  onGroupContextMenu,
+  onGroupDoubleClick,
+  onGroupMove,
+  onGroupResize,
+  selectedGroupId,
+  hoveredGroupId,
+  isActive,
+}: UseForceGraphArgs) => {
+  const canvasHandlersRef = useRef({
+    onCanvasClick,
+    onContextMenuDismiss,
+  });
+  const interactionHandlersRef = useRef<ForceGraphCallbacks>({
+    onNodeHover,
+    onNodeClick,
+    onNodeDoubleClick,
+    onNodeAuxClick,
+    onNodeDragEnd,
+    onEdgeHover,
+    onLinkContextMenu,
+    onCanvasClick,
+    onContextMenuDismiss,
+    onNodeContextMenu,
+    onGroupHover,
+    onGroupLinkHover,
+    onGroupLinkContextMenu,
+    onGroupSelect,
+    onGroupAuxClick,
+    onGroupContextMenu,
+    onGroupDoubleClick,
+    onGroupMove,
+    onGroupResize,
+  });
+  type HandlerArgs<K extends keyof ForceGraphCallbacks> = ForceGraphCallbacks[K] extends (
+    ...handlerArgs: infer P
+  ) => unknown
+    ? P
+    : never;
+  const invoke = <K extends keyof ForceGraphCallbacks>(key: K, ...args: HandlerArgs<K>) => {
+    const handler = interactionHandlersRef.current[key] as (...handlerArgs: HandlerArgs<K>) => unknown;
+    handler(...args);
+  };
+  const svgSelectionRef = useRef<d3.Selection<SVGSVGElement, any, any, any> | null>(null);
+  const containerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const groupLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const groupLinkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const groupLinkHitLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const groupLinkLabelLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const nodeLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const linkHitLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const linkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const linkLabelLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const draftLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
+  const draftLineRef = useRef<d3.Selection<SVGLineElement, any, any, any> | null>(null);
+  const groupLinkSelectionRef = useRef<d3.Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null>(null);
+  const groupLinkHitSelectionRef = useRef<d3.Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null>(null);
+  const groupLinkLabelSelectionRef = useRef<d3.Selection<SVGTextElement, GroupLink, SVGGElement, unknown> | null>(null);
+  const groupSelectionRef = useRef<
+    d3.Selection<SVGGElement, CanvasGroup, SVGGElement, unknown> | null
+  >(null);
