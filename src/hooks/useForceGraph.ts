@@ -324,3 +324,68 @@ export const useForceGraph = ({
     onCanvasClick,
     onContextMenuDismiss,
     onNodeContextMenu,
+    onGroupHover,
+    onGroupLinkHover,
+    onGroupLinkContextMenu,
+    onGroupSelect,
+    onGroupAuxClick,
+    onGroupContextMenu,
+    onGroupDoubleClick,
+    onGroupMove,
+    onGroupResize,
+  ]);
+  const computeRectEdgeIntersection = (
+    centerX: number,
+    centerY: number,
+    halfWidth: number,
+    halfHeight: number,
+    dx: number,
+    dy: number
+  ) => {
+    const epsilon = 1e-6;
+    const safeHalfWidth = Math.max(halfWidth, epsilon);
+    const safeHalfHeight = Math.max(halfHeight, epsilon);
+    const scale = Math.max(Math.abs(dx) / safeHalfWidth, Math.abs(dy) / safeHalfHeight);
+    if (!Number.isFinite(scale) || scale <= epsilon) {
+      return { x: centerX, y: centerY };
+    }
+    return {
+      x: centerX + dx / scale,
+      y: centerY + dy / scale,
+    };
+  };
+  const resolveGroupLinkSegment = (
+    source: { x: number; y: number; width: number; height: number },
+    target: { x: number; y: number; width: number; height: number }
+  ) => {
+    const sourceCenterX = source.x + source.width / 2;
+    const sourceCenterY = source.y + source.height / 2;
+    const targetCenterX = target.x + target.width / 2;
+    const targetCenterY = target.y + target.height / 2;
+    const dx = targetCenterX - sourceCenterX;
+    const dy = targetCenterY - sourceCenterY;
+    const almostZero = Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6;
+    if (almostZero) {
+      return {
+        sx: sourceCenterX,
+        sy: sourceCenterY,
+        tx: targetCenterX,
+        ty: targetCenterY,
+      };
+    }
+    const sourceEndpoint = computeRectEdgeIntersection(
+      sourceCenterX,
+      sourceCenterY,
+      source.width / 2,
+      source.height / 2,
+      dx,
+      dy
+    );
+    const targetEndpoint = computeRectEdgeIntersection(
+      targetCenterX,
+      targetCenterY,
+      target.width / 2,
+      target.height / 2,
+      -dx,
+      -dy
+    );
