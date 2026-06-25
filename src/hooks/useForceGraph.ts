@@ -128,3 +128,68 @@ const computeHandlePosition = (handle: GroupResizeHandle, width: number, height:
       return { x: -half, y: height - half };
     case 'left':
       return { x: -half, y: height / 2 - half };
+    default:
+      return { x: -half, y: -half };
+  }
+};
+type ForceGraphCallbacks = {
+  onNodeHover: (nodeId: string | null) => void;
+  onNodeClick: (node: SimulationNode) => void;
+  onNodeDoubleClick: (node: SimulationNode) => void;
+  onNodeAuxClick: (event: MouseEvent, node: SimulationNode) => void;
+  onNodeDragEnd: (nodeId: string, position: { x: number; y: number }) => void;
+  onEdgeHover: (edgeKey: string | null) => void;
+  onLinkContextMenu: (event: MouseEvent, link: SimulationLink) => void;
+  onCanvasClick: () => void;
+  onContextMenuDismiss: () => void;
+  onNodeContextMenu: (event: MouseEvent, node: SimulationNode) => void;
+  onGroupHover: (groupId: string | null) => void;
+  onGroupLinkHover: (linkKey: string | null) => void;
+  onGroupLinkContextMenu: (event: MouseEvent, link: GroupLink) => void;
+  onGroupSelect: (groupId: string | null) => void;
+  onGroupAuxClick: (event: MouseEvent, group: CanvasGroup) => void;
+  onGroupContextMenu: (event: MouseEvent, group: CanvasGroup) => void;
+  onGroupDoubleClick: (group: CanvasGroup) => void;
+  onGroupMove: (groupId: string, position: { x: number; y: number }) => void;
+  onGroupResize: (
+    groupId: string,
+    geometry: { x: number; y: number; width: number; height: number }
+  ) => void;
+};
+type UseForceGraphArgs = ForceGraphCallbacks & {
+  svgRef: MutableRefObject<SVGSVGElement | null>;
+  nodes: NetworkNode[];
+  links: NetworkLink[];
+  groupLinks: GroupLink[];
+  groups: CanvasGroup[];
+  nodePositionsRef: MutableRefObject<NodePositionMap>;
+  groupPositionsRef: MutableRefObject<GroupPositionMap>;
+  zoomTransformRef: MutableRefObject<ZoomTransform>;
+  connectionDraft: ConnectionDraftState;
+  hoveredGroupLinkKey: string | null;
+  selectedGroupId: string | null;
+  hoveredGroupId: string | null;
+  isActive: boolean;
+};
+const makeSimulationLink = (link: NetworkLink): SimulationLink => ({ ...link });
+export const useForceGraph = ({
+  svgRef,
+  nodes,
+  links,
+  groupLinks,
+  groups,
+  nodePositionsRef,
+  groupPositionsRef,
+  zoomTransformRef,
+  connectionDraft,
+  hoveredGroupLinkKey,
+  onNodeHover,
+  onNodeClick,
+  onNodeDoubleClick,
+  onNodeAuxClick,
+  onNodeDragEnd,
+  onEdgeHover,
+  onLinkContextMenu,
+  onCanvasClick,
+  onContextMenuDismiss,
+  onNodeContextMenu,
