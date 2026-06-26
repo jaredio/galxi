@@ -454,3 +454,68 @@ export const useForceGraph = ({
     group
       .attr('transform', `translate(${datum.x},${datum.y})`)
       .classed('canvas-group--virtual-network', datum.type === 'virtualNetwork')
+      .classed('canvas-group--subnet', datum.type === 'subnet')
+      .classed('canvas-group--logical', datum.type === 'logicalGroup');
+    group
+      .select<SVGRectElement>('rect.canvas-group__frame')
+      .attr('width', datum.width)
+      .attr('height', datum.height)
+      .attr('rx', GROUP_CORNER_RADIUS)
+      .attr('ry', GROUP_CORNER_RADIUS);
+    group
+      .select<SVGRectElement>('rect.canvas-group__header')
+      .attr('width', datum.width)
+      .attr('height', GROUP_HEADER_HEIGHT)
+      .attr('rx', GROUP_CORNER_RADIUS)
+      .attr('ry', GROUP_CORNER_RADIUS);
+    group
+      .select<SVGImageElement>('image.canvas-group__icon')
+      .attr('href', getGroupIcon(datum.type))
+      .attr('width', iconSize)
+      .attr('height', iconSize)
+      .attr('x', 12)
+      .attr('y', (GROUP_HEADER_HEIGHT - iconSize) / 2);
+    group
+      .select<SVGTextElement>('text.canvas-group__title')
+      .attr('x', 12 + iconSize + 8)
+      .attr('y', GROUP_HEADER_HEIGHT / 2)
+      .text(datum.title);
+    group
+      .selectAll<SVGRectElement, { key: GroupResizeHandle; cursor: string }>(
+        'g.canvas-group__handles rect.canvas-group__handle'
+      )
+      .attr('x', (handle: { key: GroupResizeHandle; cursor: string }) =>
+        computeHandlePosition(handle.key, datum.width, datum.height).x
+      )
+      .attr('y', (handle: { key: GroupResizeHandle; cursor: string }) =>
+        computeHandlePosition(handle.key, datum.width, datum.height).y
+      );
+    groupGeometryRef.current[datum.id] = {
+      x: datum.x,
+      y: datum.y,
+      width: datum.width,
+      height: datum.height,
+    };
+    groupPositionsRef.current[datum.id] = {
+      x: datum.x + datum.width / 2,
+      y: datum.y + datum.height / 2,
+    };
+    updateGroupLinkPositions();
+  };
+  useEffect(() => {
+    canvasHandlersRef.current = { onCanvasClick, onContextMenuDismiss };
+  }, [onCanvasClick, onContextMenuDismiss]);
+
+  useEffect(() => {
+    if (!isActive) {
+      return;
+    }
+    const svgElement = svgRef.current;
+    if (!svgElement) {
+      return;
+    }
+    if (containerRef.current) {
+      const width = svgElement.clientWidth || window.innerWidth;
+      const height = svgElement.clientHeight || window.innerHeight;
+      viewDimensionsRef.current = { width, height };
+      d3.select(svgElement).attr('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
