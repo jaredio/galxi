@@ -846,3 +846,68 @@ export const useForceGraph = ({
     >('g.canvas-group__handles rect.canvas-group__handle');
     (resizeHandleSelection as unknown as d3.Selection<SVGRectElement, { key: GroupResizeHandle; cursor: string }, any, any>).call(
       groupResizeBehaviour as unknown as (
+        selection: d3.Selection<SVGRectElement, { key: GroupResizeHandle; cursor: string }, any, any>,
+        ...args: unknown[]
+      ) => void
+    );
+    groupGeometryRef.current = {};
+    typedGroupSelection.each(function applyGroupStyles(this: SVGGElement, datum: CanvasGroup) {
+      const group = d3.select<SVGGElement, CanvasGroup>(this);
+      applyGroupLayout(group, datum);
+    });
+    const groupLinkLayer = groupLinkLayerRef.current;
+    const groupLinkHitLayer = groupLinkHitLayerRef.current;
+    const groupLinkLabelLayer = groupLinkLabelLayerRef.current;
+    if (groupLinkLayer && groupLinkHitLayer && groupLinkLabelLayer) {
+      const availableGroupIds = new Set(groups.map((group) => group.id));
+      const sanitizedGroupLinks = groupLinks.filter(
+        (link) => availableGroupIds.has(link.sourceGroupId) && availableGroupIds.has(link.targetGroupId)
+      );
+      const groupLinkSelection = groupLinkLayer
+        .selectAll<SVGLineElement, GroupLink>('line.group-link')
+        .data(sanitizedGroupLinks, (datum) => makeGroupLinkKey(datum))
+        .join(
+          (enter) =>
+            enter
+              .append('line')
+              .attr('class', 'group-link')
+              .attr('stroke-linecap', 'round')
+              .attr('visibility', 'hidden'),
+          (update) => update,
+          (exit) => exit.remove()
+        )
+        .attr('stroke', edgeBase)
+        .attr('stroke-width', 3.5)
+        .attr('opacity', 0.32);
+      const groupLinkHitSelection = groupLinkHitLayer
+        .selectAll<SVGLineElement, GroupLink>('line.group-link-hit')
+        .data(sanitizedGroupLinks, (datum) => makeGroupLinkKey(datum))
+        .join(
+          (enter) =>
+            enter
+              .append('line')
+              .attr('class', 'group-link-hit')
+              .attr('stroke', 'transparent')
+              .attr('stroke-width', 18)
+              .attr('stroke-linecap', 'round')
+              .style('pointer-events', 'stroke')
+              .style('cursor', 'pointer'),
+          (update) => update,
+          (exit) => exit.remove()
+        );
+      groupLinkHitSelection
+        .on('mouseenter', (_event, datum) => {
+          invoke('onGroupLinkHover', makeGroupLinkKey(datum));
+        })
+        .on('mouseleave', () => {
+          invoke('onGroupLinkHover', null);
+        })
+        .on('contextmenu', (event: MouseEvent, datum: GroupLink) => {
+          event.preventDefault();
+          event.stopPropagation();
+          invoke('onContextMenuDismiss');
+          invoke('onGroupLinkContextMenu', event, datum);
+        })
+        .on('click', (event: MouseEvent) => {
+          event.stopPropagation();
+          invoke('onContextMenuDismiss');
