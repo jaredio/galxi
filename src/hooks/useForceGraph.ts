@@ -585,3 +585,68 @@ export const useForceGraph = ({
       .attr('markerWidth', ARROW_HEAD_LENGTH)
       .attr('markerHeight', ARROW_HEAD_RADIUS * 2)
       .attr('markerUnits', 'userSpaceOnUse')
+      .attr('orient', 'auto');
+    markers
+      .selectAll<SVGPathElement, { id: string; color: string }>('path')
+      .data((datum) => [datum])
+      .join('path')
+      .attr('d', `M0,0 L-${ARROW_HEAD_LENGTH},${ARROW_HEAD_RADIUS} L-${ARROW_HEAD_LENGTH},-${ARROW_HEAD_RADIUS} Z`)
+      .attr('fill', (datum) => datum.color);
+    const glow = defs
+      .append('filter')
+      .attr('id', 'node-active-glow')
+      .attr('x', '-50%')
+      .attr('y', '-50%')
+      .attr('width', '200%')
+      .attr('height', '200%');
+    glow.append('feGaussianBlur').attr('stdDeviation', 6).attr('result', 'coloredBlur');
+    const glowMerge = glow.append('feMerge');
+    glowMerge.append('feMergeNode').attr('in', 'coloredBlur');
+    glowMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+    const zoom = d3
+      .zoom<SVGSVGElement, unknown>()
+      .scaleExtent([0.5, 2.5])
+      .on('zoom', (event) => {
+        container.attr('transform', event.transform.toString());
+        zoomTransformRef.current = event.transform;
+      });
+    zoomBehaviourRef.current = zoom;
+    svg.call(zoom).call(zoom.transform, zoomTransformRef.current);
+    const handleSvgClick = (event: MouseEvent) => {
+      if (event.target === svgElement) {
+        const { onCanvasClick: handleCanvasClick, onContextMenuDismiss: handleDismiss } =
+          canvasHandlersRef.current;
+        handleDismiss();
+        handleCanvasClick();
+      }
+    };
+    svg.on('click', handleSvgClick as unknown as null);
+    const handleResize = () => updateViewBox();
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      svg.on('.zoom', null);
+      svg.on('click', null);
+      svg.selectAll('*').remove();
+      groupLayerRef.current = null;
+      groupLinkLayerRef.current = null;
+      groupLinkHitLayerRef.current = null;
+      groupLinkLabelLayerRef.current = null;
+      nodeSelectionRef.current = null;
+      linkSelectionRef.current = null;
+      linkHitSelectionRef.current = null;
+      linkLabelSelectionRef.current = null;
+      groupLinkSelectionRef.current = null;
+      groupLinkHitSelectionRef.current = null;
+      groupLinkLabelSelectionRef.current = null;
+      containerRef.current = null;
+      nodeLayerRef.current = null;
+      linkHitLayerRef.current = null;
+      linkLayerRef.current = null;
+      linkLabelLayerRef.current = null;
+      draftLayerRef.current = null;
+      draftLineRef.current = null;
+      svgSelectionRef.current = null;
+    };
+  }, [isActive]);
+  useEffect(() => {
