@@ -650,3 +650,68 @@ export const useForceGraph = ({
     };
   }, [isActive]);
   useEffect(() => {
+    if (!isActive) {
+      return;
+    }
+    const nodeLayer = nodeLayerRef.current;
+    const linkHitLayer = linkHitLayerRef.current;
+    const linkLayer = linkLayerRef.current;
+    const linkLabelLayer = linkLabelLayerRef.current;
+    const svgElement = svgRef.current;
+    if (!nodeLayer || !linkHitLayer || !linkLayer || !linkLabelLayer || !svgElement) {
+      return;
+    }
+    const { width, height } = viewDimensionsRef.current;
+    const viewWidth = width || svgElement.clientWidth || window.innerWidth;
+    const viewHeight = height || svgElement.clientHeight || window.innerHeight;
+    let seededPositions = false;
+    const simNodes: SimulationNode[] = nodes.map((node) => {
+      if (!nodePositionsRef.current[node.id]) {
+        seededPositions = true;
+        nodePositionsRef.current[node.id] = {
+          x: (Math.random() - 0.5) * viewWidth * 0.6,
+          y: (Math.random() - 0.5) * viewHeight * 0.6,
+        };
+      }
+      const { x, y } = nodePositionsRef.current[node.id];
+      return {
+        ...node,
+        x,
+        y,
+        fx: x,
+        fy: y,
+      };
+    });
+    const simLinks = links.map(makeSimulationLink);
+    const groupLayer = groupLayerRef.current;
+    if (!groupLayer) {
+      return;
+    }
+    simNodes.forEach((node) => {
+      const nextX = node.x ?? 0;
+      const nextY = node.y ?? 0;
+      node.fx = nextX;
+      node.fy = nextY;
+    });
+    const groupDragBehaviour = d3
+      .drag<SVGGElement, CanvasGroup>()
+      .on('start', (event, datum) => {
+        event.sourceEvent?.stopPropagation();
+        groupDragStateRef.current = { id: datum.id, x: datum.x, y: datum.y };
+        invoke('onGroupSelect', datum.id);
+      })
+      .on('drag', function (event) {
+        const dragState = groupDragStateRef.current;
+        if (!dragState) {
+          return;
+        }
+        dragState.x += event.dx;
+        dragState.y += event.dy;
+        const group = d3.select<SVGGElement, CanvasGroup>(this);
+        const datum = group.datum();
+        datum.x = dragState.x;
+        datum.y = dragState.y;
+        applyGroupLayout(group, datum);
+      })
+      .on('end', () => {
+        const dragState = groupDragStateRef.current;
