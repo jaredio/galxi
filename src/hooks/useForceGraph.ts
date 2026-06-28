@@ -1302,3 +1302,69 @@ export const useForceGraph = ({
         const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
         return highlighted ? accent : textSecondary;
       })
+      .attr('opacity', (datum: GroupLink) => {
+        const key = makeGroupLinkKey(datum);
+        const touchesSelected =
+          !!selectedGroupId &&
+          (datum.sourceGroupId === selectedGroupId || datum.targetGroupId === selectedGroupId);
+        const touchesHovered =
+          !!hoveredGroupId &&
+          (datum.sourceGroupId === hoveredGroupId || datum.targetGroupId === hoveredGroupId);
+        const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
+        return highlighted ? 0.8 : 0.4;
+      })
+      .text((datum: GroupLink) => datum.relation || '');
+  }, [hoveredGroupLinkKey, selectedGroupId, hoveredGroupId]);
+  useEffect(() => {
+    const draftLine = draftLineRef.current;
+    if (!draftLine) {
+      return;
+    }
+    if (!connectionDraft) {
+      draftLine.attr('visibility', 'hidden');
+      return;
+    }
+    const sourcePosition =
+      connectionDraft.kind === 'node'
+        ? nodePositionsRef.current[connectionDraft.sourceNodeId]
+        : groupPositionsRef.current[connectionDraft.sourceGroupId];
+    if (!sourcePosition) {
+      draftLine.attr('visibility', 'hidden');
+      return;
+    }
+    draftLine
+      .attr('visibility', 'visible')
+      .attr('x1', sourcePosition.x ?? 0)
+      .attr('y1', sourcePosition.y ?? 0)
+      .attr('x2', connectionDraft.cursor.x)
+      .attr('y2', connectionDraft.cursor.y);
+  }, [connectionDraft, groupPositionsRef, nodePositionsRef, nodes, groups]);
+  const applyZoomScalar = (scalar: number) => {
+    const svgElement = svgRef.current;
+    const zoomBehaviour = zoomBehaviourRef.current;
+    if (!svgElement || !zoomBehaviour) {
+      return;
+    }
+    const svg = d3.select(svgElement);
+    svg.interrupt();
+    svg.call(zoomBehaviour.scaleBy, scalar);
+  };
+  const resetZoom = () => {
+    const svgElement = svgRef.current;
+    const zoomBehaviour = zoomBehaviourRef.current;
+    if (!svgElement || !zoomBehaviour) {
+      return;
+    }
+    const svg = d3.select(svgElement);
+    svg.interrupt();
+    svg.call(zoomBehaviour.transform, d3.zoomIdentity);
+  };
+  return {
+    nodeSelectionRef,
+    linkSelectionRef,
+    linkLabelSelectionRef,
+    applyZoomScalar,
+    resetZoom,
+  };
+};
+
