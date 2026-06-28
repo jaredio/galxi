@@ -1237,3 +1237,68 @@ export const useForceGraph = ({
       unknown
     >;
     linkLabelSelectionRef.current = linkLabelSelection as d3.Selection<
+      SVGTextElement,
+      SimulationLink,
+      SVGGElement,
+      unknown
+    >;
+    return () => {
+      if (positionFrameRef.current !== null) {
+        window.cancelAnimationFrame(positionFrameRef.current);
+        positionFrameRef.current = null;
+      }
+    };
+  }, [nodes, links, groupLinks, groups, nodePositionsRef, groupPositionsRef, isActive]);
+  useEffect(() => {
+    const selection = groupSelectionRef.current;
+    if (!selection) {
+      return;
+    }
+    selection
+      .classed('canvas-group--selected', (datum: CanvasGroup) => datum.id === selectedGroupId)
+      .classed('canvas-group--hovered', (datum: CanvasGroup) => datum.id === hoveredGroupId);
+  }, [selectedGroupId, hoveredGroupId]);
+  useEffect(() => {
+    const selection = groupLinkSelectionRef.current;
+    if (!selection) {
+      return;
+    }
+    selection
+      .attr('stroke', (datum: GroupLink) => {
+        const key = makeGroupLinkKey(datum);
+        const touchesSelected =
+          !!selectedGroupId &&
+          (datum.sourceGroupId === selectedGroupId || datum.targetGroupId === selectedGroupId);
+        const touchesHovered =
+          !!hoveredGroupId &&
+          (datum.sourceGroupId === hoveredGroupId || datum.targetGroupId === hoveredGroupId);
+        const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
+        return highlighted ? accent : edgeBase;
+      })
+      .attr('opacity', (datum: GroupLink) => {
+        const key = makeGroupLinkKey(datum);
+        const touchesSelected =
+          !!selectedGroupId &&
+          (datum.sourceGroupId === selectedGroupId || datum.targetGroupId === selectedGroupId);
+        const touchesHovered =
+          !!hoveredGroupId &&
+          (datum.sourceGroupId === hoveredGroupId || datum.targetGroupId === hoveredGroupId);
+        const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
+        return highlighted ? 0.6 : 0.32;
+      });
+    const labelSelection = groupLinkLabelSelectionRef.current;
+    if (!labelSelection) {
+      return;
+    }
+    labelSelection
+      .attr('fill', (datum: GroupLink) => {
+        const key = makeGroupLinkKey(datum);
+        const touchesSelected =
+          !!selectedGroupId &&
+          (datum.sourceGroupId === selectedGroupId || datum.targetGroupId === selectedGroupId);
+        const touchesHovered =
+          !!hoveredGroupId &&
+          (datum.sourceGroupId === hoveredGroupId || datum.targetGroupId === hoveredGroupId);
+        const highlighted = key === hoveredGroupLinkKey || touchesSelected || touchesHovered;
+        return highlighted ? accent : textSecondary;
+      })
