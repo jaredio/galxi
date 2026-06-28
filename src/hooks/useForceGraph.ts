@@ -1041,3 +1041,69 @@ export const useForceGraph = ({
           enter
             .append('line')
             .attr('class', 'link-line')
+            .attr('stroke-linecap', 'round')
+            .style('cursor', 'pointer'),
+        (update) => update,
+        (exit) => exit.remove()
+      )
+      .attr('stroke', edgeBase)
+      .attr('stroke-width', LINK_BASE_WIDTH)
+      .attr('stroke-opacity', 0.45)
+      .attr('marker-end', 'url(#arrowhead-base)');
+    const linkLabelSelection = linkLabelLayer
+      .selectAll<SVGTextElement, SimulationLink>('text.link-label')
+      .data(simLinks, (datum) => makeEdgeKey(datum))
+      .join(
+        (enter) =>
+          enter
+            .append('text')
+            .attr('class', 'link-label')
+            .attr('font-size', 11),
+        (update) => update,
+        (exit) => exit.remove()
+      )
+      .attr('opacity', 0.35)
+      .attr('fill', textSecondary)
+      .text((datum) => datum.relation);
+    const applyPositions = () => {
+      const repositionLink = (
+        selection: d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>
+      ) => {
+        selection.each(function reposition(datum) {
+          const sourceX = resolveAxis(datum.source, 'x');
+          const sourceY = resolveAxis(datum.source, 'y');
+          const targetX = resolveAxis(datum.target, 'x');
+          const targetY = resolveAxis(datum.target, 'y');
+          const { sx, sy, tx, ty } = shortenSegment(
+            sourceX,
+            sourceY,
+            targetX,
+            targetY,
+            NODE_BASE_RADIUS + LINK_SOURCE_PADDING + LINK_BASE_WIDTH / 2,
+            NODE_BASE_RADIUS + LINK_TARGET_PADDING + LINK_BASE_WIDTH / 2
+          );
+          d3.select<SVGLineElement, SimulationLink>(this)
+            .attr('x1', sx)
+            .attr('y1', sy)
+            .attr('x2', tx)
+            .attr('y2', ty);
+        });
+      };
+      repositionLink(linkSelection);
+      repositionLink(linkHitSelection);
+      linkLabelSelection
+        .attr('x', (datum) => {
+          const sourceX = resolveAxis(datum.source, 'x');
+          const targetX = resolveAxis(datum.target, 'x');
+          return (sourceX + targetX) / 2;
+        })
+        .attr('y', (datum) => {
+          const sourceY = resolveAxis(datum.source, 'y');
+          const targetY = resolveAxis(datum.target, 'y');
+          return (sourceY + targetY) / 2;
+        });
+      nodesSelection.attr('transform', (datum) => `translate(${datum.x ?? 0},${datum.y ?? 0})`);
+      nodesSelection
+        .select<SVGCircleElement>('circle.node-hit-area')
+        .attr('r', NODE_BASE_RADIUS + 12);
+      nodesSelection.each((datum) => {
