@@ -911,3 +911,68 @@ export const useForceGraph = ({
         .on('click', (event: MouseEvent) => {
           event.stopPropagation();
           invoke('onContextMenuDismiss');
+        });
+      const groupLinkLabelSelection = groupLinkLabelLayer
+        .selectAll<SVGTextElement, GroupLink>('text.group-link-label')
+        .data(sanitizedGroupLinks, (datum) => makeGroupLinkKey(datum))
+        .join('text')
+        .attr('class', 'group-link-label')
+        .attr('font-size', 11)
+        .attr('text-anchor', 'middle')
+        .attr('opacity', 0.35)
+        .attr('fill', textSecondary)
+        .text((datum: GroupLink) => datum.relation || '');
+      groupLinkSelectionRef.current = groupLinkSelection as d3.Selection<
+        SVGLineElement,
+        GroupLink,
+        SVGGElement,
+        unknown
+      >;
+      groupLinkHitSelectionRef.current = groupLinkHitSelection as d3.Selection<
+        SVGLineElement,
+        GroupLink,
+        SVGGElement,
+        unknown
+      >;
+      groupLinkLabelSelectionRef.current = groupLinkLabelSelection as d3.Selection<
+        SVGTextElement,
+        GroupLink,
+        SVGGElement,
+        unknown
+      >;
+      updateGroupLinkPositions();
+    } else {
+      groupLinkSelectionRef.current = null;
+      groupLinkHitSelectionRef.current = null;
+      groupLinkLabelSelectionRef.current = null;
+    }
+    groupSelectionRef.current = typedGroupSelection;
+    if (seededPositions) {
+      const simulation = d3
+        .forceSimulation<SimulationNode>(simNodes)
+        .force(
+          'link',
+          d3
+            .forceLink<SimulationNode, SimulationLink>(simLinks)
+            .id((node) => node.id)
+            .distance(160)
+            .strength(0.12)
+        )
+        .force('charge', d3.forceManyBody().strength(-140))
+        .force('center', d3.forceCenter(0, 0))
+        .force('collision', d3.forceCollide<SimulationNode>().radius(44))
+        .alphaDecay(0.12)
+        .stop();
+      for (let tick = 0; tick < 200; tick += 1) {
+        simulation.tick();
+      }
+    }
+    const nodesSelection = nodeLayer
+      .selectAll<SVGGElement, SimulationNode>('g.node')
+      .data(simNodes, (datum) => datum.id)
+      .join(
+        (enter) => {
+          const group = enter.append('g').attr('class', 'node').style('cursor', 'grab');
+          group
+            .append('circle')
+            .attr('class', 'node-hit-area')
