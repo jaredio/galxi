@@ -1107,3 +1107,68 @@ export const useForceGraph = ({
         .select<SVGCircleElement>('circle.node-hit-area')
         .attr('r', NODE_BASE_RADIUS + 12);
       nodesSelection.each((datum) => {
+        nodePositionsRef.current[datum.id] = {
+          x: datum.x ?? 0,
+          y: datum.y ?? 0,
+        };
+      });
+    };
+    nodesSelection
+      .on('mouseenter', (_event: MouseEvent, datum: SimulationNode) => {
+        invoke('onNodeHover', datum.id);
+      })
+      .on('mouseleave', () => {
+        invoke('onNodeHover', null);
+      })
+      .on('click', (event: MouseEvent, datum: SimulationNode) => {
+        event.stopPropagation();
+        invoke('onContextMenuDismiss');
+        invoke('onEdgeHover', null);
+        invoke('onNodeClick', datum);
+        invoke('onNodeHover', datum.id);
+      })
+      .on('dblclick', (event: MouseEvent, datum: SimulationNode) => {
+        event.stopPropagation();
+        invoke('onContextMenuDismiss');
+        invoke('onEdgeHover', null);
+        invoke('onNodeClick', datum);
+        invoke('onNodeHover', datum.id);
+        invoke('onNodeDoubleClick', datum);
+      })
+      .on('auxclick', (event: MouseEvent, datum: SimulationNode) => {
+        if (event.button === 1) {
+          event.preventDefault();
+          event.stopPropagation();
+          invoke('onNodeAuxClick', event, datum);
+        }
+      })
+      .on('contextmenu', (event: MouseEvent, datum: SimulationNode) => {
+        event.preventDefault();
+        event.stopPropagation();
+        invoke('onNodeContextMenu', event, datum);
+      });
+                    const dragBehaviour = d3
+      .drag<SVGGElement, SimulationNode>()
+      .on('start', function (
+        event: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>,
+        datum: SimulationNode
+      ) {
+        event.sourceEvent?.stopPropagation();
+        event.sourceEvent?.preventDefault?.();
+
+        nodeDragStateRef.current = {
+          id: datum.id,
+          x: datum.x ?? 0,
+          y: datum.y ?? 0,
+        };
+
+        d3.select(this as SVGGElement).raise().style('cursor', 'grabbing');
+      })
+      .on('drag', function (event: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>) {
+        const dragState = nodeDragStateRef.current;
+        if (!dragState) {
+          return;
+        }
+
+        dragState.x += event.dx;
+        dragState.y += event.dy;
