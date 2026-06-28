@@ -1172,3 +1172,68 @@ export const useForceGraph = ({
 
         dragState.x += event.dx;
         dragState.y += event.dy;
+
+        const node = d3.select<SVGGElement, SimulationNode>(this);
+        const datum = node.datum();
+
+        datum.x = dragState.x;
+        datum.y = dragState.y;
+        datum.fx = dragState.x;
+        datum.fy = dragState.y;
+        datum.vx = 0;
+        datum.vy = 0;
+
+        nodePositionsRef.current[datum.id] = { x: dragState.x, y: dragState.y };
+        node
+          .attr('transform', `translate(${dragState.x},${dragState.y})`)
+          .style('cursor', 'grabbing')
+          .raise();
+        schedulePositionsUpdate();
+      })
+      .on('end', function () {
+        nodeDragStateRef.current = null;
+        const node = d3.select<SVGGElement, SimulationNode>(this);
+        const datum = node.datum();
+        node.style('cursor', 'grab');
+        if (datum) {
+          invoke('onNodeDragEnd', datum.id, { x: datum.x ?? 0, y: datum.y ?? 0 });
+        }
+        schedulePositionsUpdate();
+      });
+
+    nodesSelection.call(dragBehaviour);
+
+
+
+
+
+    const handleLinkEnter = (_event: MouseEvent, datum: SimulationLink) => {
+      invoke('onEdgeHover', makeEdgeKey(datum));
+    };
+    const handleLinkLeave = () => {
+      invoke('onEdgeHover', null);
+    };
+    linkSelection.on('mouseenter', handleLinkEnter).on('mouseleave', handleLinkLeave);
+    linkHitSelection
+      .on('mouseenter', handleLinkEnter)
+      .on('mouseleave', handleLinkLeave)
+      .on('contextmenu', (event: MouseEvent, datum: SimulationLink) => {
+        event.preventDefault();
+        event.stopPropagation();
+        invoke('onContextMenuDismiss');
+        invoke('onLinkContextMenu', event, datum);
+      })
+      .on('click', (event: MouseEvent) => {
+        event.stopPropagation();
+        invoke('onContextMenuDismiss');
+      });
+    applyPositions();
+    nodeSelectionRef.current = nodesSelection as d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown>;
+    linkSelectionRef.current = linkSelection as d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>;
+    linkHitSelectionRef.current = linkHitSelection as d3.Selection<
+      SVGLineElement,
+      SimulationLink,
+      SVGGElement,
+      unknown
+    >;
+    linkLabelSelectionRef.current = linkLabelSelection as d3.Selection<
