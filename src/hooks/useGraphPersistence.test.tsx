@@ -38,3 +38,44 @@ const TestHarness = ({ layoutVersion }: { layoutVersion: number }) => {
     groupPositionsRef,
     replaceGraph: vi.fn(),
     layoutVersion,
+  });
+
+  return null;
+};
+
+describe('useGraphPersistence', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('saves when only the layout version changes', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    act(() => {
+      root.render(
+        <StrictMode>
+          <TestHarness layoutVersion={0} />
+        </StrictMode>
+      );
+    });
+
+    expect(saveGraphMock).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      root.render(
+        <StrictMode>
+          <TestHarness layoutVersion={1} />
+        </StrictMode>
+      );
+    });
+
+    expect(saveGraphMock).toHaveBeenCalledTimes(2);
+
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+});
