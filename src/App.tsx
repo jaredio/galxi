@@ -1,73 +1,8 @@
 import './App.css';
 
 import { AppShell } from './app/AppShell';
-} from './types/graph';
-import type { ProfileFormSection, ResourceProfileData } from './types/profile';
-import { useGraphStore } from './state/graphStore';
-import type {
-  ConnectionDraft,
-  ConnectionEditorSelection,
-  ConnectionFormState,
-  ContextMenuState,
-  GroupFormState,
-  GroupFormValues,
-  NodeFormState,
-  PendingDeletion,
-  ProfileWindowState,
-} from './types/appState';
 
-type GroupDraftType = GroupType;
-
-const groupDraftPresets: Record<GroupDraftType, { title: string }> = {
-  virtualNetwork: { title: 'New Virtual Network' },
-  subnet: { title: 'New Subnet' },
-  logicalGroup: { title: 'New Logical Group' },
-};
-
-const NODE_GROUP_PRIORITY_SCORE: Record<GroupType, number> = {
-  subnet: 3,
-  virtualNetwork: 2,
-  logicalGroup: 1,
-};
-
-type UtilityToastState = { id: number; message: string };
-const createNodeId = () =>
-  typeof globalThis.crypto?.randomUUID === 'function'
-    ? globalThis.crypto.randomUUID()
-    : `node-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-
-const createGroupId = () =>
-  typeof globalThis.crypto?.randomUUID === 'function'
-    ? globalThis.crypto.randomUUID()
-    : `group-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-
-const formatTimestamp = (value: string) => {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-  return parsed.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-};
-
-const NODE_DUPLICATE_OFFSET = 40; // Offset duplicates so the new node stays visible
-
-const App = () => {
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const zoomTransformRef = useRef<ZoomTransform>(d3.zoomIdentity);
-  const nodePositionsRef = useRef<NodePositionMap>({});
-  const groupPositionsRef = useRef<GroupPositionMap>({});
-  const { layoutVersion, publishLayoutChange } = useLayoutVersion();
-
-  const nodes = useGraphStore((state) => state.nodes);
-  const links = useGraphStore((state) => state.links);
-  const groupLinks = useGraphStore((state) => state.groupLinks);
-  const groups = useGraphStore((state) => state.groups);
-  const setNodes = useGraphStore((state) => state.setNodes);
-  const setLinks = useGraphStore((state) => state.setLinks);
-  const setGroupLinks = useGraphStore((state) => state.setGroupLinks);
-  const setGroups = useGraphStore((state) => state.setGroups);
-  const replaceGraph = useGraphStore((state) => state.replaceGraph);
-  const [activeTab, setActiveTab] = useState<TabId>('canvas');
+const App = () => <AppShell />;
   const isCanvasView = activeTab === 'canvas';
   const [nodeForm, setNodeForm] = useState<NodeFormState | null>(null);
   const [formValues, setFormValues] = useState<NodeFormValues>({
