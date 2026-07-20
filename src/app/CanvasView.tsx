@@ -55,3 +55,60 @@ export type CanvasViewModel = {
   };
   zoom: {
     onZoomIn: () => void;
+    onZoomOut: () => void;
+    onReset: () => void;
+  };
+  contextMenu: {
+    state: ContextMenuState | null;
+    items: ContextMenuItem[];
+    onRequestClose: () => void;
+  };
+  profileWindows: {
+    windows: ProfileWindowState[];
+    nodes: NetworkNode[];
+    groups: CanvasGroup[];
+    profileContext: ProfileContext;
+    onMove: (id: string, position: { x: number; y: number }) => void;
+    onClose: (id: string) => void;
+    onFocus: (id: string) => void;
+    onFieldChange: (
+      kind: ProfileWindowState['kind'],
+      resourceId: string,
+      fieldKey: string,
+      value: string
+    ) => void;
+  };
+  nodePanel: {
+    form: NodeFormState | null;
+    values: NodeFormValues;
+    nodeType: NodeType;
+    onLabelChange: (value: string) => void;
+    onTypeChange: (value: NodeType) => void;
+    onClose: () => void;
+    onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    onDeleteNode: (nodeId: string) => void;
+    profileDraft: ResourceProfileData;
+    profileSections: ProfileFormSection[];
+    onProfileFieldChange: (fieldKey: string, value: string) => void;
+    connections: NodeConnection[];
+    onConnectionRelationChange: (key: string, relation: string) => void;
+    onConnectionRemove: (key: string) => void;
+  };
+  connectionPanel: {
+    form: ConnectionFormState | null;
+    selection: ConnectionEditorSelection | null;
+    onRelationChange: (value: string) => void;
+    onSubmit: () => void;
+    onClose: () => void;
+    handleDelete: (linkKey: string, kind: ConnectionFormState['kind']) => void;
+    onOpenSourceEndpoint?: () => void;
+    onOpenTargetEndpoint?: () => void;
+  };
+  groupPanel: {
+    form: GroupFormState | null;
+    values: GroupFormValues;
+    onTitleChange: (value: string) => void;
+    onTypeChange: (value: GroupType) => void;
+    onClose: () => void;
+    onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    onDelete?: () => void;
