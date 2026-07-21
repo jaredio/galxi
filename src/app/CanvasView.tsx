@@ -112,3 +112,60 @@ export type CanvasViewModel = {
     onClose: () => void;
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
     onDelete?: () => void;
+    profileDraft: ResourceProfileData;
+    profileSections: ProfileFormSection[];
+    onProfileFieldChange: (fieldKey: string, value: string) => void;
+  };
+  panelLayout: {
+    geometry: { x: number; y: number; width: number; height: number };
+    expanded: boolean;
+    onMove: (position: { x: number; y: number }) => void;
+    onResize: (geometry: { x: number; y: number; width: number; height: number }) => void;
+    onToggleExpand: () => void;
+  };
+  utilityToast: { message: string } | null;
+  deletion: {
+    pending: PendingDeletion | null;
+    onCancel: () => void;
+    onConfirm: () => void;
+  };
+};
+
+type CanvasViewProps = {
+  model: CanvasViewModel;
+};
+
+export const CanvasView = ({ model }: CanvasViewProps) => {
+  const {
+    sidebar,
+    canvasRef,
+    onCanvasContextMenu,
+    onCanvasMouseMove,
+    emptyState,
+    zoom,
+    contextMenu,
+    profileWindows,
+    nodePanel,
+    connectionPanel,
+    groupPanel,
+    panelLayout,
+    utilityToast,
+    deletion,
+  } = model;
+
+  const connectionForm = connectionPanel.form;
+  const connectionSelection = connectionPanel.selection;
+  const showConnectionPanel = !nodePanel.form && connectionForm && connectionSelection;
+
+  return (
+    <>
+      <GalxiSidebar
+        onCreateNode={sidebar.onCreateNode}
+        onCreateGroup={sidebar.onCreateGroup}
+        onStartConnection={sidebar.onStartConnection}
+        onOpenTheme={sidebar.onOpenTheme}
+        onOpenSettings={sidebar.onOpenSettings}
+      />
+
+      <main className="canvas-shell view-fade">
+        <svg
