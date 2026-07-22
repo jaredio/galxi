@@ -169,3 +169,60 @@ export const CanvasView = ({ model }: CanvasViewProps) => {
 
       <main className="canvas-shell view-fade">
         <svg
+          ref={canvasRef}
+          className="mindmap-canvas"
+          onContextMenu={onCanvasContextMenu}
+          onMouseMove={onCanvasMouseMove}
+        />
+
+        {emptyState.visible && <EmptyState onCreateNode={emptyState.onCreateNode} />}
+
+        <ZoomControls onZoomIn={zoom.onZoomIn} onZoomOut={zoom.onZoomOut} onReset={zoom.onReset} />
+
+        {contextMenu.state && contextMenu.items.length > 0 && (
+          <ContextMenu
+            x={contextMenu.state.screenX}
+            y={contextMenu.state.screenY}
+            items={contextMenu.items}
+            onRequestClose={contextMenu.onRequestClose}
+          />
+        )}
+
+        {profileWindows.windows.map((window) => {
+          if (window.kind === 'node') {
+            const targetNode = profileWindows.nodes.find((node) => node.id === window.resourceId);
+            if (!targetNode) {
+              return null;
+            }
+            const content = buildNodeProfileContent(targetNode, profileWindows.profileContext);
+            return (
+              <ProfileWindow
+                key={window.id}
+                {...content}
+                position={window.position}
+                zIndex={window.zIndex}
+                startEditNonce={window.editNonce}
+                onMove={(position) => profileWindows.onMove(window.id, position)}
+                onClose={() => profileWindows.onClose(window.id)}
+                onFocus={() => profileWindows.onFocus(window.id)}
+                onFieldChange={(fieldKey, value) =>
+                  profileWindows.onFieldChange('node', window.resourceId, fieldKey, value)
+                }
+              />
+            );
+          }
+          const targetGroup = profileWindows.groups.find((group) => group.id === window.resourceId);
+          if (!targetGroup) {
+            return null;
+          }
+          const content = buildGroupProfileContent(targetGroup, profileWindows.profileContext);
+          return (
+            <ProfileWindow
+              key={window.id}
+              {...content}
+              position={window.position}
+              zIndex={window.zIndex}
+              startEditNonce={window.editNonce}
+              onMove={(position) => profileWindows.onMove(window.id, position)}
+              onClose={() => profileWindows.onClose(window.id)}
+              onFocus={() => profileWindows.onFocus(window.id)}
