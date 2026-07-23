@@ -226,3 +226,60 @@ export const CanvasView = ({ model }: CanvasViewProps) => {
               onMove={(position) => profileWindows.onMove(window.id, position)}
               onClose={() => profileWindows.onClose(window.id)}
               onFocus={() => profileWindows.onFocus(window.id)}
+              onFieldChange={(fieldKey, value) =>
+                profileWindows.onFieldChange('group', window.resourceId, fieldKey, value)
+              }
+            />
+          );
+        })}
+      </main>
+
+      {nodePanel.form && (
+        <NodeEditorPanel
+          mode={nodePanel.form.mode}
+          values={nodePanel.values}
+          nodeType={nodePanel.nodeType}
+          onLabelChange={nodePanel.onLabelChange}
+          onTypeChange={nodePanel.onTypeChange}
+          onClose={nodePanel.onClose}
+          onSubmit={nodePanel.onSubmit}
+          onDeleteNode={() => {
+            if (nodePanel.form?.mode === 'edit') {
+              nodePanel.onDeleteNode(nodePanel.form.nodeId);
+            }
+          }}
+          nodeTypeOptions={nodeTypeOptions}
+          profileDraft={nodePanel.profileDraft}
+          profileSections={nodePanel.profileSections}
+          onProfileFieldChange={nodePanel.onProfileFieldChange}
+          connections={nodePanel.connections}
+          onConnectionRelationChange={nodePanel.onConnectionRelationChange}
+          onConnectionRemove={nodePanel.onConnectionRemove}
+          position={{ x: panelLayout.geometry.x, y: panelLayout.geometry.y }}
+          size={{ width: panelLayout.geometry.width, height: panelLayout.geometry.height }}
+          onMove={panelLayout.onMove}
+          onResize={panelLayout.onResize}
+          onToggleExpand={panelLayout.onToggleExpand}
+          isExpanded={panelLayout.expanded}
+        />
+      )}
+
+      {showConnectionPanel && connectionForm && connectionSelection && (
+        <ConnectionEditorPanel
+          relation={connectionForm.relation}
+          onRelationChange={connectionPanel.onRelationChange}
+          onSubmit={connectionPanel.onSubmit}
+          onClose={connectionPanel.onClose}
+          onDelete={() =>
+            connectionPanel.handleDelete(connectionForm.linkKey, connectionForm.kind)
+          }
+          sourceEndpoint={connectionSelection.source}
+          targetEndpoint={connectionSelection.target}
+          onOpenSourceEndpoint={connectionPanel.onOpenSourceEndpoint}
+          onOpenTargetEndpoint={connectionPanel.onOpenTargetEndpoint}
+          position={{ x: panelLayout.geometry.x, y: panelLayout.geometry.y }}
+          size={{ width: panelLayout.geometry.width, height: panelLayout.geometry.height }}
+          onMove={panelLayout.onMove}
+          onResize={panelLayout.onResize}
+          onToggleExpand={panelLayout.onToggleExpand}
+          isExpanded={panelLayout.expanded}
