@@ -283,3 +283,61 @@ export const CanvasView = ({ model }: CanvasViewProps) => {
           onResize={panelLayout.onResize}
           onToggleExpand={panelLayout.onToggleExpand}
           isExpanded={panelLayout.expanded}
+        />
+      )}
+
+      {!nodePanel.form && !connectionPanel.form && groupPanel.form && (
+        <GroupEditorPanel
+          mode={groupPanel.form.mode}
+          values={groupPanel.values}
+          onTitleChange={groupPanel.onTitleChange}
+          onTypeChange={groupPanel.onTypeChange}
+          onClose={groupPanel.onClose}
+          onSubmit={groupPanel.onSubmit}
+          onDelete={groupPanel.onDelete}
+          position={{ x: panelLayout.geometry.x, y: panelLayout.geometry.y }}
+          size={{ width: panelLayout.geometry.width, height: panelLayout.geometry.height }}
+          onMove={panelLayout.onMove}
+          onResize={panelLayout.onResize}
+          onToggleExpand={panelLayout.onToggleExpand}
+          isExpanded={panelLayout.expanded}
+          profileDraft={groupPanel.profileDraft}
+          profileSections={groupPanel.profileSections}
+          onProfileFieldChange={groupPanel.onProfileFieldChange}
+        />
+      )}
+
+      {utilityToast && (
+        <div className="utility-toast" role="status">
+          {utilityToast.message}
+        </div>
+      )}
+
+      {deletion.pending && (
+        <div
+          className="deletion-banner"
+          role="alertdialog"
+          aria-live="assertive"
+          aria-label="Delete resource confirmation"
+        >
+          <div className="deletion-banner__body">
+            <p>
+              Delete <strong>{deletion.pending.label}</strong>? This removes the{' '}
+              {deletion.pending.kind === 'node'
+                ? 'resource and its connections.'
+                : 'group, nested links, and placement data.'}
+            </p>
+            <div className="deletion-banner__actions">
+              <button type="button" className="btn" onClick={deletion.onCancel}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn-danger" onClick={deletion.onConfirm}>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
