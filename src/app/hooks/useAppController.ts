@@ -127,3 +127,68 @@ export const useAppController = () => {
     group: '',
   });
   const [nodeProfileDraft, setNodeProfileDraft] = useState<ResourceProfileData>(() =>
+    createDefaultNodeProfile('vm')
+  );
+  const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(() =>
+    createDefaultGroupProfile('virtualNetwork')
+  );
+  useEffect(() => {
+    if (!nodeForm || nodeForm.mode !== 'edit') {
+      return;
+    }
+    const currentNode = nodes.find((node) => node.id === nodeForm.nodeId);
+    if (!currentNode) {
+      return;
+    }
+    const normalizedGroup = currentNode.group ?? '';
+    setFormValues((prev) => (prev.group === normalizedGroup ? prev : { ...prev, group: normalizedGroup }));
+  }, [nodeForm, nodes]);
+  const [groupForm, setGroupForm] = useState<GroupFormState | null>(null);
+  const [groupFormValues, setGroupFormValues] = useState<GroupFormValues>({
+    title: '',
+    type: 'virtualNetwork',
+  });
+  const previousHighlightRef = useRef<{
+    activeNodeId: string | null;
+    hoveredNodeId: string | null;
+    hoveredEdgeKey: string | null;
+  }>({ activeNodeId: null, hoveredNodeId: null, hoveredEdgeKey: null });
+  const {
+    panelGeometry,
+    panelExpanded,
+    collapsePanel,
+    ensurePanelVisible,
+    handlePanelMove,
+    handlePanelResize,
+    handlePanelToggleExpand,
+  } = usePanelLayout();
+  const [utilityToast, setUtilityToast] = useState<UtilityToastState | null>(null);
+  const [connectionForm, setConnectionForm] = useState<ConnectionFormState | null>(null);
+  const lastSyncedConnectionRef = useRef<{
+    kind: ConnectionFormState['kind'];
+    key: string;
+    relation: string;
+  } | null>(null);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const {
+    profileWindows,
+    profileWindowCount,
+    openProfileWindow,
+    focusProfileWindow,
+    moveProfileWindow,
+    closeProfileWindowById,
+    closeProfileWindowsByResource,
+    closeTopProfileWindow,
+  } = useProfileWindows();
+  const [groupDraft, setGroupDraft] = useState<CanvasGroup | null>(null);
+  const profileContext = useMemo(
+    () => ({
+      nodes,
+      groups,
+      links,
+      groupLinks,
+    }),
+    [nodes, groups, links, groupLinks]
+  );
+  const dashboardSummary = useMemo(() => {
+    if (activeTab !== 'dashboard') {
