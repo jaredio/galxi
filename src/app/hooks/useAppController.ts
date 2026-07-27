@@ -386,3 +386,68 @@ export const useAppController = () => {
   });
 
   const handleDashboardEntityFocus = useCallback(
+    (entity: DashboardEntity) => {
+      setActiveTab('canvas');
+      if (entity.kind === 'node') {
+        setActiveNodeId(entity.id);
+        const targetNode = nodes.find((node) => node.id === entity.id);
+        if (targetNode?.group) {
+          setSelectedGroupId(targetNode.group);
+        }
+        return;
+      }
+      setActiveNodeId(null);
+      setSelectedGroupId(entity.id);
+    },
+    [nodes, setActiveNodeId, setSelectedGroupId, setActiveTab]
+  );
+
+  const handlePersistenceRestore = useCallback(
+    (restored: { timestamp: string }) => {
+      setWelcomeDismissed(true);
+      showUtilityToast(`Restored from: ${formatTimestamp(restored.timestamp)}.`);
+    },
+    [showUtilityToast]
+  );
+
+  useGraphPersistence({
+    nodes,
+    links,
+    groups,
+    groupLinks,
+    nodePositionsRef,
+    groupPositionsRef,
+    replaceGraph,
+     layoutVersion,
+    notify: showUtilityToast,
+    onRestore: handlePersistenceRestore,
+  });
+
+  const handleNodeHover = useCallback((nodeId: string | null) => {
+    setHoveredNodeId(nodeId);
+  }, []);
+
+  const handleThemeUtilities = useCallback(() => {
+    showUtilityToast('Theme controls coming soon.');
+  }, [showUtilityToast]);
+
+  const handleSettingsUtilities = useCallback(() => {
+    showUtilityToast('Settings panel coming soon.');
+  }, [showUtilityToast]);
+
+  const findBestGroupForPoint = useCallback(
+    (point: { x: number; y: number }) => {
+      const candidates = groups
+        .filter((group) => pointWithinGroup(point, group))
+        .sort((a, b) => {
+          const priorityDiff =
+            (NODE_GROUP_PRIORITY_SCORE[b.type] ?? 0) - (NODE_GROUP_PRIORITY_SCORE[a.type] ?? 0);
+          if (priorityDiff !== 0) {
+            return priorityDiff;
+          }
+          return groupArea(a) - groupArea(b);
+        });
+      return candidates[0]?.id ?? '';
+    },
+    [groups]
+  );
