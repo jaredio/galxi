@@ -451,3 +451,67 @@ export const useAppController = () => {
     },
     [groups]
   );
+
+  const assignNodeToGroupByPosition = useCallback(
+    (nodeId: string, position?: { x: number; y: number }) => {
+      const targetPosition = position ?? nodePositionsRef.current[nodeId];
+      if (!targetPosition) {
+        return;
+      }
+      const nextGroupId = findBestGroupForPoint(targetPosition) ?? '';
+      setNodes((prev) => {
+        let changed = false;
+        const next = prev.map((node) => {
+          if (node.id !== nodeId) {
+            return node;
+          }
+          if ((node.group ?? '') === nextGroupId) {
+            return node;
+          }
+          changed = true;
+          return { ...node, group: nextGroupId };
+        });
+        return changed ? next : prev;
+      });
+    },
+    [findBestGroupForPoint, setNodes]
+  );
+
+  useEffect(() => {
+    setNodes((prev) => {
+      let changed = false;
+      const next = prev.map((node) => {
+        const position = nodePositionsRef.current[node.id];
+        if (!position) {
+          return node;
+        }
+        const nextGroupId = findBestGroupForPoint(position) ?? '';
+        if ((node.group ?? '') === nextGroupId) {
+          return node;
+        }
+        changed = true;
+        return { ...node, group: nextGroupId };
+      });
+      return changed ? next : prev;
+    });
+  }, [findBestGroupForPoint, groups, setNodes]);
+
+  const handleNodeDragEnd = useCallback(
+    (nodeId: string, position: { x: number; y: number }) => {
+      assignNodeToGroupByPosition(nodeId, position);
+    },
+    [assignNodeToGroupByPosition]
+  );
+  const openNodeEditorById = useCallback(
+    (nodeId: string) => {
+      const target = nodes.find((candidate) => candidate.id === nodeId);
+      if (!target) {
+        return;
+      }
+      setFormValues({
+        label: target.label,
+        type: target.type,
+        group: target.group,
+      });
+      setNodeProfileDraft(
+        mergeProfileWithSchema(getNodeProfileSchema(target.type), target.profile ?? createDefaultNodeProfile(target.type))
