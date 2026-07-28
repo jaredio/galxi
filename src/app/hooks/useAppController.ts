@@ -645,3 +645,68 @@ export const useAppController = () => {
     });
     setHoveredGroupLinkKey(null);
     delete groupPositionsRef.current[groupId];
+    setContextMenu((current) => {
+      if (current && current.kind === 'group' && current.groupId === groupId) {
+        return null;
+      }
+      return current;
+    });
+    closeProfileWindowsByResource('group', groupId);
+  }, [
+    setGroups,
+    setGroupLinks,
+    groupPositionsRef,
+    setConnectionDraft,
+    setHoveredGroupLinkKey,
+    setContextMenu,
+    closeProfileWindowsByResource,
+  ]);
+
+  const duplicateActiveNode = useCallback(() => {
+    if (!activeNodeId) {
+      return;
+    }
+    const original = nodes.find((node) => node.id === activeNodeId);
+    if (!original) {
+      return;
+    }
+    const originalPosition = nodePositionsRef.current[activeNodeId] ?? { x: 0, y: 0 };
+    const newId = createNodeId();
+    const newPosition = { x: originalPosition.x + NODE_DUPLICATE_OFFSET, y: originalPosition.y + NODE_DUPLICATE_OFFSET };
+    nodePositionsRef.current[newId] = newPosition;
+    setNodes((prev) => [
+      ...prev,
+      {
+        ...original,
+        id: newId,
+        label: original.label ? `${original.label} Copy` : 'Node Copy',
+        profile: mergeProfileWithSchema(getNodeProfileSchema(original.type), original.profile),
+      },
+    ]);
+    setLinks((prev) => {
+      const duplicatedSources = prev
+        .filter((link) => resolveId(link.source) === activeNodeId)
+        .map((link) => ({ ...link, source: newId }));
+      const duplicatedTargets = prev
+        .filter((link) => resolveId(link.target) === activeNodeId)
+        .map((link) => ({ ...link, target: newId }));
+      return [...prev, ...duplicatedSources, ...duplicatedTargets];
+    });
+    setActiveNodeId(newId);
+    setHoveredNodeId(newId);
+    setHoveredEdgeKey(null);
+  }, [
+    activeNodeId,
+    nodes,
+    nodePositionsRef,
+    setNodes,
+    setLinks,
+    mergeProfileWithSchema,
+    setActiveNodeId,
+    setHoveredNodeId,
+    getNodeProfileSchema,
+    setHoveredEdgeKey,
+  ]);
+
+  const {
+    pendingDeletion,
