@@ -580,3 +580,68 @@ export const useAppController = () => {
     setContextMenu(null);
     setConnectionForm(null);
     closeProfileWindowsByResource('node', nodeId);
+  }, [closeProfileWindowsByResource]);
+
+  const handleConnectionRelationChange = useCallback(
+    (key: string, relation: string) => {
+      const result = validateRelation(relation);
+      const value = result.value ?? '';
+      setLinks((prev) =>
+        prev.map((link) => (makeLinkKey(link) === key ? { ...link, relation: value } : link))
+      );
+    },
+    [setLinks]
+  );
+
+  const removeConnectionByKey = useCallback(
+    (edgeKey: string) => {
+      setLinks((prev) => prev.filter((link) => makeLinkKey(link) !== edgeKey));
+      setHoveredEdgeKey((current) => (current === edgeKey ? null : current));
+      setConnectionForm((current) => (current?.kind === 'node' && current.linkKey === edgeKey ? null : current));
+      setContextMenu((current) => {
+        if (current && current.kind === 'connection' && current.edgeKey === edgeKey) {
+          return null;
+        }
+        return current;
+      });
+    },
+    [setLinks]
+  );
+
+  const removeGroupConnectionByKey = useCallback(
+    (linkKey: string) => {
+      setGroupLinks((prev) => prev.filter((link) => makeGroupLinkKey(link) !== linkKey));
+      setHoveredGroupLinkKey((current) => (current === linkKey ? null : current));
+      setConnectionForm((current) =>
+        current?.kind === 'group' && current.linkKey === linkKey ? null : current
+      );
+      setContextMenu((current) => {
+        if (current && current.kind === 'group-connection' && current.linkKey === linkKey) {
+          return null;
+        }
+        return current;
+      });
+    },
+    [setGroupLinks]
+  );
+
+  const updateGroupById = useCallback((groupId: string, updater: (group: CanvasGroup) => CanvasGroup) => {
+    setGroups((prev) => applyParentAssignments(prev.map((group) => (group.id === groupId ? updater(group) : group))));
+  }, [setGroups]);
+
+  const removeGroupById = useCallback((groupId: string) => {
+    setGroups((prev) => applyParentAssignments(prev.filter((group) => group.id !== groupId)));
+    setSelectedGroupId((current) => (current === groupId ? null : current));
+    setHoveredGroupId((current) => (current === groupId ? null : current));
+    setGroupForm((current) => (current && current.groupId === groupId ? null : current));
+    setGroupLinks((prev) =>
+      prev.filter((link) => link.sourceGroupId !== groupId && link.targetGroupId !== groupId)
+    );
+    setConnectionDraft((current) => {
+      if (current?.kind === 'group' && current.sourceGroupId === groupId) {
+        return null;
+      }
+      return current;
+    });
+    setHoveredGroupLinkKey(null);
+    delete groupPositionsRef.current[groupId];
