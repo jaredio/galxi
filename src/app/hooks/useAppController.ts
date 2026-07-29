@@ -968,3 +968,68 @@ export const useAppController = () => {
       setNodeForm(null);
       setConnectionForm(null);
       setContextMenu(null);
+      ensurePanelVisible();
+    },
+    [getGraphCenterPosition, ensurePanelVisible]
+  );
+
+  const handleGroupTitleChange = useCallback((value: string) => {
+    setGroupFormValues((prev) => ({ ...prev, title: value }));
+  }, []);
+
+  const handleGroupTypeChange = useCallback((value: GroupType) => {
+    setGroupFormValues((prev) => ({ ...prev, type: value }));
+    setGroupProfileDraft((prev) => mergeProfileWithSchema(getGroupProfileSchema(value), prev));
+  }, []);
+
+  const handleGroupProfileFieldChange = useCallback((fieldKey: string, value: string) => {
+    const nextValue = sanitizeProfileFieldValue(value);
+    if (nextValue === null) {
+      return;
+    }
+    setGroupProfileDraft((prev) => {
+      if (prev[fieldKey] === nextValue) {
+        return prev;
+      }
+      return { ...prev, [fieldKey]: nextValue };
+    });
+  }, []);
+
+  const connectionEditorSelection = useMemo<ConnectionEditorSelection | null>(() => {
+    if (!connectionForm) {
+      return null;
+    }
+    if (connectionForm.kind === 'node') {
+      const link = links.find((candidate) => makeLinkKey(candidate) === connectionForm.linkKey);
+      if (!link) {
+        return null;
+      }
+      const source = nodes.find((node) => node.id === link.source);
+      const target = nodes.find((node) => node.id === link.target);
+      return {
+        kind: 'node' as const,
+        key: makeLinkKey(link),
+        relation: link.relation,
+        source: source
+          ? { kind: 'node' as const, id: source.id, label: source.label, type: source.type }
+          : null,
+        target: target
+          ? { kind: 'node' as const, id: target.id, label: target.label, type: target.type }
+          : null,
+      };
+    }
+    const link = groupLinks.find((candidate) => makeGroupLinkKey(candidate) === connectionForm.linkKey);
+    const [fallbackSourceId, fallbackTargetId] = connectionForm.linkKey.split('->');
+    const relation = link ? link.relation : connectionForm.relation;
+    const sourceGroupId = link ? link.sourceGroupId : fallbackSourceId;
+    const targetGroupId = link ? link.targetGroupId : fallbackTargetId;
+    const sourceGroup = groups.find((group) => group.id === sourceGroupId);
+    const targetGroup = groups.find((group) => group.id === targetGroupId);
+    return {
+      kind: 'group' as const,
+      key: connectionForm.linkKey,
+      relation,
+      source: sourceGroup
+        ? { kind: 'group' as const, id: sourceGroup.id, label: sourceGroup.title, type: sourceGroup.type }
+        : null,
+      target: targetGroup
