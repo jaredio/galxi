@@ -904,3 +904,67 @@ export const useAppController = () => {
           cursor: position,
         };
       });
+    },
+    [getGraphCoordinates]
+  );
+
+  const openCreateNodeForm = useCallback(
+    (position: { x: number; y: number }, overrides?: Partial<NodeFormValues>) => {
+      const nextType = overrides?.type ?? 'vm';
+      setFormValues({
+        label: overrides?.label ?? 'New Node',
+        type: nextType,
+        group: overrides?.group ?? '',
+      });
+      setNodeProfileDraft(createDefaultNodeProfile(nextType));
+      setNodeForm({
+        mode: 'create',
+        position,
+      });
+      handleContextMenuDismiss();
+      setConnectionForm(null);
+      setSelectedGroupId(null);
+      setHoveredGroupId(null);
+      setGroupForm(null);
+      collapsePanel();
+    },
+    [collapsePanel, handleContextMenuDismiss]
+  );
+
+  const handleContextMenuAddNode = useCallback(() => {
+    if (!contextMenu || contextMenu.kind !== 'canvas') {
+      return;
+    }
+    openCreateNodeForm({ x: contextMenu.graphX, y: contextMenu.graphY });
+  }, [contextMenu, openCreateNodeForm]);
+
+  const handleSidebarCreateNode = useCallback(() => {
+    const position = getGraphCenterPosition();
+    openCreateNodeForm(position);
+  }, [getGraphCenterPosition, openCreateNodeForm]);
+
+  const handleSidebarCreateGroup = useCallback(
+    (groupType: GroupDraftType) => {
+      const center = getGraphCenterPosition();
+      const preset = groupDraftPresets[groupType];
+      const width = 360;
+      const height = 240;
+      const id = createGroupId();
+      const nextGroup: CanvasGroup = {
+        id,
+        type: groupType,
+        title: preset.title,
+        x: center.x - width / 2,
+        y: center.y - height / 2,
+        width,
+        height,
+        profile: createDefaultGroupProfile(groupType),
+      };
+      setGroupDraft(nextGroup);
+      setHoveredGroupId(null);
+      setGroupFormValues({ title: nextGroup.title, type: groupType });
+      setGroupProfileDraft(createDefaultGroupProfile(groupType));
+      setGroupForm({ mode: 'create', groupId: id });
+      setNodeForm(null);
+      setConnectionForm(null);
+      setContextMenu(null);
