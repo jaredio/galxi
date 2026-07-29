@@ -839,3 +839,68 @@ export const useAppController = () => {
     hoveredGroupId,
     isActive: isCanvasView,
   });
+
+  const getGraphCoordinates = useCallback(
+    (event: ReactMouseEvent<SVGSVGElement>) => {
+      const svgElement = svgRef.current;
+      if (!svgElement) {
+        return { x: 0, y: 0 };
+      }
+      const rect = svgElement.getBoundingClientRect();
+      const relativeX = event.clientX - rect.left;
+      const relativeY = event.clientY - rect.top;
+      const centeredX = relativeX - rect.width / 2;
+      const centeredY = relativeY - rect.height / 2;
+      const transform = zoomTransformRef.current ?? d3.zoomIdentity;
+      const [graphX, graphY] = transform.invert([centeredX, centeredY]);
+      return { x: graphX, y: graphY };
+    },
+    []
+  );
+
+  const getGraphCenterPosition = useCallback(() => {
+    const transform = zoomTransformRef.current ?? d3.zoomIdentity;
+    const [x, y] = transform.invert([0, 0]);
+    return { x, y };
+  }, []);
+
+  const handleCanvasContextMenu = useCallback(
+    (event: ReactMouseEvent<SVGSVGElement>) => {
+      event.preventDefault();
+      if (!svgRef.current) {
+        return;
+      }
+      const position = getGraphCoordinates(event);
+      if (connectionDraft) {
+        setConnectionDraft(null);
+      }
+      setActiveNodeId(null);
+      setHoveredNodeId(null);
+      setHoveredEdgeKey(null);
+      setHoveredGroupLinkKey(null);
+      setContextMenu({
+        kind: 'canvas',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        graphX: position.x,
+        graphY: position.y,
+      });
+    },
+    [connectionDraft, getGraphCoordinates]
+  );
+
+  const handleCanvasMouseMove = useCallback(
+    (event: ReactMouseEvent<SVGSVGElement>) => {
+      setConnectionDraft((prev) => {
+        if (!prev) {
+          return prev;
+        }
+        const position = getGraphCoordinates(event);
+        if (position.x === prev.cursor.x && position.y === prev.cursor.y) {
+          return prev;
+        }
+        return {
+          ...prev,
+          cursor: position,
+        };
+      });
