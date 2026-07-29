@@ -774,3 +774,68 @@ export const useAppController = () => {
         ...geometry,
       }));
     },
+    [updateGroupById]
+  );
+
+  const handleConnectionRemove = useCallback(
+    (key: string) => {
+      removeConnectionByKey(key);
+    },
+    [removeConnectionByKey]
+  );
+
+  const {
+    nodeSelectionRef,
+    linkSelectionRef,
+    linkLabelSelectionRef,
+    applyZoomScalar,
+    resetZoom,
+  } = useForceGraph({
+    svgRef,
+    nodes,
+    links,
+    groupLinks,
+    groups,
+    nodePositionsRef,
+    groupPositionsRef,
+    zoomTransformRef,
+    connectionDraft,
+    hoveredGroupLinkKey,
+    onNodeHover: handleNodeHover,
+    onNodeClick: handleNodeClick,
+    onNodeDoubleClick: handleNodeDoubleClick,
+    onNodeAuxClick: handleNodeAuxClick,
+    onNodeDragEnd: handleNodeDragEnd,
+    onNodeContextMenu: handleNodeContextMenu,
+    onEdgeHover: handleEdgeHover,
+    onLinkContextMenu: (event, link) => {
+      event.preventDefault();
+      const edgeKey = makeEdgeKey(link);
+      setConnectionDraft(null);
+      setActiveNodeId(null);
+       setHoveredGroupLinkKey(null);
+      setConnectionForm(null);
+      setHoveredEdgeKey(edgeKey);
+      setContextMenu({
+        kind: 'connection',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        edgeKey,
+      });
+    },
+    onGroupLinkHover: handleGroupLinkHover,
+    onGroupLinkContextMenu: handleGroupLinkContextMenu,
+    onCanvasClick: handleCanvasBackgroundClick,
+    onContextMenuDismiss: handleContextMenuDismiss,
+    onGroupHover: handleGroupHover,
+    onGroupSelect: handleGroupSelect,
+    onGroupAuxClick: handleGroupAuxClick,
+    onGroupContextMenu: handleGroupContextMenu,
+    onGroupDoubleClick: handleGroupDoubleClick,
+    onGroupMove: handleGroupMove,
+    onGroupResize: handleGroupResize,
+    onLayoutChange: publishLayoutChange,
+    selectedGroupId,
+    hoveredGroupId,
+    isActive: isCanvasView,
+  });
