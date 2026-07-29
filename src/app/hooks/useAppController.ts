@@ -710,3 +710,67 @@ export const useAppController = () => {
 
   const {
     pendingDeletion,
+    requestNodeRemoval,
+    requestGroupRemoval,
+    confirmPendingDeletion,
+    cancelPendingDeletion,
+  } = useDeletionBanner({
+    resolveNodeLabel,
+    resolveGroupLabel,
+    removeNodeById,
+    removeGroupById,
+    notify: showUtilityToast,
+  });
+
+  const openGroupEditor = useCallback(
+    (groupId: string, mode: GroupFormState['mode'] = 'edit') => {
+      const target = groups.find((group) => group.id === groupId);
+      if (!target) {
+        return;
+      }
+      setGroupFormValues({ title: target.title, type: target.type });
+      setGroupProfileDraft(
+        mergeProfileWithSchema(
+          getGroupProfileSchema(target.type),
+          target.profile ?? createDefaultGroupProfile(target.type)
+        )
+      );
+      setGroupForm({ mode, groupId });
+      setSelectedGroupId(groupId);
+      setActiveNodeId(null);
+      setNodeForm(null);
+      setConnectionForm(null);
+      setContextMenu(null);
+      ensurePanelVisible();
+    },
+    [
+      groups,
+      setGroupFormValues,
+      setGroupForm,
+      setSelectedGroupId,
+      setActiveNodeId,
+      setNodeForm,
+      setConnectionForm,
+      setContextMenu,
+      ensurePanelVisible,
+    ]
+  );
+
+  const handleGroupMove = useCallback(
+    (groupId: string, position: { x: number; y: number }) => {
+      updateGroupById(groupId, (group) => ({
+        ...group,
+        x: position.x,
+        y: position.y,
+      }));
+    },
+    [updateGroupById]
+  );
+
+  const handleGroupResize = useCallback(
+    (groupId: string, geometry: { x: number; y: number; width: number; height: number }) => {
+      updateGroupById(groupId, (group) => ({
+        ...group,
+        ...geometry,
+      }));
+    },
