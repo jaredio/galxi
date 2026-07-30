@@ -1033,3 +1033,68 @@ export const useAppController = () => {
         ? { kind: 'group' as const, id: sourceGroup.id, label: sourceGroup.title, type: sourceGroup.type }
         : null,
       target: targetGroup
+        ? { kind: 'group' as const, id: targetGroup.id, label: targetGroup.title, type: targetGroup.type }
+        : null,
+    };
+  }, [connectionForm, links, groupLinks, nodes, groups]);
+
+  const connectionEditorSourceOpen = useMemo<(() => void) | undefined>(() => {
+    const source = connectionEditorSelection?.source;
+    if (!source) {
+      return undefined;
+    }
+    if (source.kind === 'node') {
+      const { id } = source;
+      return () => openNodeEditorById(id);
+    }
+    const { id } = source;
+    return () => openGroupEditor(id);
+  }, [connectionEditorSelection, openGroupEditor, openNodeEditorById]);
+
+  const connectionEditorTargetOpen = useMemo<(() => void) | undefined>(() => {
+    const target = connectionEditorSelection?.target;
+    if (!target) {
+      return undefined;
+    }
+    if (target.kind === 'node') {
+      const { id } = target;
+      return () => openNodeEditorById(id);
+    }
+    const { id } = target;
+    return () => openGroupEditor(id);
+  }, [connectionEditorSelection, openGroupEditor, openNodeEditorById]);
+
+  useEffect(() => {
+    if (!connectionEditorSelection) {
+      lastSyncedConnectionRef.current = null;
+      return;
+    }
+    const nextSignature = {
+      kind: connectionEditorSelection.kind,
+      key: connectionEditorSelection.key,
+      relation: connectionEditorSelection.relation,
+    };
+    const previousSignature = lastSyncedConnectionRef.current;
+    if (
+      previousSignature &&
+      previousSignature.kind === nextSignature.kind &&
+      previousSignature.key === nextSignature.key &&
+      previousSignature.relation === nextSignature.relation
+    ) {
+      return;
+    }
+    lastSyncedConnectionRef.current = nextSignature;
+    setConnectionForm((current) => {
+      if (
+        !current ||
+        current.kind !== nextSignature.kind ||
+        current.linkKey !== nextSignature.key ||
+        current.relation === nextSignature.relation
+      ) {
+        return current;
+      }
+      return { ...current, relation: nextSignature.relation };
+    });
+  }, [connectionEditorSelection]);
+
+  const openConnectionEditorByKey = useCallback(
