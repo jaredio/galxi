@@ -1098,3 +1098,68 @@ export const useAppController = () => {
   }, [connectionEditorSelection]);
 
   const openConnectionEditorByKey = useCallback(
+    (linkKey: string, kind: ConnectionFormState['kind']) => {
+      if (kind === 'node') {
+        const target = links.find((link) => makeLinkKey(link) === linkKey);
+        if (!target) {
+          return;
+        }
+        setNodeForm(null);
+        setConnectionForm({
+          mode: 'edit',
+          kind: 'node',
+          linkKey,
+          relation: target.relation,
+        });
+        setHoveredGroupLinkKey(null);
+        setHoveredEdgeKey(linkKey);
+      } else {
+        const target = groupLinks.find((link) => makeGroupLinkKey(link) === linkKey);
+        if (!target) {
+          return;
+        }
+        setGroupForm(null);
+        setConnectionForm({
+          mode: 'edit',
+          kind: 'group',
+          linkKey,
+          relation: target.relation,
+        });
+        setHoveredEdgeKey(null);
+        setHoveredGroupLinkKey(linkKey);
+      }
+      handleContextMenuDismiss();
+      collapsePanel();
+    },
+    [
+      links,
+      groupLinks,
+      handleContextMenuDismiss,
+      collapsePanel,
+      setNodeForm,
+      setGroupForm,
+    ]
+  );
+
+  const handleConnectionFormRelationChange = useCallback((value: string) => {
+    const result = validateRelation(value);
+    const nextValue = result.value ?? '';
+    setConnectionForm((current) => (current ? { ...current, relation: nextValue } : current));
+  }, []);
+
+  const handleConnectionFormClose = useCallback(() => {
+    const selection = connectionEditorSelection;
+    setConnectionForm(null);
+    if (!selection || selection.relation.trim().length > 0) {
+      return;
+    }
+    if (selection.kind === 'node') {
+      removeConnectionByKey(selection.key);
+    } else {
+      removeGroupConnectionByKey(selection.key);
+    }
+  }, [connectionEditorSelection, removeConnectionByKey, removeGroupConnectionByKey]);
+
+  const handleConnectionFormSubmit = useCallback(() => {
+    setConnectionForm((current) => {
+      if (!current) {
