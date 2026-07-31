@@ -1163,3 +1163,67 @@ export const useAppController = () => {
   const handleConnectionFormSubmit = useCallback(() => {
     setConnectionForm((current) => {
       if (!current) {
+        return current;
+      }
+      const nextRelation = current.relation.trim();
+      if (nextRelation.length === 0) {
+        showUtilityToast('Relation name is required.');
+        return current;
+      }
+      if (current.kind === 'node') {
+        setLinks((prev) =>
+          prev.map((link) =>
+            makeLinkKey(link) === current.linkKey ? { ...link, relation: nextRelation } : link
+          )
+        );
+      } else {
+        setGroupLinks((prev) =>
+          prev.map((link) =>
+            makeGroupLinkKey(link) === current.linkKey ? { ...link, relation: nextRelation } : link
+          )
+        );
+      }
+      return null;
+    });
+  }, [setLinks, setGroupLinks, showUtilityToast]);
+
+  useKeyboardShortcuts({
+    pendingDeletion,
+    cancelPendingDeletion,
+    confirmPendingDeletion,
+    connectionEditorSelection,
+    connectionForm,
+    contextMenu,
+    handleContextMenuDismiss,
+    handleConnectionFormSubmit,
+    nodeForm,
+    activeNodeId,
+    selectedGroupId,
+    removeConnectionByKey,
+    removeGroupConnectionByKey,
+    requestNodeRemoval,
+    requestGroupRemoval,
+    setConnectionDraft,
+    setConnectionBuilderMode,
+    setConnectionForm,
+    setNodeForm,
+    setActiveNodeId,
+    setHoveredNodeId,
+    setHoveredEdgeKey,
+    setHoveredGroupLinkKey,
+    profileWindowCount,
+    closeTopProfileWindow,
+    onDuplicateActiveNode: duplicateActiveNode,
+  });
+
+  const nodeFormType = useMemo<NodeType>(() => {
+    if (!nodeForm) {
+      return formValues.type;
+    }
+    if (nodeForm.mode === 'create') {
+      return formValues.type;
+    }
+    const existing = nodes.find((node) => node.id === nodeForm.nodeId);
+    return existing?.type ?? formValues.type;
+  }, [formValues.type, nodeForm, nodes]);
+
