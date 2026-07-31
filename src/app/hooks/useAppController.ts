@@ -1292,3 +1292,68 @@ export const useAppController = () => {
       } else if (nodeForm.mode === 'edit' && nodeForm.nodeId) {
         setNodes((prev) =>
           prev.map((node) =>
+            node.id === nodeForm.nodeId
+              ? {
+                  ...node,
+                  label,
+                  type: formValues.type,
+                  group,
+                  profile:
+                    node.type === formValues.type
+                      ? mergeProfileWithSchema(getNodeProfileSchema(formValues.type), node.profile)
+                      : createDefaultNodeProfile(formValues.type),
+                }
+              : node
+          )
+        );
+      }
+
+      setNodeForm(null);
+      setNodeProfileDraft(createDefaultNodeProfile('vm'));
+    },
+    [formValues, nodeForm, nodeProfileDraft, showUtilityToast]
+  );
+
+  const handleNodeFormClose = useCallback(() => {
+    setNodeForm(null);
+    setNodeProfileDraft(createDefaultNodeProfile('vm'));
+  }, []);
+
+  const handleGroupFormSubmit = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (!groupForm) {
+        return;
+      }
+      const titleResult = validateGroupTitle(groupFormValues.title);
+      if (!titleResult.valid || !titleResult.value) {
+        showUtilityToast(titleResult.error ?? 'Enter a group name to continue.');
+        return;
+      }
+      const title = titleResult.value;
+      const schema = getGroupProfileSchema(groupFormValues.type);
+      const mergedProfile = mergeProfileWithSchema(schema, groupProfileDraft);
+      if (groupForm.mode === 'create') {
+        if (!groupDraft || groupDraft.id !== groupForm.groupId) {
+          return;
+        }
+        const newGroup: CanvasGroup = {
+          ...groupDraft,
+          title,
+          type: groupFormValues.type,
+          profile: mergedProfile,
+        };
+        setGroups((prev) => applyParentAssignments([...prev, newGroup]));
+        setGroupDraft(null);
+        setGroupForm(null);
+        setGroupProfileDraft(createDefaultGroupProfile('virtualNetwork'));
+        return;
+      }
+      updateGroupById(groupForm.groupId, (group) => ({
+        ...group,
+        title,
+        type: groupFormValues.type,
+        profile: mergedProfile,
+      }));
+      setGroupForm(null);
+      setGroupProfileDraft(createDefaultGroupProfile('virtualNetwork'));
