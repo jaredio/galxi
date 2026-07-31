@@ -1227,3 +1227,68 @@ export const useAppController = () => {
     return existing?.type ?? formValues.type;
   }, [formValues.type, nodeForm, nodes]);
 
+  const nodeProfileSchema = useMemo(() => getNodeProfileSchema(nodeFormType), [nodeFormType]);
+  const nodeProfileSections = useMemo(
+    () =>
+      nodeProfileSchema.sections.map((section) => ({
+        id: section.id,
+        title: section.title,
+        fields: section.fields.map((field) => ({
+          id: field.id,
+          label: field.label,
+          key: `${section.id}.${field.id}`,
+        })),
+      })),
+    [nodeProfileSchema]
+  );
+  const groupProfileSchema = useMemo(() => getGroupProfileSchema(groupFormValues.type), [groupFormValues.type]);
+  const groupProfileSections = useMemo<ProfileFormSection[]>(
+    () =>
+      groupProfileSchema.sections.map((section) => ({
+        id: section.id,
+        title: section.title,
+        fields: section.fields.map((field) => ({
+          id: field.id,
+          label: field.label,
+          key: `${section.id}.${field.id}`,
+        })),
+      })),
+    [groupProfileSchema]
+  );
+
+  const handleNodeFormSubmit = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (!nodeForm) {
+        return;
+      }
+      const labelResult = validateLabel(formValues.label);
+      if (!labelResult.valid || !labelResult.value) {
+        showUtilityToast(labelResult.error ?? 'Enter a node name to continue.');
+        return;
+      }
+      const label = labelResult.value;
+      const group = sanitizeInput(formValues.group, 100);
+
+      if (nodeForm.mode === 'create') {
+        const newId = createNodeId();
+        nodePositionsRef.current[newId] = { ...nodeForm.position };
+        const schema = getNodeProfileSchema(formValues.type);
+        const profile = mergeProfileWithSchema(schema, nodeProfileDraft);
+        setNodes((prev) => [
+          ...prev,
+          {
+            id: newId,
+            label,
+            type: formValues.type,
+            group,
+            profile,
+          },
+        ]);
+        setActiveNodeId(newId);
+        setHoveredNodeId(newId);
+        setHoveredEdgeKey(null);
+        assignNodeToGroupByPosition(newId, nodeForm.position);
+      } else if (nodeForm.mode === 'edit' && nodeForm.nodeId) {
+        setNodes((prev) =>
+          prev.map((node) =>
