@@ -1616,3 +1616,68 @@ export const useAppController = () => {
       onLabelChange: handleLabelChange,
       onTypeChange: handleTypeChange,
       onClose: handleNodeFormClose,
+      onSubmit: handleNodeFormSubmit,
+      onDeleteNode: requestNodeRemoval,
+      profileDraft: nodeProfileDraft,
+      profileSections: nodeProfileSections,
+      onProfileFieldChange: handleNodeProfileFieldChange,
+      connections: nodeEditorConnections,
+      onConnectionRelationChange: handleConnectionRelationChange,
+      onConnectionRemove: handleConnectionRemove,
+    },
+    connectionPanel: {
+      form: connectionForm,
+      selection: connectionEditorSelection,
+      onRelationChange: handleConnectionFormRelationChange,
+      onSubmit: handleConnectionFormSubmit,
+      onClose: handleConnectionFormClose,
+      handleDelete: (key, kind) =>
+        kind === 'node' ? removeConnectionByKey(key) : removeGroupConnectionByKey(key),
+      onOpenSourceEndpoint: connectionEditorSourceOpen,
+      onOpenTargetEndpoint: connectionEditorTargetOpen,
+    },
+    groupPanel: {
+      form: groupForm,
+      values: groupFormValues,
+      onTitleChange: handleGroupTitleChange,
+      onTypeChange: handleGroupTypeChange,
+      onClose: handleGroupFormClose,
+      onSubmit: handleGroupFormSubmit,
+      onDelete: groupForm?.mode === 'edit' ? handleGroupDelete : undefined,
+      profileDraft: groupProfileDraft,
+      profileSections: groupProfileSections,
+      onProfileFieldChange: handleGroupProfileFieldChange,
+    },
+    panelLayout: {
+      geometry: panelGeometry,
+      expanded: panelExpanded,
+      onMove: handlePanelMove,
+      onResize: handlePanelResize,
+      onToggleExpand: handlePanelToggleExpand,
+    },
+    utilityToast,
+    deletion: {
+      pending: pendingDeletion,
+      onCancel: cancelPendingDeletion,
+      onConfirm: confirmPendingDeletion,
+    },
+  };
+
+  const dashboardViewModel: DashboardViewModel = {
+    summary: dashboardSummary,
+    nodes,
+    groups,
+    links,
+    groupLinks,
+    onFocusOnCanvas: handleDashboardEntityFocus,
+    profileContext,
+  };
+
+  return {
+    activeTab,
+    setActiveTab,
+    isCanvasView,
+    canvasViewModel,
+    dashboardViewModel,
+  };
+};
