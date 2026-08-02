@@ -1551,3 +1551,68 @@ export const useAppController = () => {
   const handleResetZoom = useCallback(() => {
     resetZoom();
   }, [resetZoom]);
+
+  const handleEmptyStateCreate = useCallback(() => {
+    handleSidebarCreateNode();
+    setWelcomeDismissed(true);
+  }, [handleSidebarCreateNode]);
+
+  const contextMenuItems = useContextMenuItems({
+    contextMenu,
+    links,
+    groupLinks,
+    onAddNodeAtPosition: handleContextMenuAddNode,
+    openProfileWindow,
+    openConnectionEditorByKey,
+    removeConnectionByKey,
+    removeGroupConnectionByKey,
+    openGroupEditor,
+    requestGroupRemoval,
+    openNodeEditorById,
+    requestNodeRemoval,
+  });
+
+  const showWelcome = !welcomeDismissed && nodes.length === 0 && groups.length === 0;
+
+  const canvasViewModel: CanvasViewModel = {
+    sidebar: {
+      onCreateNode: handleSidebarCreateNode,
+      onCreateGroup: handleSidebarCreateGroup,
+      onStartConnection: handleSidebarStartConnection,
+      onOpenTheme: handleThemeUtilities,
+      onOpenSettings: handleSettingsUtilities,
+    },
+    canvasRef: svgRef,
+    onCanvasContextMenu: handleCanvasContextMenu,
+    onCanvasMouseMove: handleCanvasMouseMove,
+    emptyState: {
+      visible: showWelcome,
+      onCreateNode: handleEmptyStateCreate,
+    },
+    zoom: {
+      onZoomIn: handleZoomIn,
+      onZoomOut: handleZoomOut,
+      onReset: handleResetZoom,
+    },
+    contextMenu: {
+      state: contextMenu,
+      items: contextMenuItems,
+      onRequestClose: handleContextMenuDismiss,
+    },
+    profileWindows: {
+      windows: profileWindows,
+      nodes,
+      groups,
+      profileContext,
+      onMove: moveProfileWindow,
+      onClose: closeProfileWindowById,
+      onFocus: focusProfileWindow,
+      onFieldChange: handleProfileFieldChange,
+    },
+    nodePanel: {
+      form: nodeForm,
+      values: formValues,
+      nodeType: nodeFormType,
+      onLabelChange: handleLabelChange,
+      onTypeChange: handleTypeChange,
+      onClose: handleNodeFormClose,
