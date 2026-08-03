@@ -54,59 +54,64 @@ const createGroupId = () =>
 const NODE_DUPLICATE_OFFSET = 40; // Offset duplicates so the new node stays visible
 
 const useDispatchProxy = <T,>() => {
-    return value;
-  }
-  return parsed.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const setterRef = useRef<Dispatch<SetStateAction<T>>>(() => {});
+  const proxy = useCallback<Dispatch<SetStateAction<T>>>((value) => {
+    setterRef.current(value);
+  }, []);
+  const attach = useCallback((setter: Dispatch<SetStateAction<T>>) => {
+    setterRef.current = setter;
+  }, []);
+  return { proxy, attach };
 };
 
-const NODE_DUPLICATE_OFFSET = 40; // Offset duplicates so the new node stays visible
+const useCallbackProxy = <Fn extends (...args: never[]) => void>(fallback?: Fn) => {
+  const callbackRef = useRef<Fn>(
+    fallback ??
+      (((() => {
+        /* noop */
+      }) as unknown) as Fn)
+  );
+  const proxy = useCallback((...args: Parameters<Fn>) => {
+    callbackRef.current(...args);
+  }, []);
+  const attach = useCallback((fn: Fn) => {
+    callbackRef.current = fn;
+  }, []);
+  return { proxy, attach };
+};
 
 export const useAppController = () => {
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const zoomTransformRef = useRef<ZoomTransform>(d3.zoomIdentity);
   const nodePositionsRef = useRef<NodePositionMap>({});
   const groupPositionsRef = useRef<GroupPositionMap>({});
   const { layoutVersion, publishLayoutChange } = useLayoutVersion();
 
-  const nodes = useGraphStore((state) => state.nodes);
-  const links = useGraphStore((state) => state.links);
-  const groupLinks = useGraphStore((state) => state.groupLinks);
-  const groups = useGraphStore((state) => state.groups);
-  const setNodes = useGraphStore((state) => state.setNodes);
-  const setLinks = useGraphStore((state) => state.setLinks);
-  const setGroupLinks = useGraphStore((state) => state.setGroupLinks);
-  const setGroups = useGraphStore((state) => state.setGroups);
-  const replaceGraph = useGraphStore((state) => state.replaceGraph);
+  const {
+    nodes,
+    links,
+    groupLinks,
+    groups,
+    setNodes,
+    setLinks,
+    setGroupLinks,
+    setGroups,
+    replaceGraph,
+  } = useAppStateSlices();
   const [activeTab, setActiveTab] = useState<TabId>('canvas');
   const isCanvasView = activeTab === 'canvas';
-  const [nodeForm, setNodeForm] = useState<NodeFormState | null>(null);
-  const [formValues, setFormValues] = useState<NodeFormValues>({
-    label: '',
-    type: 'vm',
-    group: '',
-  });
-  const [nodeProfileDraft, setNodeProfileDraft] = useState<ResourceProfileData>(() =>
-    createDefaultNodeProfile('vm')
-  );
-  const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(() =>
-    createDefaultGroupProfile('virtualNetwork')
-  );
-  useEffect(() => {
-    if (!nodeForm || nodeForm.mode !== 'edit') {
-      return;
-    }
-    const currentNode = nodes.find((node) => node.id === nodeForm.nodeId);
-    if (!currentNode) {
-      return;
-    }
-    const normalizedGroup = currentNode.group ?? '';
-    setFormValues((prev) => (prev.group === normalizedGroup ? prev : { ...prev, group: normalizedGroup }));
-  }, [nodeForm, nodes]);
-  const [groupForm, setGroupForm] = useState<GroupFormState | null>(null);
-  const [groupFormValues, setGroupFormValues] = useState<GroupFormValues>({
-    title: '',
-    type: 'virtualNetwork',
-  });
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const { proxy: setActiveNodeIdProxy, attach: attachActiveNodeId } = useDispatchProxy<string | null>();
+  const { proxy: setHoveredNodeIdProxy, attach: attachHoveredNodeId } = useDispatchProxy<string | null>();
+  const { proxy: setHoveredEdgeKeyProxy, attach: attachHoveredEdgeKey } = useDispatchProxy<string | null>();
+  const { proxy: setHoveredGroupLinkKeyProxy, attach: attachHoveredGroupLinkKey } =
+    useDispatchProxy<string | null>();
+  const { proxy: setSelectedGroupIdProxy, attach: attachSelectedGroupId } = useDispatchProxy<string | null>();
+  const { proxy: setHoveredGroupIdProxy, attach: attachHoveredGroupId } = useDispatchProxy<string | null>();
+  const { proxy: setContextMenuProxy, attach: attachContextMenu } = useDispatchProxy<ContextMenuState | null>();
+  const { proxy: setConnectionDraftProxy, attach: attachConnectionDraft } =
+    useDispatchProxy<ConnectionDraft | null>();
+  const { proxy: handleContextMenuDismissProxy, attach: attachContextMenuDismiss } = useCallbackProxy<() => void>();
+  const { proxy: showUtilityToastProxy, attach: attachShowUtilityToast } =
+    useCallbackProxy<(message: string) => void>(() => {});
   const previousHighlightRef = useRef<{
     activeNodeId: string | null;
     hoveredNodeId: string | null;
