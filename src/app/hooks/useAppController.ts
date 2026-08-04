@@ -242,66 +242,6 @@ export const useAppController = () => {
     return () => window.removeEventListener('click', handleGlobalClick);
   }, [handleContextMenuDismissProxy]);
 
-    collapsePanel,
-    setConnectionForm,
-    setNodeForm,
-    setGroupForm,
-    showUtilityToast,
-    openProfileWindow,
-    nodePositionsRef,
-    groupPositionsRef,
-    lastSyncedConnectionRef,
-  });
-
-  const handleDashboardEntityFocus = useCallback(
-    (entity: DashboardEntity) => {
-      setActiveTab('canvas');
-      if (entity.kind === 'node') {
-        setActiveNodeId(entity.id);
-        const targetNode = nodes.find((node) => node.id === entity.id);
-        if (targetNode?.group) {
-          setSelectedGroupId(targetNode.group);
-        }
-        return;
-      }
-      setActiveNodeId(null);
-      setSelectedGroupId(entity.id);
-    },
-    [nodes, setActiveNodeId, setSelectedGroupId, setActiveTab]
-  );
-
-  const handlePersistenceRestore = useCallback(
-    (restored: { timestamp: string }) => {
-      setWelcomeDismissed(true);
-      showUtilityToast(`Restored from: ${formatTimestamp(restored.timestamp)}.`);
-    },
-    [showUtilityToast]
-  );
-
-  useGraphPersistence({
-    nodes,
-    links,
-    groups,
-    groupLinks,
-    nodePositionsRef,
-    groupPositionsRef,
-    replaceGraph,
-     layoutVersion,
-    notify: showUtilityToast,
-    onRestore: handlePersistenceRestore,
-  });
-
-  const handleNodeHover = useCallback((nodeId: string | null) => {
-    setHoveredNodeId(nodeId);
-  }, []);
-
-  const handleThemeUtilities = useCallback(() => {
-    showUtilityToast('Theme controls coming soon.');
-  }, [showUtilityToast]);
-
-  const handleSettingsUtilities = useCallback(() => {
-    showUtilityToast('Settings panel coming soon.');
-  }, [showUtilityToast]);
 
   const findBestGroupForPoint = useCallback(
     (point: { x: number; y: number }) => {
@@ -345,6 +285,11 @@ export const useAppController = () => {
     [findBestGroupForPoint, setNodes]
   );
 
+  const panelState = usePanelState({
+    nodes,
+    links,
+    groups,
+    groupLinks,
   useEffect(() => {
     setNodes((prev) => {
       let changed = false;
