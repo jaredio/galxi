@@ -290,12 +290,68 @@ export const useAppController = () => {
     links,
     groups,
     groupLinks,
+    setNodes,
+    setLinks,
+    setGroups,
+    setGroupLinks,
+    nodePositionsRef,
+    groupPositionsRef,
+    assignNodeToGroupByPosition,
+    setActiveNodeId: setActiveNodeIdProxy,
+    setHoveredNodeId: setHoveredNodeIdProxy,
+    setHoveredEdgeKey: setHoveredEdgeKeyProxy,
+    setHoveredGroupLinkKey: setHoveredGroupLinkKeyProxy,
+    setContextMenu: setContextMenuProxy,
+    setSelectedGroupId: setSelectedGroupIdProxy,
+    setHoveredGroupId: setHoveredGroupIdProxy,
+    setConnectionDraft: setConnectionDraftProxy,
+    closeProfileWindowsByResource,
+    showUtilityToast: showUtilityToastProxy,
+    handleContextMenuDismiss: handleContextMenuDismissProxy,
+    createNodeId,
+    createGroupId,
+    connectionSyncRef: lastSyncedConnectionRef,
+  });
+
+  const {
+    nodeForm,
+    groupForm,
+    connectionForm,
+    connectionPanel,
+    connectionEditorSelection,
+    openNodeEditorById,
+    openGroupEditor,
+    openCreateNodeForm,
+    openGroupDraft,
+    openConnectionEditorByKey,
+    removeConnectionByKey,
+    removeGroupConnectionByKey,
+    removeNodeById,
+    removeGroupById,
+    setNodeForm,
+    setGroupForm,
+    setConnectionForm,
+    collapsePanel,
+  } = panelState;
+
+  const notificationBanner = useNotificationBanner({
+    resolveNodeLabel,
+    resolveGroupLabel,
+    removeNodeById,
+    removeGroupById,
+  });
+  const {
+    pendingDeletion,
+    requestNodeRemoval,
+    requestGroupRemoval,
+    confirmPendingDeletion,
+    cancelPendingDeletion,
+    showUtilityToast: showUtilityToastActual,
+  } = notificationBanner;
+
   useEffect(() => {
-    setNodes((prev) => {
-      let changed = false;
-      const next = prev.map((node) => {
-        const position = nodePositionsRef.current[node.id];
-        if (!position) {
+    attachShowUtilityToast(showUtilityToastActual);
+  }, [attachShowUtilityToast, showUtilityToastActual]);
           return node;
         }
         const nextGroupId = findBestGroupForPoint(position) ?? '';
