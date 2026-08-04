@@ -112,55 +112,11 @@ export const useAppController = () => {
   const { proxy: handleContextMenuDismissProxy, attach: attachContextMenuDismiss } = useCallbackProxy<() => void>();
   const { proxy: showUtilityToastProxy, attach: attachShowUtilityToast } =
     useCallbackProxy<(message: string) => void>(() => {});
-  const previousHighlightRef = useRef<{
-    activeNodeId: string | null;
-    hoveredNodeId: string | null;
-    hoveredEdgeKey: string | null;
-  }>({ activeNodeId: null, hoveredNodeId: null, hoveredEdgeKey: null });
-  const {
-    panelGeometry,
-    panelExpanded,
-    collapsePanel,
-    ensurePanelVisible,
-    handlePanelMove,
-    handlePanelResize,
-    handlePanelToggleExpand,
-  } = usePanelLayout();
-  const [utilityToast, setUtilityToast] = useState<UtilityToastState | null>(null);
-  const [connectionForm, setConnectionForm] = useState<ConnectionFormState | null>(null);
   const lastSyncedConnectionRef = useRef<{
     kind: ConnectionFormState['kind'];
     key: string;
     relation: string;
   } | null>(null);
-  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
-  const {
-    profileWindows,
-    profileWindowCount,
-    openProfileWindow,
-    focusProfileWindow,
-    moveProfileWindow,
-    closeProfileWindowById,
-    closeProfileWindowsByResource,
-    closeTopProfileWindow,
-  } = useProfileWindows();
-  const [groupDraft, setGroupDraft] = useState<CanvasGroup | null>(null);
-  const profileContext = useMemo(
-    () => ({
-      nodes,
-      groups,
-      links,
-      groupLinks,
-    }),
-    [nodes, groups, links, groupLinks]
-  );
-  const dashboardSummary = useMemo(() => {
-    if (activeTab !== 'dashboard') {
-      return null;
-    }
-    return generateDashboardSummary({ nodes, links, groups, groupLinks });
-  }, [activeTab, nodes, links, groups, groupLinks]);
-
   const resolveNodeLabel = useCallback(
     (nodeId: string) => {
       const target = nodes.find((node) => node.id === nodeId);
@@ -233,6 +189,21 @@ export const useAppController = () => {
     [setNodes, setGroups]
   );
 
+  const profileWindowsController = useProfileWindowsController({
+    nodes,
+    groups,
+    links,
+    groupLinks,
+    onProfileFieldChange: handleProfileFieldChange,
+  });
+  const {
+    profileWindowCount,
+    profileContext,
+    openProfileWindow,
+    closeProfileWindowsByResource,
+    closeTopProfileWindow,
+  } = profileWindowsController;
+
   useEffect(() => {
     const existingIds = new Set(nodes.map((node) => node.id));
     Object.keys(nodePositionsRef.current).forEach((id) => {
@@ -265,15 +236,12 @@ export const useAppController = () => {
       ) {
         return;
       }
-      setContextMenu(null);
+      handleContextMenuDismissProxy();
     };
     window.addEventListener('click', handleGlobalClick);
     return () => window.removeEventListener('click', handleGlobalClick);
-  }, []);
+  }, [handleContextMenuDismissProxy]);
 
-  useEffect(() => {
-    if (!utilityToast) {
-      return;
     }
     const timeoutId = window.setTimeout(() => {
       setUtilityToast(null);
