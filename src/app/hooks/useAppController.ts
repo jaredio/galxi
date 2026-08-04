@@ -352,46 +352,38 @@ export const useAppController = () => {
   useEffect(() => {
     attachShowUtilityToast(showUtilityToastActual);
   }, [attachShowUtilityToast, showUtilityToastActual]);
-          return node;
-        }
-        const nextGroupId = findBestGroupForPoint(position) ?? '';
-        if ((node.group ?? '') === nextGroupId) {
-          return node;
-        }
-        changed = true;
-        return { ...node, group: nextGroupId };
-      });
-      return changed ? next : prev;
-    });
-  }, [findBestGroupForPoint, groups, setNodes]);
 
-  const handleNodeDragEnd = useCallback(
-    (nodeId: string, position: { x: number; y: number }) => {
-      assignNodeToGroupByPosition(nodeId, position);
-    },
-    [assignNodeToGroupByPosition]
-  );
-  const openNodeEditorById = useCallback(
-    (nodeId: string) => {
-      const target = nodes.find((candidate) => candidate.id === nodeId);
-      if (!target) {
-        return;
-      }
-      setFormValues({
-        label: target.label,
-        type: target.type,
-        group: target.group,
-      });
-      setNodeProfileDraft(
-        mergeProfileWithSchema(getNodeProfileSchema(target.type), target.profile ?? createDefaultNodeProfile(target.type))
+  useGraphPersistence({
+    nodes,
+    links,
+    groups,
+    groupLinks,
+    nodePositionsRef,
+    groupPositionsRef,
+    replaceGraph,
+    layoutVersion,
+    notify: showUtilityToastActual,
+  });
+
+  const updateGroupById = useCallback(
+    (groupId: string, updater: (group: CanvasGroup) => CanvasGroup) => {
+      setGroups((prev) =>
+        applyParentAssignments(
+          prev.map((group) => {
+            if (group.id !== groupId) {
+              return group;
+            }
+            const nextGroup = updater(group);
+            groupPositionsRef.current[groupId] = {
+              x: nextGroup.x + nextGroup.width / 2,
+              y: nextGroup.y + nextGroup.height / 2,
+            };
+            return nextGroup;
+          })
+        )
       );
-      setNodeForm({
-        mode: 'edit',
-        nodeId,
-      });
-      setConnectionForm(null);
-      setActiveNodeId(nodeId);
-      setHoveredNodeId(nodeId);
+    },
+    [groupPositionsRef, setGroups]
       setContextMenu(null);
       ensurePanelVisible();
       setSelectedGroupId(null);
