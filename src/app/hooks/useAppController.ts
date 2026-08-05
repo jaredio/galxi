@@ -409,39 +409,57 @@ export const useAppController = () => {
 
   const {
     state: canvasState,
-      setLinks((prev) => prev.filter((link) => makeLinkKey(link) !== edgeKey));
-      setHoveredEdgeKey((current) => (current === edgeKey ? null : current));
-      setConnectionForm((current) => (current?.kind === 'node' && current.linkKey === edgeKey ? null : current));
-      setContextMenu((current) => {
-        if (current && current.kind === 'connection' && current.edgeKey === edgeKey) {
-          return null;
-        }
-        return current;
-      });
-    },
-    [setLinks]
-  );
+    actions: canvasActions,
+    svgRef,
+    nodeSelectionRef,
+    linkSelectionRef,
+    linkLabelSelectionRef,
+    handleCanvasContextMenu,
+    handleCanvasMouseMove,
+    handleZoomIn,
+    handleZoomOut,
+    handleResetZoom,
+    getGraphCenterPosition,
+  } = useCanvasInteractions({
+    nodes,
+    links,
+    groupLinks,
+    groups,
+    setLinks,
+    setGroupLinks,
+    collapsePanel,
+    setConnectionForm,
+    setNodeForm,
+    setGroupForm,
+    showUtilityToast: showUtilityToastProxy,
+    openProfileWindow,
+    nodePositionsRef,
+    groupPositionsRef,
+    lastSyncedConnectionRef,
+    assignNodeToGroupByPosition,
+    publishLayoutChange,
+    isCanvasView,
+    handleGroupMove,
+    handleGroupResize,
+    attachActiveNodeId,
+    attachHoveredNodeId,
+    attachHoveredEdgeKey,
+    attachHoveredGroupLinkKey,
+    attachHoveredGroupId,
+    attachSelectedGroupId,
+    attachContextMenu,
+    attachConnectionDraft,
+    attachContextMenuDismiss,
+  });
 
-  const removeGroupConnectionByKey = useCallback(
-    (linkKey: string) => {
-      setGroupLinks((prev) => prev.filter((link) => makeGroupLinkKey(link) !== linkKey));
-      setHoveredGroupLinkKey((current) => (current === linkKey ? null : current));
-      setConnectionForm((current) =>
-        current?.kind === 'group' && current.linkKey === linkKey ? null : current
-      );
-      setContextMenu((current) => {
-        if (current && current.kind === 'group-connection' && current.linkKey === linkKey) {
-          return null;
-        }
-        return current;
-      });
-    },
-    [setGroupLinks]
-  );
+  const { activeNodeId, hoveredNodeId, hoveredEdgeKey, selectedGroupId, contextMenu } = canvasState;
 
-  const updateGroupById = useCallback((groupId: string, updater: (group: CanvasGroup) => CanvasGroup) => {
-    setGroups((prev) => applyParentAssignments(prev.map((group) => (group.id === groupId ? updater(group) : group))));
-  }, [setGroups]);
+  const {
+    setConnectionDraft,
+    setConnectionBuilderMode,
+    setActiveNodeId,
+    setHoveredNodeId,
+    setHoveredEdgeKey,
 
   const removeGroupById = useCallback((groupId: string) => {
     setGroups((prev) => applyParentAssignments(prev.filter((group) => group.id !== groupId)));
