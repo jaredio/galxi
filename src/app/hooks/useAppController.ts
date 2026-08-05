@@ -460,39 +460,48 @@ export const useAppController = () => {
     setActiveNodeId,
     setHoveredNodeId,
     setHoveredEdgeKey,
-
-  const removeGroupById = useCallback((groupId: string) => {
-    setGroups((prev) => applyParentAssignments(prev.filter((group) => group.id !== groupId)));
-    setSelectedGroupId((current) => (current === groupId ? null : current));
-    setHoveredGroupId((current) => (current === groupId ? null : current));
-    setGroupForm((current) => (current && current.groupId === groupId ? null : current));
-    setGroupLinks((prev) =>
-      prev.filter((link) => link.sourceGroupId !== groupId && link.targetGroupId !== groupId)
-    );
-    setConnectionDraft((current) => {
-      if (current?.kind === 'group' && current.sourceGroupId === groupId) {
-        return null;
-      }
-      return current;
-    });
-    setHoveredGroupLinkKey(null);
-    delete groupPositionsRef.current[groupId];
-    setContextMenu((current) => {
-      if (current && current.kind === 'group' && current.groupId === groupId) {
-        return null;
-      }
-      return current;
-    });
-    closeProfileWindowsByResource('group', groupId);
-  }, [
-    setGroups,
-    setGroupLinks,
-    groupPositionsRef,
-    setConnectionDraft,
     setHoveredGroupLinkKey,
-    setContextMenu,
-    closeProfileWindowsByResource,
-  ]);
+    setHoveredGroupId,
+    setSelectedGroupId,
+    handleSidebarStartConnection,
+    handleContextMenuDismiss,
+  } = canvasActions;
+
+  const {
+    handleSidebarCreateNode,
+    handleSidebarCreateGroup,
+    handleContextMenuAddNode,
+    handleThemeUtilities,
+    handleSettingsUtilities,
+    handleEmptyStateCreate,
+  } = useSidebarActions({
+    contextMenu,
+    getGraphCenterPosition,
+    openCreateNodeForm,
+    openGroupDraft,
+    showUtilityToast: showUtilityToastProxy,
+    setWelcomeDismissed,
+  });
+
+  const dashboardViewModel = useDashboardModel({
+    activeTab,
+    nodes,
+    groups,
+    links,
+    groupLinks,
+    profileContext,
+    setActiveTab,
+    setActiveNodeId,
+    setHoveredNodeId,
+    setHoveredEdgeKey,
+    setHoveredGroupLinkKey,
+    setSelectedGroupId,
+    setHoveredGroupId,
+    setConnectionDraft,
+    setConnectionBuilderMode,
+    openProfileWindow,
+    handleContextMenuDismiss,
+  });
 
   const duplicateActiveNode = useCallback(() => {
     if (!activeNodeId) {
@@ -504,7 +513,10 @@ export const useAppController = () => {
     }
     const originalPosition = nodePositionsRef.current[activeNodeId] ?? { x: 0, y: 0 };
     const newId = createNodeId();
-    const newPosition = { x: originalPosition.x + NODE_DUPLICATE_OFFSET, y: originalPosition.y + NODE_DUPLICATE_OFFSET };
+    const newPosition = {
+      x: originalPosition.x + NODE_DUPLICATE_OFFSET,
+      y: originalPosition.y + NODE_DUPLICATE_OFFSET,
+    };
     nodePositionsRef.current[newId] = newPosition;
     setNodes((prev) => [
       ...prev,
@@ -540,27 +552,6 @@ export const useAppController = () => {
     setHoveredEdgeKey,
   ]);
 
-  const {
-    pendingDeletion,
-    requestNodeRemoval,
-    requestGroupRemoval,
-    confirmPendingDeletion,
-    cancelPendingDeletion,
-  } = useDeletionBanner({
-    resolveNodeLabel,
-    resolveGroupLabel,
-    removeNodeById,
-    removeGroupById,
-    notify: showUtilityToast,
-  });
-
-  const openGroupEditor = useCallback(
-    (groupId: string, mode: GroupFormState['mode'] = 'edit') => {
-      const target = groups.find((group) => group.id === groupId);
-      if (!target) {
-        return;
-      }
-      setGroupFormValues({ title: target.title, type: target.type });
       setGroupProfileDraft(
         mergeProfileWithSchema(
           getGroupProfileSchema(target.type),
