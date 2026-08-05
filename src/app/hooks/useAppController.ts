@@ -384,78 +384,31 @@ export const useAppController = () => {
       );
     },
     [groupPositionsRef, setGroups]
-      setContextMenu(null);
-      ensurePanelVisible();
-      setSelectedGroupId(null);
-      setGroupForm(null);
-      setHoveredGroupId(null);
-    },
-    [nodes, ensurePanelVisible]
   );
 
-  const handleLabelChange = useCallback((value: string) => {
-    setFormValues((prev) => ({ ...prev, label: value }));
-  }, []);
-
-  const handleTypeChange = useCallback(
-    (value: NodeFormValues['type']) => {
-      setFormValues((prev) => ({ ...prev, type: value }));
-      setNodeProfileDraft(createDefaultNodeProfile(value));
+  const handleGroupMove = useCallback(
+    (groupId: string, position: { x: number; y: number }) => {
+      updateGroupById(groupId, (group) => ({
+        ...group,
+        x: position.x,
+        y: position.y,
+      }));
     },
-    []
+    [updateGroupById]
   );
 
-  const handleNodeProfileFieldChange = useCallback((fieldKey: string, value: string) => {
-    const nextValue = sanitizeProfileFieldValue(value);
-    if (nextValue === null) {
-      return;
-    }
-    setNodeProfileDraft((prev) => {
-      if (prev[fieldKey] === nextValue) {
-        return prev;
-      }
-      return { ...prev, [fieldKey]: nextValue };
-    });
-  }, []);
-
-  const removeNodeById = useCallback((nodeId: string) => {
-    setNodes((prev) => prev.filter((node) => node.id !== nodeId));
-    setLinks((prev) => prev.filter((link) => link.source !== nodeId && link.target !== nodeId));
-    setConnectionDraft((current) => {
-      if (current?.kind === 'node' && current.sourceNodeId === nodeId) {
-        return null;
-      }
-      return current;
-    });
-    setNodeForm((current) => {
-      if (current && current.mode === 'edit' && current.nodeId === nodeId) {
-        return null;
-      }
-      return current;
-    });
-    delete nodePositionsRef.current[nodeId];
-    setActiveNodeId((current) => (current === nodeId ? null : current));
-    setHoveredNodeId((current) => (current === nodeId ? null : current));
-    setHoveredEdgeKey(null);
-    setHoveredGroupLinkKey(null);
-    setContextMenu(null);
-    setConnectionForm(null);
-    closeProfileWindowsByResource('node', nodeId);
-  }, [closeProfileWindowsByResource]);
-
-  const handleConnectionRelationChange = useCallback(
-    (key: string, relation: string) => {
-      const result = validateRelation(relation);
-      const value = result.value ?? '';
-      setLinks((prev) =>
-        prev.map((link) => (makeLinkKey(link) === key ? { ...link, relation: value } : link))
-      );
+  const handleGroupResize = useCallback(
+    (groupId: string, geometry: { x: number; y: number; width: number; height: number }) => {
+      updateGroupById(groupId, (group) => ({
+        ...group,
+        ...geometry,
+      }));
     },
-    [setLinks]
+    [updateGroupById]
   );
 
-  const removeConnectionByKey = useCallback(
-    (edgeKey: string) => {
+  const {
+    state: canvasState,
       setLinks((prev) => prev.filter((link) => makeLinkKey(link) !== edgeKey));
       setHoveredEdgeKey((current) => (current === edgeKey ? null : current));
       setConnectionForm((current) => (current?.kind === 'node' && current.linkKey === edgeKey ? null : current));
