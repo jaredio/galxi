@@ -552,15 +552,6 @@ export const useAppController = () => {
     setHoveredEdgeKey,
   ]);
 
-          prev.map((link) =>
-            makeGroupLinkKey(link) === current.linkKey ? { ...link, relation: nextRelation } : link
-          )
-        );
-      }
-      return null;
-    });
-  }, [setLinks, setGroupLinks, showUtilityToast]);
-
   useKeyboardShortcuts({
     pendingDeletion,
     cancelPendingDeletion,
@@ -569,7 +560,7 @@ export const useAppController = () => {
     connectionForm,
     contextMenu,
     handleContextMenuDismiss,
-    handleConnectionFormSubmit,
+    handleConnectionFormSubmit: connectionPanel.onSubmit,
     nodeForm,
     activeNodeId,
     selectedGroupId,
@@ -589,60 +580,6 @@ export const useAppController = () => {
     closeTopProfileWindow,
     onDuplicateActiveNode: duplicateActiveNode,
   });
-
-  const nodeFormType = useMemo<NodeType>(() => {
-    if (!nodeForm) {
-      return formValues.type;
-    }
-    if (nodeForm.mode === 'create') {
-      return formValues.type;
-    }
-    const existing = nodes.find((node) => node.id === nodeForm.nodeId);
-    return existing?.type ?? formValues.type;
-  }, [formValues.type, nodeForm, nodes]);
-
-  const nodeProfileSchema = useMemo(() => getNodeProfileSchema(nodeFormType), [nodeFormType]);
-  const nodeProfileSections = useMemo(
-    () =>
-      nodeProfileSchema.sections.map((section) => ({
-        id: section.id,
-        title: section.title,
-        fields: section.fields.map((field) => ({
-          id: field.id,
-          label: field.label,
-          key: `${section.id}.${field.id}`,
-        })),
-      })),
-    [nodeProfileSchema]
-  );
-  const groupProfileSchema = useMemo(() => getGroupProfileSchema(groupFormValues.type), [groupFormValues.type]);
-  const groupProfileSections = useMemo<ProfileFormSection[]>(
-    () =>
-      groupProfileSchema.sections.map((section) => ({
-        id: section.id,
-        title: section.title,
-        fields: section.fields.map((field) => ({
-          id: field.id,
-          label: field.label,
-          key: `${section.id}.${field.id}`,
-        })),
-      })),
-    [groupProfileSchema]
-  );
-
-  const handleNodeFormSubmit = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      if (!nodeForm) {
-        return;
-      }
-      const labelResult = validateLabel(formValues.label);
-      if (!labelResult.valid || !labelResult.value) {
-        showUtilityToast(labelResult.error ?? 'Enter a node name to continue.');
-        return;
-      }
-      const label = labelResult.value;
-      const group = sanitizeInput(formValues.group, 100);
 
       if (nodeForm.mode === 'create') {
         const newId = createNodeId();
