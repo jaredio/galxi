@@ -581,41 +581,6 @@ export const useAppController = () => {
     onDuplicateActiveNode: duplicateActiveNode,
   });
 
-        if (!groupDraft || groupDraft.id !== groupForm.groupId) {
-          return;
-        }
-        const newGroup: CanvasGroup = {
-          ...groupDraft,
-          title,
-          type: groupFormValues.type,
-          profile: mergedProfile,
-        };
-        setGroups((prev) => applyParentAssignments([...prev, newGroup]));
-        setGroupDraft(null);
-        setGroupForm(null);
-        setGroupProfileDraft(createDefaultGroupProfile('virtualNetwork'));
-        return;
-      }
-      updateGroupById(groupForm.groupId, (group) => ({
-        ...group,
-        title,
-        type: groupFormValues.type,
-        profile: mergedProfile,
-      }));
-      setGroupForm(null);
-      setGroupProfileDraft(createDefaultGroupProfile('virtualNetwork'));
-    },
-    [groupForm, groupFormValues, updateGroupById, groupDraft, setGroups, groupProfileDraft, showUtilityToast]
-  );
-
-  const handleGroupFormClose = useCallback(() => {
-    if (groupForm?.mode === 'create') {
-      setGroupDraft(null);
-    }
-    setGroupForm(null);
-    setGroupProfileDraft(createDefaultGroupProfile('virtualNetwork'));
-  }, [groupForm]);
-
   const handleGroupDelete = useCallback(() => {
     if (!groupForm) {
       return;
@@ -623,36 +588,10 @@ export const useAppController = () => {
     requestGroupRemoval(groupForm.groupId);
   }, [groupForm, requestGroupRemoval]);
 
-  const nodeEditorConnections = useMemo<NodeConnection[]>(() => {
-    if (!nodeForm || nodeForm.mode !== 'edit') {
-      return [];
-    }
-    const nodeId = nodeForm.nodeId;
-    return links
-      .filter((link) => link.source === nodeId || link.target === nodeId)
-      .map((link) => {
-        const direction = link.source === nodeId ? 'outgoing' : 'incoming';
-        const peerId = direction === 'outgoing' ? link.target : link.source;
-        const peerLabel = nodes.find((node) => node.id === peerId)?.label ?? peerId;
-        return {
-          key: makeLinkKey(link),
-          direction,
-          peerLabel,
-          relation: link.relation,
-        };
-      });
-  }, [nodeForm, links, nodes]);
-
-  useEffect(() => {
-    const nodeSelection = nodeSelectionRef.current;
-    const linkSelection = linkSelectionRef.current;
-    const linkLabelSelection = linkLabelSelectionRef.current;
-
-    if (!nodeSelection || !linkSelection || !linkLabelSelection) {
-      previousHighlightRef.current = { activeNodeId, hoveredNodeId, hoveredEdgeKey };
-      return;
-    }
-
+  useCanvasHighlighter({
+    nodeSelectionRef,
+    linkSelectionRef,
+    linkLabelSelectionRef,
     const previous = previousHighlightRef.current;
     const nodesToUpdate = new Set<string>();
     if (previous.activeNodeId) nodesToUpdate.add(previous.activeNodeId);
