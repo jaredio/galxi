@@ -592,75 +592,12 @@ export const useAppController = () => {
     nodeSelectionRef,
     linkSelectionRef,
     linkLabelSelectionRef,
-      const sourceRadius = nodeRadiusFor(resolveId(datum.source));
-      const targetRadius = nodeRadiusFor(resolveId(datum.target));
-
-      const { sx, sy, tx, ty } = shortenSegment(
-        sourceX,
-        sourceY,
-        targetX,
-        targetY,
-        sourceRadius + LINK_SOURCE_PADDING + strokeWidth / 2,
-        targetRadius + LINK_TARGET_PADDING + strokeWidth / 2
-      );
-
-      d3.select<SVGLineElement, SimulationLink>(this)
-        .attr('x1', sx)
-        .attr('y1', sy)
-        .attr('x2', tx)
-        .attr('y2', ty)
-        .attr('stroke', highlighted ? accent : edgeBase)
-        .attr('stroke-width', strokeWidth)
-        .attr('stroke-opacity', highlighted ? 0.95 : 0.35)
-        .attr('marker-end', highlighted ? 'url(#arrowhead-accent)' : 'url(#arrowhead-base)')
-        .classed('link-line--highlighted', highlighted);
-    });
-
-    const labelSubset = linkLabelSelection.filter((datum: SimulationLink) => {
-      const sourceId = resolveId(datum.source);
-      const targetId = resolveId(datum.target);
-
-      if (nodesToUpdate.has(sourceId) || nodesToUpdate.has(targetId)) {
-        return true;
-      }
-
-      const edgeKey = makeEdgeKey(datum);
-      return edgeKey === hoveredEdgeKey || edgeKey === previous.hoveredEdgeKey;
-    });
-
-    labelSubset
-      .attr('x', (datum: SimulationLink) => {
-        const sourceX = resolveAxis(datum.source, 'x');
-        const targetX = resolveAxis(datum.target, 'x');
-        return (sourceX + targetX) / 2;
-      })
-      .attr('y', (datum: SimulationLink) => {
-        const sourceY = resolveAxis(datum.source, 'y');
-        const targetY = resolveAxis(datum.target, 'y');
-        return (sourceY + targetY) / 2;
-      })
-      .attr('fill', (datum: SimulationLink) =>
-        linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? accent : textSecondary
-      )
-      .attr('font-weight', (datum: SimulationLink) =>
-        linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? 600 : 500
-      )
-      .attr('opacity', (datum: SimulationLink) =>
-        linkTouchesNode(datum, activeNodeId) || makeEdgeKey(datum) === hoveredEdgeKey ? 1 : 0.35
-      );
-
-    previousHighlightRef.current = { activeNodeId, hoveredNodeId, hoveredEdgeKey };
-  }, [
     activeNodeId,
     hoveredNodeId,
     hoveredEdgeKey,
     nodes,
     links,
-    accent,
-    edgeBase,
-    textPrimary,
-    textSecondary,
-  ]);
+  });
 
   const handleZoomIn = useCallback(() => {
     applyZoomScalar(1.25);
