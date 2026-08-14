@@ -599,23 +599,6 @@ export const useAppController = () => {
     links,
   });
 
-  const handleZoomIn = useCallback(() => {
-    applyZoomScalar(1.25);
-  }, [applyZoomScalar]);
-
-  const handleZoomOut = useCallback(() => {
-    applyZoomScalar(0.8);
-  }, [applyZoomScalar]);
-
-  const handleResetZoom = useCallback(() => {
-    resetZoom();
-  }, [resetZoom]);
-
-  const handleEmptyStateCreate = useCallback(() => {
-    handleSidebarCreateNode();
-    setWelcomeDismissed(true);
-  }, [handleSidebarCreateNode]);
-
   const contextMenuItems = useContextMenuItems({
     contextMenu,
     links,
@@ -631,50 +614,22 @@ export const useAppController = () => {
     requestNodeRemoval,
   });
 
-  const showWelcome = !welcomeDismissed && nodes.length === 0 && groups.length === 0;
+  const sidebarModel = {
+    onCreateNode: handleSidebarCreateNode,
+    onCreateGroup: handleSidebarCreateGroup,
+    onStartConnection: handleSidebarStartConnection,
+    onOpenTheme: handleThemeUtilities,
+    onOpenSettings: handleSettingsUtilities,
+    onEmptyStateCreate: handleEmptyStateCreate,
+  };
 
-  const canvasViewModel: CanvasViewModel = {
-    sidebar: {
-      onCreateNode: handleSidebarCreateNode,
-      onCreateGroup: handleSidebarCreateGroup,
-      onStartConnection: handleSidebarStartConnection,
-      onOpenTheme: handleThemeUtilities,
-      onOpenSettings: handleSettingsUtilities,
-    },
+  const canvasHandlers = {
     canvasRef: svgRef,
     onCanvasContextMenu: handleCanvasContextMenu,
     onCanvasMouseMove: handleCanvasMouseMove,
-    emptyState: {
-      visible: showWelcome,
-      onCreateNode: handleEmptyStateCreate,
-    },
-    zoom: {
-      onZoomIn: handleZoomIn,
-      onZoomOut: handleZoomOut,
-      onReset: handleResetZoom,
-    },
-    contextMenu: {
-      state: contextMenu,
-      items: contextMenuItems,
-      onRequestClose: handleContextMenuDismiss,
-    },
-    profileWindows: {
-      windows: profileWindows,
-      nodes,
-      groups,
-      profileContext,
-      onMove: moveProfileWindow,
-      onClose: closeProfileWindowById,
-      onFocus: focusProfileWindow,
-      onFieldChange: handleProfileFieldChange,
-    },
-    nodePanel: {
-      form: nodeForm,
-      values: formValues,
-      nodeType: nodeFormType,
-      onLabelChange: handleLabelChange,
-      onTypeChange: handleTypeChange,
-      onClose: handleNodeFormClose,
+    onZoomIn: handleZoomIn,
+    onZoomOut: handleZoomOut,
+    onResetZoom: handleResetZoom,
       onSubmit: handleNodeFormSubmit,
       onDeleteNode: requestNodeRemoval,
       profileDraft: nodeProfileDraft,
