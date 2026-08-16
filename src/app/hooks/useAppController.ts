@@ -630,62 +630,29 @@ export const useAppController = () => {
     onZoomIn: handleZoomIn,
     onZoomOut: handleZoomOut,
     onResetZoom: handleResetZoom,
-      onSubmit: handleNodeFormSubmit,
-      onDeleteNode: requestNodeRemoval,
-      profileDraft: nodeProfileDraft,
-      profileSections: nodeProfileSections,
-      onProfileFieldChange: handleNodeProfileFieldChange,
-      connections: nodeEditorConnections,
-      onConnectionRelationChange: handleConnectionRelationChange,
-      onConnectionRemove: handleConnectionRemove,
-    },
-    connectionPanel: {
-      form: connectionForm,
-      selection: connectionEditorSelection,
-      onRelationChange: handleConnectionFormRelationChange,
-      onSubmit: handleConnectionFormSubmit,
-      onClose: handleConnectionFormClose,
-      handleDelete: (key, kind) =>
-        kind === 'node' ? removeConnectionByKey(key) : removeGroupConnectionByKey(key),
-      onOpenSourceEndpoint: connectionEditorSourceOpen,
-      onOpenTargetEndpoint: connectionEditorTargetOpen,
-    },
-    groupPanel: {
-      form: groupForm,
-      values: groupFormValues,
-      onTitleChange: handleGroupTitleChange,
-      onTypeChange: handleGroupTypeChange,
-      onClose: handleGroupFormClose,
-      onSubmit: handleGroupFormSubmit,
-      onDelete: groupForm?.mode === 'edit' ? handleGroupDelete : undefined,
-      profileDraft: groupProfileDraft,
-      profileSections: groupProfileSections,
-      onProfileFieldChange: handleGroupProfileFieldChange,
-    },
-    panelLayout: {
-      geometry: panelGeometry,
-      expanded: panelExpanded,
-      onMove: handlePanelMove,
-      onResize: handlePanelResize,
-      onToggleExpand: handlePanelToggleExpand,
-    },
-    utilityToast,
-    deletion: {
-      pending: pendingDeletion,
-      onCancel: cancelPendingDeletion,
-      onConfirm: confirmPendingDeletion,
-    },
   };
 
-  const dashboardViewModel: DashboardViewModel = {
-    summary: dashboardSummary,
+  const contextMenuModel = {
+    state: contextMenu,
+    items: contextMenuItems,
+    onRequestClose: handleContextMenuDismiss,
+  };
+
+  const canvasViewModel: CanvasViewModel = useCanvasViewModel({
     nodes,
     groups,
-    links,
-    groupLinks,
-    onFocusOnCanvas: handleDashboardEntityFocus,
-    profileContext,
-  };
+    welcomeDismissed,
+    sidebar: sidebarModel,
+    canvas: canvasHandlers,
+    contextMenu: contextMenuModel,
+    profileWindows: profileWindowsController,
+    panelState,
+    notification: notificationBanner,
+    requestNodeRemoval,
+    removeConnectionByKey,
+    removeGroupConnectionByKey,
+    handleGroupDelete,
+  });
 
   return {
     activeTab,
@@ -695,3 +662,4 @@ export const useAppController = () => {
     dashboardViewModel,
   };
 };
+
