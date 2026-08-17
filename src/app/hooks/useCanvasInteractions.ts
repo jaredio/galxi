@@ -55,3 +55,60 @@ type UseCanvasInteractionsArgs = {
   handleGroupResize: (
     groupId: string,
     geometry: { x: number; y: number; width: number; height: number }
+  ) => void;
+  attachActiveNodeId: AttachFn<string | null>;
+  attachHoveredNodeId: AttachFn<string | null>;
+  attachHoveredEdgeKey: AttachFn<string | null>;
+  attachHoveredGroupLinkKey: AttachFn<string | null>;
+  attachHoveredGroupId: AttachFn<string | null>;
+  attachSelectedGroupId: AttachFn<string | null>;
+  attachContextMenu: AttachFn<ContextMenuState | null>;
+  attachConnectionDraft: AttachFn<ConnectionDraft | null>;
+  attachContextMenuDismiss: (fn: () => void) => void;
+};
+
+export const useCanvasInteractions = ({
+  nodes,
+  links,
+  groupLinks,
+  groups,
+  setLinks,
+  setGroupLinks,
+  collapsePanel,
+  setConnectionForm,
+  setNodeForm,
+  setGroupForm,
+  showUtilityToast,
+  openProfileWindow,
+  nodePositionsRef,
+  groupPositionsRef,
+  lastSyncedConnectionRef,
+  assignNodeToGroupByPosition,
+  publishLayoutChange,
+  isCanvasView,
+  handleGroupMove,
+  handleGroupResize,
+  attachActiveNodeId,
+  attachHoveredNodeId,
+  attachHoveredEdgeKey,
+  attachHoveredGroupLinkKey,
+  attachHoveredGroupId,
+  attachSelectedGroupId,
+  attachContextMenu,
+  attachConnectionDraft,
+  attachContextMenuDismiss,
+}: UseCanvasInteractionsArgs) => {
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const zoomTransformRef = useRef<ZoomTransform>(d3.zoomIdentity);
+
+  const {
+    state,
+    actions,
+  } = useGraphOrchestration({
+    links,
+    groupLinks,
+    setLinks,
+    setGroupLinks,
+    collapsePanel,
+    setConnectionForm,
+    setNodeForm,
