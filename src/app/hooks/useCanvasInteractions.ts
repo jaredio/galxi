@@ -227,3 +227,60 @@ export const useCanvasInteractions = ({
         screenY: event.clientY,
         edgeKey,
       });
+    },
+    onGroupLinkHover: actions.handleGroupLinkHover,
+    onGroupLinkContextMenu: actions.handleGroupLinkContextMenu,
+    onCanvasClick: actions.handleCanvasBackgroundClick,
+    onContextMenuDismiss: actions.handleContextMenuDismiss,
+    onGroupHover: actions.handleGroupHover,
+    onGroupSelect: actions.handleGroupSelect,
+    onGroupAuxClick: actions.handleGroupAuxClick,
+    onGroupContextMenu: actions.handleGroupContextMenu,
+    onGroupDoubleClick: actions.handleGroupDoubleClick,
+    onGroupMove: handleGroupMove,
+    onGroupResize: handleGroupResize,
+    onLayoutChange: publishLayoutChange,
+    selectedGroupId: state.selectedGroupId,
+    hoveredGroupId: state.hoveredGroupId,
+    isActive: isCanvasView,
+  });
+
+  const getGraphCoordinates = useCallback(
+    (event: ReactMouseEvent<SVGSVGElement>) => {
+      const svgElement = svgRef.current;
+      if (!svgElement) {
+        return { x: 0, y: 0 };
+      }
+      const rect = svgElement.getBoundingClientRect();
+      const relativeX = event.clientX - rect.left;
+      const relativeY = event.clientY - rect.top;
+      const centeredX = relativeX - rect.width / 2;
+      const centeredY = relativeY - rect.height / 2;
+      const transform = zoomTransformRef.current ?? d3.zoomIdentity;
+      const [graphX, graphY] = transform.invert([centeredX, centeredY]);
+      return { x: graphX, y: graphY };
+    },
+    []
+  );
+
+  const getGraphCenterPosition = useCallback(() => {
+    const transform = zoomTransformRef.current ?? d3.zoomIdentity;
+    const [x, y] = transform.invert([0, 0]);
+    return { x, y };
+  }, []);
+
+  const handleCanvasContextMenu = useCallback(
+    (event: ReactMouseEvent<SVGSVGElement>) => {
+      event.preventDefault();
+      if (!svgRef.current) {
+        return;
+      }
+      const position = getGraphCoordinates(event);
+      if (state.connectionDraft) {
+        actions.setConnectionDraft(null);
+      }
+      actions.setActiveNodeId(null);
+      actions.setHoveredNodeId(null);
+      actions.setHoveredEdgeKey(null);
+      actions.setHoveredGroupLinkKey(null);
+      actions.setContextMenu({
