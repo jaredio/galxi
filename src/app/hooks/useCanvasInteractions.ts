@@ -112,3 +112,61 @@ export const useCanvasInteractions = ({
     collapsePanel,
     setConnectionForm,
     setNodeForm,
+    setGroupForm,
+    showUtilityToast,
+    openProfileWindow,
+    nodePositionsRef,
+    groupPositionsRef,
+    lastSyncedConnectionRef,
+  });
+
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
+    const wrapDispatch = <T>(
+      action: (value: T) => void,
+      getter: () => T
+    ): Dispatch<SetStateAction<T>> => {
+      return (next) => {
+        const current = getter();
+        const value = typeof next === 'function' ? (next as (prev: T) => T)(current) : next;
+        action(value as T);
+      };
+    };
+
+    attachActiveNodeId(wrapDispatch(actions.setActiveNodeId, () => stateRef.current.activeNodeId));
+    attachHoveredNodeId(wrapDispatch(actions.setHoveredNodeId, () => stateRef.current.hoveredNodeId));
+    attachHoveredEdgeKey(wrapDispatch(actions.setHoveredEdgeKey, () => stateRef.current.hoveredEdgeKey));
+    attachHoveredGroupLinkKey(
+      wrapDispatch(actions.setHoveredGroupLinkKey, () => stateRef.current.hoveredGroupLinkKey)
+    );
+    attachHoveredGroupId(
+      wrapDispatch(actions.setHoveredGroupId, () => stateRef.current.hoveredGroupId)
+    );
+    attachSelectedGroupId(
+      wrapDispatch(actions.setSelectedGroupId, () => stateRef.current.selectedGroupId)
+    );
+    attachContextMenu(wrapDispatch(actions.setContextMenu, () => stateRef.current.contextMenu));
+    attachConnectionDraft(
+      wrapDispatch(actions.setConnectionDraft, () => stateRef.current.connectionDraft)
+    );
+    attachContextMenuDismiss(actions.handleContextMenuDismiss);
+  }, [
+    actions.handleContextMenuDismiss,
+    actions.setActiveNodeId,
+    actions.setConnectionDraft,
+    actions.setContextMenu,
+    actions.setHoveredEdgeKey,
+    actions.setHoveredGroupId,
+    actions.setHoveredGroupLinkKey,
+    actions.setHoveredNodeId,
+    actions.setSelectedGroupId,
+    attachActiveNodeId,
+    attachConnectionDraft,
+    attachContextMenu,
+    attachContextMenuDismiss,
+    attachHoveredEdgeKey,
+    attachHoveredGroupId,
