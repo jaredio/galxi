@@ -170,3 +170,60 @@ export const useCanvasInteractions = ({
     attachContextMenuDismiss,
     attachHoveredEdgeKey,
     attachHoveredGroupId,
+    attachHoveredGroupLinkKey,
+    attachHoveredNodeId,
+    attachSelectedGroupId,
+  ]);
+
+  const handleNodeHover = useCallback(
+    (nodeId: string | null) => {
+      actions.setHoveredNodeId(nodeId);
+    },
+    [actions]
+  );
+
+  const handleNodeDragEnd = useCallback(
+    (nodeId: string, position: { x: number; y: number }) => {
+      assignNodeToGroupByPosition(nodeId, position);
+    },
+    [assignNodeToGroupByPosition]
+  );
+
+  const {
+    nodeSelectionRef,
+    linkSelectionRef,
+    linkLabelSelectionRef,
+    applyZoomScalar,
+    resetZoom,
+  } = useForceGraph({
+    svgRef,
+    nodes,
+    links,
+    groupLinks,
+    groups,
+    nodePositionsRef,
+    groupPositionsRef,
+    zoomTransformRef,
+    connectionDraft: state.connectionDraft,
+    hoveredGroupLinkKey: state.hoveredGroupLinkKey,
+    onNodeHover: handleNodeHover,
+    onNodeClick: actions.handleNodeClick,
+    onNodeDoubleClick: actions.handleNodeDoubleClick,
+    onNodeAuxClick: actions.handleNodeAuxClick,
+    onNodeDragEnd: handleNodeDragEnd,
+    onNodeContextMenu: actions.handleNodeContextMenu,
+    onEdgeHover: actions.handleEdgeHover,
+    onLinkContextMenu: (event, link) => {
+      event.preventDefault();
+      const edgeKey = makeEdgeKey(link);
+      actions.setConnectionDraft(null);
+      actions.setActiveNodeId(null);
+      actions.setHoveredGroupLinkKey(null);
+      setConnectionForm(null);
+      actions.setHoveredEdgeKey(edgeKey);
+      actions.setContextMenu({
+        kind: 'connection',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        edgeKey,
+      });
