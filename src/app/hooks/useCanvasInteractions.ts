@@ -284,3 +284,61 @@ export const useCanvasInteractions = ({
       actions.setHoveredEdgeKey(null);
       actions.setHoveredGroupLinkKey(null);
       actions.setContextMenu({
+        kind: 'canvas',
+        screenX: event.clientX,
+        screenY: event.clientY,
+        graphX: position.x,
+        graphY: position.y,
+      });
+    },
+    [actions, getGraphCoordinates, state.connectionDraft]
+  );
+
+  const handleCanvasMouseMove = useCallback(
+    (event: ReactMouseEvent<SVGSVGElement>) => {
+      actions.setConnectionDraft((prev) => {
+        if (!prev) {
+          return prev;
+        }
+        const position = getGraphCoordinates(event);
+        if (position.x === prev.cursor.x && position.y === prev.cursor.y) {
+          return prev;
+        }
+        return {
+          ...prev,
+          cursor: position,
+        };
+      });
+    },
+    [actions, getGraphCoordinates]
+  );
+
+  const handleZoomIn = useCallback(() => {
+    applyZoomScalar(1.25);
+  }, [applyZoomScalar]);
+
+  const handleZoomOut = useCallback(() => {
+    applyZoomScalar(0.8);
+  }, [applyZoomScalar]);
+
+  const handleResetZoom = useCallback(() => {
+    resetZoom();
+  }, [resetZoom]);
+
+  return {
+    state,
+    actions,
+    svgRef,
+    nodeSelectionRef,
+    linkSelectionRef,
+    linkLabelSelectionRef,
+    handleCanvasContextMenu,
+    handleCanvasMouseMove,
+    handleZoomIn,
+    handleZoomOut,
+    handleResetZoom,
+    getGraphCenterPosition,
+  };
+};
+
+export type CanvasInteractionsApi = ReturnType<typeof useCanvasInteractions>;
