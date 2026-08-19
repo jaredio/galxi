@@ -61,3 +61,67 @@ export const useCanvasViewModel = ({
   notification,
   requestNodeRemoval,
   removeConnectionByKey,
+  removeGroupConnectionByKey,
+  handleGroupDelete,
+}: UseCanvasViewModelArgs): CanvasViewModel => {
+  const showWelcome = !welcomeDismissed && nodes.length === 0 && groups.length === 0;
+  const {
+    nodePanel,
+    groupPanel,
+    connectionPanel,
+    panelLayout,
+    connectionEditorSourceOpen,
+    connectionEditorTargetOpen,
+    groupForm,
+  } = panelState;
+  const {
+    profileWindows: profileWindowList,
+    profileContext,
+    moveProfileWindow,
+    closeProfileWindowById,
+    focusProfileWindow,
+    onProfileFieldChange,
+  } = profileWindows;
+
+  return useMemo<CanvasViewModel>(() => {
+    return {
+      sidebar: {
+        onCreateNode: sidebar.onCreateNode,
+        onCreateGroup: sidebar.onCreateGroup,
+        onStartConnection: sidebar.onStartConnection,
+        onOpenTheme: sidebar.onOpenTheme,
+        onOpenSettings: sidebar.onOpenSettings,
+      },
+      canvasRef: canvas.canvasRef,
+      onCanvasContextMenu: canvas.onCanvasContextMenu,
+      onCanvasMouseMove: canvas.onCanvasMouseMove,
+      emptyState: {
+        visible: showWelcome,
+        onCreateNode: sidebar.onEmptyStateCreate,
+      },
+      zoom: {
+        onZoomIn: canvas.onZoomIn,
+        onZoomOut: canvas.onZoomOut,
+        onReset: canvas.onResetZoom,
+      },
+      contextMenu: {
+        state: contextMenu.state,
+        items: contextMenu.items,
+        onRequestClose: contextMenu.onRequestClose,
+      },
+      profileWindows: {
+        windows: profileWindowList,
+        nodes,
+        groups,
+        profileContext,
+        onMove: moveProfileWindow,
+        onClose: closeProfileWindowById,
+        onFocus: focusProfileWindow,
+        onFieldChange: onProfileFieldChange,
+      },
+      nodePanel: {
+        ...nodePanel,
+        onDeleteNode: requestNodeRemoval,
+      },
+      connectionPanel: {
+        ...connectionPanel,
