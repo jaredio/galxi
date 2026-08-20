@@ -52,3 +52,57 @@ export const useContextMenuItems = ({
   }, [groupLinks]);
 
   return useMemo(() => {
+    if (!contextMenu) {
+      return [];
+    }
+
+    if (contextMenu.kind === 'canvas') {
+      return [
+        {
+          id: 'add-node',
+          label: 'Add node here',
+          icon: <PlusIcon />,
+          onSelect: onAddNodeAtPosition,
+        },
+      ];
+    }
+
+    if (contextMenu.kind === 'connection') {
+      const targetLink = contextMenu.edgeKey ? linkByKey.get(contextMenu.edgeKey) : null;
+      const items: ContextMenuItem[] = [];
+      if (targetLink) {
+        items.push(
+          {
+            id: 'open-source-node',
+            label: 'Open source profile',
+            icon: <EyeIcon />,
+            onSelect: () => openProfileWindow('node', targetLink.source),
+          },
+          {
+            id: 'open-target-node',
+            label: 'Open target profile',
+            icon: <EyeIcon />,
+            onSelect: () => openProfileWindow('node', targetLink.target),
+          }
+        );
+      }
+      items.push(
+        {
+          id: 'edit-connection',
+          label: 'Edit connection',
+          icon: <EditIcon />,
+          onSelect: () => openConnectionEditorByKey(contextMenu.edgeKey, 'node'),
+        },
+        {
+          id: 'delete-connection',
+          label: 'Delete connection',
+          icon: <TrashIcon />,
+          tone: 'danger',
+          onSelect: () => removeConnectionByKey(contextMenu.edgeKey),
+        }
+      );
+      return items;
+    }
+
+    if (contextMenu.kind === 'group-connection') {
+      const targetLink = contextMenu.linkKey ? groupLinkByKey.get(contextMenu.linkKey) : null;
