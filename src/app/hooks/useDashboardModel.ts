@@ -58,3 +58,64 @@ export const useDashboardModel = ({
     }
     return generateDashboardSummary({ nodes, links, groups, groupLinks });
   }, [activeTab, nodes, links, groups, groupLinks]);
+
+  const handleFocusOnCanvas = useCallback(
+    (entity: DashboardEntity) => {
+      setActiveTab('canvas');
+      handleContextMenuDismiss();
+      setConnectionDraft(null);
+      setConnectionBuilderMode(false);
+      setHoveredEdgeKey(null);
+      setHoveredGroupLinkKey(null);
+
+      if (entity.kind === 'node') {
+        if (!nodes.some((node) => node.id === entity.id)) {
+          return;
+        }
+        setSelectedGroupId(null);
+        setHoveredGroupId(null);
+        setActiveNodeId(entity.id);
+        setHoveredNodeId(entity.id);
+        openProfileWindow('node', entity.id);
+        return;
+      }
+
+      if (!groups.some((group) => group.id === entity.id)) {
+        return;
+      }
+      setActiveNodeId(null);
+      setHoveredNodeId(null);
+      setSelectedGroupId(entity.id);
+      setHoveredGroupId(entity.id);
+      openProfileWindow('group', entity.id);
+    },
+    [
+      groups,
+      handleContextMenuDismiss,
+      nodes,
+      openProfileWindow,
+      setActiveNodeId,
+      setActiveTab,
+      setConnectionBuilderMode,
+      setConnectionDraft,
+      setHoveredEdgeKey,
+      setHoveredGroupId,
+      setHoveredGroupLinkKey,
+      setHoveredNodeId,
+      setSelectedGroupId,
+    ]
+  );
+
+  return useMemo(
+    () => ({
+      summary,
+      nodes,
+      groups,
+      links,
+      groupLinks,
+      onFocusOnCanvas: handleFocusOnCanvas,
+      profileContext,
+    }),
+    [summary, nodes, groups, links, groupLinks, handleFocusOnCanvas, profileContext]
+  );
+};
