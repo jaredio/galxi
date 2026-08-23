@@ -315,3 +315,66 @@ export const usePanelState = ({
       setHoveredEdgeKey((current) => (current === edgeKey ? null : current));
       setConnectionForm((current) => (current?.kind === 'node' && current.linkKey === edgeKey ? null : current));
       setContextMenu((current) => {
+        if (current && current.kind === 'connection' && current.edgeKey === edgeKey) {
+          return null;
+        }
+        return current;
+      });
+    },
+    [setLinks, setHoveredEdgeKey, setConnectionForm, setContextMenu]
+  );
+
+  const removeGroupConnectionByKey = useCallback(
+    (linkKey: string) => {
+      setGroupLinks((prev) => prev.filter((link) => makeGroupLinkKey(link) !== linkKey));
+      setHoveredGroupLinkKey((current) => (current === linkKey ? null : current));
+      setConnectionForm((current) =>
+        current?.kind === 'group' && current.linkKey === linkKey ? null : current
+      );
+      setContextMenu((current) => {
+        if (current && current.kind === 'group-connection' && current.linkKey === linkKey) {
+          return null;
+        }
+        return current;
+      });
+    },
+    [setGroupLinks, setHoveredGroupLinkKey, setConnectionForm, setContextMenu]
+  );
+
+  const removeGroupById = useCallback(
+    (groupId: string) => {
+      setGroups((prev) => applyParentAssignments(prev.filter((group) => group.id !== groupId)));
+      setSelectedGroupId((current) => (current === groupId ? null : current));
+      setHoveredGroupId((current) => (current === groupId ? null : current));
+      setGroupForm((current) => (current && current.groupId === groupId ? null : current));
+      setGroupLinks((prev) =>
+        prev.filter((link) => link.sourceGroupId !== groupId && link.targetGroupId !== groupId)
+      );
+      setConnectionDraft((current) => {
+        if (current?.kind === 'group' && current.sourceGroupId === groupId) {
+          return null;
+        }
+        return current;
+      });
+      setHoveredGroupLinkKey(null);
+      delete groupPositionsRef.current[groupId];
+      setContextMenu((current) => {
+        if (current && current.kind === 'group' && current.groupId === groupId) {
+          return null;
+        }
+        return current;
+      });
+      closeProfileWindowsByResource('group', groupId);
+    },
+    [
+      closeProfileWindowsByResource,
+      groupPositionsRef,
+      setConnectionDraft,
+      setContextMenu,
+      setGroupForm,
+      setGroupLinks,
+      setGroups,
+      setHoveredGroupId,
+      setHoveredGroupLinkKey,
+      setSelectedGroupId,
+    ]
