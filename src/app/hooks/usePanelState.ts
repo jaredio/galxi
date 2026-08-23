@@ -61,3 +61,66 @@ type UsePanelStateOptions = {
   groupPositionsRef: MutableRefObject<GroupPositionMap>;
   assignNodeToGroupByPosition: (nodeId: string, position?: { x: number; y: number }) => void;
   setActiveNodeId: Dispatch<SetStateAction<string | null>>;
+  setHoveredNodeId: Dispatch<SetStateAction<string | null>>;
+  setHoveredEdgeKey: Dispatch<SetStateAction<string | null>>;
+  setHoveredGroupLinkKey: Dispatch<SetStateAction<string | null>>;
+  setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
+  setSelectedGroupId: Dispatch<SetStateAction<string | null>>;
+  setHoveredGroupId: Dispatch<SetStateAction<string | null>>;
+  setConnectionDraft: Dispatch<SetStateAction<ConnectionDraft | null>>;
+  closeProfileWindowsByResource: (kind: 'node' | 'group', resourceId: string) => void;
+  showUtilityToast: (message: string) => void;
+  handleContextMenuDismiss: () => void;
+  createNodeId: () => string;
+  createGroupId: () => string;
+  connectionSyncRef: MutableRefObject<{
+    kind: ConnectionFormState['kind'];
+    key: string;
+    relation: string;
+  } | null>;
+};
+
+export const usePanelState = ({
+  nodes,
+  links,
+  groups,
+  groupLinks,
+  setNodes,
+  setLinks,
+  setGroups,
+  setGroupLinks,
+  nodePositionsRef,
+  groupPositionsRef,
+  assignNodeToGroupByPosition,
+  setActiveNodeId,
+  setHoveredNodeId,
+  setHoveredEdgeKey,
+  setHoveredGroupLinkKey,
+  setContextMenu,
+  setSelectedGroupId,
+  setHoveredGroupId,
+  setConnectionDraft,
+  closeProfileWindowsByResource,
+  showUtilityToast,
+  handleContextMenuDismiss,
+  createNodeId,
+  createGroupId,
+  connectionSyncRef,
+}: UsePanelStateOptions) => {
+  const [nodeForm, setNodeForm] = useState<NodeFormState | null>(null);
+  const [nodeFormValues, setNodeFormValues] = useState<NodeFormValues>({
+    label: '',
+    type: 'vm',
+    group: '',
+  });
+  const [nodeProfileDraft, setNodeProfileDraft] = useState<ResourceProfileData>(() =>
+    createDefaultNodeProfile('vm')
+  );
+  const [groupForm, setGroupForm] = useState<GroupFormState | null>(null);
+  const [groupFormValues, setGroupFormValues] = useState<GroupFormValues>({
+    title: '',
+    type: 'virtualNetwork',
+  });
+  const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(() =>
+    createDefaultGroupProfile('virtualNetwork')
+  );
