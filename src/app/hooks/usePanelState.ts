@@ -188,3 +188,66 @@ export const usePanelState = ({
       return { ...prev, [fieldKey]: nextValue };
     });
   }, []);
+
+  const handleGroupTitleChange = useCallback((value: string) => {
+    setGroupFormValues((prev) => ({ ...prev, title: value }));
+  }, []);
+
+  const handleGroupTypeChange = useCallback((value: GroupType) => {
+    setGroupFormValues((prev) => ({ ...prev, type: value }));
+    setGroupProfileDraft((prev: ResourceProfileData) =>
+      mergeProfileWithSchema(getGroupProfileSchema(value), prev)
+    );
+  }, []);
+
+  const handleGroupProfileFieldChange = useCallback((fieldKey: string, value: string) => {
+    const nextValue = sanitizeProfileFieldValue(value);
+    if (nextValue === null) {
+      return;
+    }
+    setGroupProfileDraft((prev: ResourceProfileData) => {
+      if (prev[fieldKey] === nextValue) {
+        return prev;
+      }
+      return { ...prev, [fieldKey]: nextValue };
+    });
+  }, []);
+
+  const openNodeEditorById = useCallback(
+    (nodeId: string) => {
+      const target = nodes.find((candidate) => candidate.id === nodeId);
+      if (!target) {
+        return;
+      }
+      setNodeFormValues({
+        label: target.label,
+        type: target.type,
+        group: target.group,
+      });
+      setNodeProfileDraft(
+        mergeProfileWithSchema(
+          getNodeProfileSchema(target.type),
+          target.profile ?? createDefaultNodeProfile(target.type)
+        )
+      );
+      setNodeForm({
+        mode: 'edit',
+        nodeId,
+      });
+      setConnectionForm(null);
+      setActiveNodeId(nodeId);
+      setHoveredNodeId(nodeId);
+      setContextMenu(null);
+      ensurePanelVisible();
+      setSelectedGroupId(null);
+      setGroupForm(null);
+      setHoveredGroupId(null);
+    },
+    [nodes, ensurePanelVisible, setActiveNodeId, setHoveredNodeId, setContextMenu, setSelectedGroupId, setHoveredGroupId]
+  );
+
+  const openCreateNodeForm = useCallback(
+    (position: { x: number; y: number }, overrides?: Partial<NodeFormValues>) => {
+      const nextType = overrides?.type ?? 'vm';
+      setNodeFormValues({
+        label: overrides?.label ?? 'New Node',
