@@ -124,3 +124,67 @@ export const usePanelState = ({
   const [groupProfileDraft, setGroupProfileDraft] = useState<ResourceProfileData>(() =>
     createDefaultGroupProfile('virtualNetwork')
   );
+  const [groupDraft, setGroupDraft] = useState<CanvasGroup | null>(null);
+  const [connectionForm, setConnectionForm] = useState<ConnectionFormState | null>(null);
+
+  const {
+    panelGeometry,
+    panelExpanded,
+    collapsePanel,
+    ensurePanelVisible,
+    handlePanelMove,
+    handlePanelResize,
+    handlePanelToggleExpand,
+  } = usePanelLayout();
+
+  useEffect(() => {
+    if (!nodeForm || nodeForm.mode !== 'edit') {
+      return;
+    }
+    const currentNode = nodes.find((node) => node.id === nodeForm.nodeId);
+    if (!currentNode) {
+      return;
+    }
+    const normalizedGroup = currentNode.group ?? '';
+    setNodeFormValues((prev) => (prev.group === normalizedGroup ? prev : { ...prev, group: normalizedGroup }));
+  }, [nodeForm, nodes]);
+
+  useEffect(() => {
+    if (!groupForm) {
+      return;
+    }
+    const target = groups.find((group) => group.id === groupForm.groupId);
+    if (!target) {
+      return;
+    }
+    setGroupFormValues({ title: target.title, type: target.type });
+  }, [groupForm, groups]);
+
+  const updateGroupById = useCallback(
+    (groupId: string, updater: (group: CanvasGroup) => CanvasGroup) => {
+      setGroups((prev) => applyParentAssignments(prev.map((group) => (group.id === groupId ? updater(group) : group))));
+    },
+    [setGroups]
+  );
+
+  const handleLabelChange = useCallback((value: string) => {
+    setNodeFormValues((prev) => ({ ...prev, label: value }));
+  }, []);
+
+  const handleTypeChange = useCallback((value: NodeFormValues['type']) => {
+    setNodeFormValues((prev) => ({ ...prev, type: value }));
+    setNodeProfileDraft(createDefaultNodeProfile(value));
+  }, []);
+
+  const handleNodeProfileFieldChange = useCallback((fieldKey: string, value: string) => {
+    const nextValue = sanitizeProfileFieldValue(value);
+    if (nextValue === null) {
+      return;
+    }
+    setNodeProfileDraft((prev) => {
+      if (prev[fieldKey] === nextValue) {
+        return prev;
+      }
+      return { ...prev, [fieldKey]: nextValue };
+    });
+  }, []);
