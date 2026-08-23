@@ -251,3 +251,67 @@ export const usePanelState = ({
       const nextType = overrides?.type ?? 'vm';
       setNodeFormValues({
         label: overrides?.label ?? 'New Node',
+        type: nextType,
+        group: overrides?.group ?? '',
+      });
+      setNodeProfileDraft(createDefaultNodeProfile(nextType));
+      setNodeForm({
+        mode: 'create',
+        position,
+      });
+      handleContextMenuDismiss();
+      setConnectionForm(null);
+      setSelectedGroupId(null);
+      setHoveredGroupId(null);
+      setGroupForm(null);
+      collapsePanel();
+    },
+    [collapsePanel, handleContextMenuDismiss, setSelectedGroupId, setHoveredGroupId]
+  );
+
+  const removeNodeById = useCallback(
+    (nodeId: string) => {
+      setNodes((prev) => prev.filter((node) => node.id !== nodeId));
+      setLinks((prev) => prev.filter((link) => link.source !== nodeId && link.target !== nodeId));
+      setConnectionDraft((current) => {
+        if (current?.kind === 'node' && current.sourceNodeId === nodeId) {
+          return null;
+        }
+        return current;
+      });
+      setNodeForm((current) => {
+        if (current && current.mode === 'edit' && current.nodeId === nodeId) {
+          return null;
+        }
+        return current;
+      });
+      delete nodePositionsRef.current[nodeId];
+      setActiveNodeId((current) => (current === nodeId ? null : current));
+      setHoveredNodeId((current) => (current === nodeId ? null : current));
+      setHoveredEdgeKey(null);
+      setHoveredGroupLinkKey(null);
+      setContextMenu(null);
+      setConnectionForm(null);
+      closeProfileWindowsByResource('node', nodeId);
+    },
+    [
+      closeProfileWindowsByResource,
+      nodePositionsRef,
+      setActiveNodeId,
+      setConnectionDraft,
+      setConnectionForm,
+      setContextMenu,
+      setHoveredEdgeKey,
+      setHoveredGroupLinkKey,
+      setHoveredNodeId,
+      setLinks,
+      setNodes,
+    ]
+  );
+
+  const removeConnectionByKey = useCallback(
+    (edgeKey: string) => {
+      setLinks((prev) => prev.filter((link) => makeLinkKey(link) !== edgeKey));
+      setHoveredEdgeKey((current) => (current === edgeKey ? null : current));
+      setConnectionForm((current) => (current?.kind === 'node' && current.linkKey === edgeKey ? null : current));
+      setContextMenu((current) => {
