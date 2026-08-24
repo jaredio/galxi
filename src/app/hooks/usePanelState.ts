@@ -442,3 +442,66 @@ export const usePanelState = ({
       const labelResult = validateLabel(nodeFormValues.label);
       if (!labelResult.valid || !labelResult.value) {
         showUtilityToast(labelResult.error ?? 'Enter a node name to continue.');
+        return;
+      }
+      const label = labelResult.value;
+      const group = sanitizeInput(nodeFormValues.group, 100);
+
+      if (nodeForm.mode === 'create') {
+        const newId = createNodeId();
+        nodePositionsRef.current[newId] = { ...nodeForm.position };
+        const schema = getNodeProfileSchema(nodeFormValues.type);
+        const profile = mergeProfileWithSchema(schema, nodeProfileDraft);
+        setNodes((prev) => [
+          ...prev,
+          {
+            id: newId,
+            label,
+            type: nodeFormValues.type,
+            group,
+            profile,
+          },
+        ]);
+        setActiveNodeId(newId);
+        setHoveredNodeId(newId);
+        setHoveredEdgeKey(null);
+        assignNodeToGroupByPosition(newId, nodeForm.position);
+      } else if (nodeForm.mode === 'edit' && nodeForm.nodeId) {
+        setNodes((prev) =>
+          prev.map((node) =>
+            node.id === nodeForm.nodeId
+              ? {
+                  ...node,
+                  label,
+                  type: nodeFormValues.type,
+                  group,
+                  profile:
+                    node.type === nodeFormValues.type
+                      ? mergeProfileWithSchema(getNodeProfileSchema(nodeFormValues.type), node.profile)
+                      : createDefaultNodeProfile(nodeFormValues.type),
+                }
+              : node
+          )
+        );
+      }
+
+      setNodeForm(null);
+      setNodeProfileDraft(createDefaultNodeProfile('vm'));
+    },
+    [
+      assignNodeToGroupByPosition,
+      createNodeId,
+      nodeForm,
+      nodeFormValues,
+      nodeProfileDraft,
+      nodePositionsRef,
+      setActiveNodeId,
+      setHoveredEdgeKey,
+      setHoveredNodeId,
+      setNodes,
+      showUtilityToast,
+    ]
+  );
+
+  const handleNodeFormClose = useCallback(() => {
+    setNodeForm(null);
