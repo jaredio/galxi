@@ -378,3 +378,67 @@ export const usePanelState = ({
       setHoveredGroupLinkKey,
       setSelectedGroupId,
     ]
+  );
+
+  const openGroupEditor = useCallback(
+    (groupId: string, mode: GroupFormState['mode'] = 'edit') => {
+      const target = groups.find((group) => group.id === groupId);
+      if (!target) {
+        return;
+      }
+      setGroupFormValues({ title: target.title, type: target.type });
+      setGroupProfileDraft(
+        mergeProfileWithSchema(
+          getGroupProfileSchema(target.type),
+          target.profile ?? createDefaultGroupProfile(target.type)
+        )
+      );
+      setGroupForm({ mode, groupId });
+      setSelectedGroupId(groupId);
+      setActiveNodeId(null);
+      setNodeForm(null);
+      setConnectionForm(null);
+      setContextMenu(null);
+      ensurePanelVisible();
+    },
+    [groups, ensurePanelVisible, setSelectedGroupId, setActiveNodeId, setContextMenu]
+  );
+
+  const openGroupDraft = useCallback(
+    (groupType: GroupDraftType, position: { x: number; y: number }) => {
+      const preset = groupDraftPresets[groupType];
+      const width = 360;
+      const height = 240;
+      const id = createGroupId();
+      const nextGroup: CanvasGroup = {
+        id,
+        type: groupType,
+        title: preset.title,
+        x: position.x - width / 2,
+        y: position.y - height / 2,
+        width,
+        height,
+        profile: createDefaultGroupProfile(groupType),
+      };
+      setGroupDraft(nextGroup);
+      setHoveredGroupId(null);
+      setGroupFormValues({ title: nextGroup.title, type: groupType });
+      setGroupProfileDraft(createDefaultGroupProfile(groupType));
+      setGroupForm({ mode: 'create', groupId: id });
+      setNodeForm(null);
+      setConnectionForm(null);
+      setContextMenu(null);
+      ensurePanelVisible();
+    },
+    [createGroupId, ensurePanelVisible, setHoveredGroupId, setContextMenu]
+  );
+
+  const handleNodeFormSubmit = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (!nodeForm) {
+        return;
+      }
+      const labelResult = validateLabel(nodeFormValues.label);
+      if (!labelResult.valid || !labelResult.value) {
+        showUtilityToast(labelResult.error ?? 'Enter a node name to continue.');
