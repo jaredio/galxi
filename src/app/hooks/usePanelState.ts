@@ -632,3 +632,66 @@ export const usePanelState = ({
       const result = validateRelation(relation);
       const value = result.value ?? '';
       setLinks((prev) =>
+        prev.map((link) => (makeLinkKey(link) === key ? { ...link, relation: value } : link))
+      );
+    },
+    [setLinks]
+  );
+
+  const handleConnectionRemove = useCallback(
+    (key: string) => {
+      removeConnectionByKey(key);
+    },
+    [removeConnectionByKey]
+  );
+
+  const connectionEditorSelection = useMemo<ConnectionEditorSelection | null>(() => {
+    if (!connectionForm) {
+      return null;
+    }
+    if (connectionForm.kind === 'node') {
+      const link = links.find((candidate) => makeLinkKey(candidate) === connectionForm.linkKey);
+      if (!link) {
+        return null;
+      }
+      const source = nodes.find((node) => node.id === link.source);
+      const target = nodes.find((node) => node.id === link.target);
+      return {
+        kind: 'node',
+        key: makeLinkKey(link),
+        relation: link.relation,
+        source: source ? { kind: 'node', id: source.id, label: source.label, type: source.type } : null,
+        target: target ? { kind: 'node', id: target.id, label: target.label, type: target.type } : null,
+      };
+    }
+    const link = groupLinks.find((candidate) => makeGroupLinkKey(candidate) === connectionForm.linkKey);
+    if (!link) {
+      return null;
+    }
+    const source = groups.find((group) => group.id === link.sourceGroupId);
+    const target = groups.find((group) => group.id === link.targetGroupId);
+    return {
+      kind: 'group',
+      key: makeGroupLinkKey(link),
+      relation: link.relation,
+      source: source ? { kind: 'group', id: source.id, label: source.title, type: source.type } : null,
+      target: target ? { kind: 'group', id: target.id, label: target.title, type: target.type } : null,
+    };
+  }, [connectionForm, groupLinks, groups, links, nodes]);
+
+  useEffect(() => {
+    if (!connectionEditorSelection) {
+      connectionSyncRef.current = null;
+      return;
+    }
+    const nextSignature = {
+      kind: connectionEditorSelection.kind,
+      key: connectionEditorSelection.key,
+      relation: connectionEditorSelection.relation,
+    };
+    const previousSignature = connectionSyncRef.current;
+    if (
+      previousSignature &&
+      previousSignature.kind === nextSignature.kind &&
+      previousSignature.key === nextSignature.key &&
+      previousSignature.relation === nextSignature.relation
