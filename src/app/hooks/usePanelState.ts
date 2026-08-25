@@ -568,3 +568,67 @@ export const usePanelState = ({
 
   const nodeFormType = useMemo<NodeType>(() => {
     if (!nodeForm) {
+      return nodeFormValues.type;
+    }
+    if (nodeForm.mode === 'create') {
+      return nodeFormValues.type;
+    }
+    const existing = nodes.find((node) => node.id === nodeForm.nodeId);
+    return existing?.type ?? nodeFormValues.type;
+  }, [nodeForm, nodeFormValues.type, nodes]);
+
+  const nodeProfileSchema = useMemo(() => getNodeProfileSchema(nodeFormType), [nodeFormType]);
+  const nodeProfileSections = useMemo(
+    () =>
+      nodeProfileSchema.sections.map((section) => ({
+        id: section.id,
+        title: section.title,
+        fields: section.fields.map((field) => ({
+          id: field.id,
+          label: field.label,
+          key: `${section.id}.${field.id}`,
+        })),
+      })),
+    [nodeProfileSchema]
+  );
+
+  const groupProfileSchema = useMemo(() => getGroupProfileSchema(groupFormValues.type), [groupFormValues.type]);
+  const groupProfileSections = useMemo<ProfileFormSection[]>(
+    () =>
+      groupProfileSchema.sections.map((section) => ({
+        id: section.id,
+        title: section.title,
+        fields: section.fields.map((field) => ({
+          id: field.id,
+          label: field.label,
+          key: `${section.id}.${field.id}`,
+        })),
+      })),
+    [groupProfileSchema]
+  );
+
+  const nodeEditorConnections = useMemo<NodeConnection[]>(() => {
+    if (!nodeForm || nodeForm.mode !== 'edit') {
+      return [];
+    }
+    const nodeId = nodeForm.nodeId;
+    return links
+      .filter((link) => link.source === nodeId || link.target === nodeId)
+      .map((link) => {
+        const direction = link.source === nodeId ? 'outgoing' : 'incoming';
+        const peerId = direction === 'outgoing' ? link.target : link.source;
+        const peerLabel = nodes.find((node) => node.id === peerId)?.label ?? peerId;
+        return {
+          key: makeLinkKey(link),
+          direction,
+          peerLabel,
+          relation: link.relation,
+        };
+      });
+  }, [nodeForm, links, nodes]);
+
+  const handleConnectionRelationChange = useCallback(
+    (key: string, relation: string) => {
+      const result = validateRelation(relation);
+      const value = result.value ?? '';
+      setLinks((prev) =>
