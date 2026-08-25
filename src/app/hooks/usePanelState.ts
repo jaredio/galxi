@@ -695,3 +695,67 @@ export const usePanelState = ({
       previousSignature.kind === nextSignature.kind &&
       previousSignature.key === nextSignature.key &&
       previousSignature.relation === nextSignature.relation
+    ) {
+      return;
+    }
+    connectionSyncRef.current = nextSignature;
+    setConnectionForm((current) => {
+      if (
+        !current ||
+        current.kind !== nextSignature.kind ||
+        current.linkKey !== nextSignature.key ||
+        current.relation === nextSignature.relation
+      ) {
+        return current;
+      }
+      return { ...current, relation: nextSignature.relation };
+    });
+  }, [connectionEditorSelection]);
+
+  const connectionEditorSourceOpen = useMemo<(() => void) | undefined>(() => {
+    const source = connectionEditorSelection?.source;
+    if (!source) {
+      return undefined;
+    }
+    if (source.kind === 'node') {
+      const { id } = source;
+      return () => openNodeEditorById(id);
+    }
+    const { id } = source;
+    return () => openGroupEditor(id);
+  }, [connectionEditorSelection, openGroupEditor, openNodeEditorById]);
+
+  const connectionEditorTargetOpen = useMemo<(() => void) | undefined>(() => {
+    const target = connectionEditorSelection?.target;
+    if (!target) {
+      return undefined;
+    }
+    if (target.kind === 'node') {
+      const { id } = target;
+      return () => openNodeEditorById(id);
+    }
+    const { id } = target;
+    return () => openGroupEditor(id);
+  }, [connectionEditorSelection, openGroupEditor, openNodeEditorById]);
+
+  const openConnectionEditorByKey = useCallback(
+    (linkKey: string, kind: ConnectionFormState['kind']) => {
+      if (kind === 'node') {
+        const target = links.find((link) => makeLinkKey(link) === linkKey);
+        if (!target) {
+          return;
+        }
+        setNodeForm(null);
+        setConnectionForm({
+          mode: 'edit',
+          kind: 'node',
+          linkKey,
+          relation: target.relation,
+        });
+        setHoveredGroupLinkKey(null);
+        setHoveredEdgeKey(linkKey);
+      } else {
+        const target = groupLinks.find((link) => makeGroupLinkKey(link) === linkKey);
+        if (!target) {
+          return;
+        }
