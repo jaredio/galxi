@@ -759,3 +759,66 @@ export const usePanelState = ({
         if (!target) {
           return;
         }
+        setGroupForm(null);
+        setConnectionForm({
+          mode: 'edit',
+          kind: 'group',
+          linkKey,
+          relation: target.relation,
+        });
+        setHoveredEdgeKey(null);
+        setHoveredGroupLinkKey(linkKey);
+      }
+      handleContextMenuDismiss();
+      collapsePanel();
+    },
+    [groupLinks, handleContextMenuDismiss, links, collapsePanel, setHoveredEdgeKey, setHoveredGroupLinkKey]
+  );
+
+  const handleConnectionFormRelationChange = useCallback((value: string) => {
+    const result = validateRelation(value);
+    const nextValue = result.value ?? '';
+    setConnectionForm((current) => (current ? { ...current, relation: nextValue } : current));
+  }, []);
+
+  const handleConnectionFormClose = useCallback(() => {
+    const selection = connectionEditorSelection;
+    setConnectionForm(null);
+    if (!selection || selection.relation.trim().length > 0) {
+      return;
+    }
+    if (selection.kind === 'node') {
+      removeConnectionByKey(selection.key);
+    } else {
+      removeGroupConnectionByKey(selection.key);
+    }
+  }, [connectionEditorSelection, removeConnectionByKey, removeGroupConnectionByKey]);
+
+  const handleConnectionFormSubmit = useCallback(() => {
+    setConnectionForm((current) => {
+      if (!current) {
+        return current;
+      }
+      const nextRelation = current.relation.trim();
+      if (nextRelation.length === 0) {
+        showUtilityToast('Relation name is required.');
+        return current;
+      }
+      if (current.kind === 'node') {
+        setLinks((prev) =>
+          prev.map((link) =>
+            makeLinkKey(link) === current.linkKey ? { ...link, relation: nextRelation } : link
+          )
+        );
+      } else {
+        setGroupLinks((prev) =>
+          prev.map((link) =>
+            makeGroupLinkKey(link) === current.linkKey ? { ...link, relation: nextRelation } : link
+          )
+        );
+      }
+      return null;
+    });
+  }, [setLinks, setGroupLinks, showUtilityToast]);
+
+  return {
