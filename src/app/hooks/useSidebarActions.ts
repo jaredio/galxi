@@ -32,3 +32,37 @@ export const useSidebarActions = ({
       const center = getGraphCenterPosition();
       openGroupDraft(groupType, center);
     },
+    [getGraphCenterPosition, openGroupDraft]
+  );
+
+  const handleContextMenuAddNode = useCallback(() => {
+    if (!contextMenu || contextMenu.kind !== 'canvas') {
+      return;
+    }
+    openCreateNodeForm({ x: contextMenu.graphX, y: contextMenu.graphY });
+  }, [contextMenu, openCreateNodeForm]);
+
+  const handleThemeUtilities = useCallback(() => {
+    showUtilityToast('Theme controls coming soon.');
+  }, [showUtilityToast]);
+
+  const handleSettingsUtilities = useCallback(() => {
+    showUtilityToast('Settings panel coming soon.');
+  }, [showUtilityToast]);
+
+  const handleEmptyStateCreate = useCallback(() => {
+    handleSidebarCreateNode();
+    setWelcomeDismissed(true);
+  }, [handleSidebarCreateNode, setWelcomeDismissed]);
+
+  return {
+    handleSidebarCreateNode,
+    handleSidebarCreateGroup,
+    handleContextMenuAddNode,
+    handleThemeUtilities,
+    handleSettingsUtilities,
+    handleEmptyStateCreate,
+  };
+};
+
+export type SidebarActions = ReturnType<typeof useSidebarActions>;
