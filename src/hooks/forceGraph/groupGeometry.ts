@@ -193,3 +193,68 @@ export const applyGroupLayout = (selection: Selection<SVGGElement, CanvasGroup, 
     .attr('ry', GROUP_CORNER_RADIUS);
   selection
     .select<SVGImageElement>('image.canvas-group__icon')
+    .attr('href', getGroupIcon(datum.type))
+    .attr('width', iconSize)
+    .attr('height', iconSize)
+    .attr('x', 12)
+    .attr('y', (GROUP_HEADER_HEIGHT - iconSize) / 2);
+  selection
+    .select<SVGTextElement>('text.canvas-group__title')
+    .attr('x', 12 + iconSize + 8)
+    .attr('y', GROUP_HEADER_HEIGHT / 2)
+    .text(datum.title);
+  selection
+    .selectAll<SVGRectElement, { key: GroupResizeHandle; cursor: string }>('g.canvas-group__handles rect.canvas-group__handle')
+    .attr('x', (handle) => computeHandlePosition(handle.key, datum.width, datum.height).x)
+    .attr('y', (handle) => computeHandlePosition(handle.key, datum.width, datum.height).y);
+};
+
+export const updateGroupLinkPositions = (
+  geometry: Record<string, { x: number; y: number; width: number; height: number }>,
+  groupLinkSelection: Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null,
+  groupLinkHitSelection: Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null,
+  groupLinkLabelSelection: Selection<SVGTextElement, GroupLink, SVGGElement, unknown> | null
+) => {
+  const positionLineSelection = (
+    selection: Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null
+  ) => {
+    if (!selection) {
+      return;
+    }
+    selection.each(function positionLink(datum) {
+      const source = geometry[datum.sourceGroupId];
+      const target = geometry[datum.targetGroupId];
+      const line = select<SVGLineElement, GroupLink>(this);
+      if (!source || !target) {
+        line.attr('visibility', 'hidden');
+        return;
+      }
+      const { sx, sy, tx, ty } = resolveGroupLinkSegment(source, target);
+      line.attr('visibility', 'visible').attr('x1', sx).attr('y1', sy).attr('x2', tx).attr('y2', ty);
+    });
+  };
+  const positionLabelSelection = (
+    selection: Selection<SVGTextElement, GroupLink, SVGGElement, unknown> | null
+  ) => {
+    if (!selection) {
+      return;
+    }
+    selection.each(function positionLabel(datum) {
+      const source = geometry[datum.sourceGroupId];
+      const target = geometry[datum.targetGroupId];
+      const label = select<SVGTextElement, GroupLink>(this);
+      if (!source || !target) {
+        label.attr('visibility', 'hidden');
+        return;
+      }
+      const { sx, sy, tx, ty } = resolveGroupLinkSegment(source, target);
+      label
+        .attr('visibility', datum.relation ? 'visible' : 'hidden')
+        .attr('x', (sx + tx) / 2)
+        .attr('y', (sy + ty) / 2 - 6);
+    });
+  };
+  positionLineSelection(groupLinkSelection);
+  positionLineSelection(groupLinkHitSelection);
+  positionLabelSelection(groupLinkLabelSelection);
+};
