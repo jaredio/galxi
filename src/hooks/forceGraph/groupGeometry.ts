@@ -128,3 +128,68 @@ const computeRectEdgeIntersection = (
   const safeHalfWidth = Math.max(halfWidth, epsilon);
   const safeHalfHeight = Math.max(halfHeight, epsilon);
   const scale = Math.max(Math.abs(dx) / safeHalfWidth, Math.abs(dy) / safeHalfHeight);
+  if (!Number.isFinite(scale) || scale <= epsilon) {
+    return { x: centerX, y: centerY };
+  }
+  return { x: centerX + dx / scale, y: centerY + dy / scale };
+};
+
+export const resolveGroupLinkSegment = (
+  source: { x: number; y: number; width: number; height: number },
+  target: { x: number; y: number; width: number; height: number }
+) => {
+  const sourceCenterX = source.x + source.width / 2;
+  const sourceCenterY = source.y + source.height / 2;
+  const targetCenterX = target.x + target.width / 2;
+  const targetCenterY = target.y + target.height / 2;
+  const dx = targetCenterX - sourceCenterX;
+  const dy = targetCenterY - sourceCenterY;
+  const almostZero = Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6;
+  if (almostZero) {
+    return { sx: sourceCenterX, sy: sourceCenterY, tx: targetCenterX, ty: targetCenterY };
+  }
+  const sourceEndpoint = computeRectEdgeIntersection(
+    sourceCenterX,
+    sourceCenterY,
+    source.width / 2,
+    source.height / 2,
+    dx,
+    dy
+  );
+  const targetEndpoint = computeRectEdgeIntersection(
+    targetCenterX,
+    targetCenterY,
+    target.width / 2,
+    target.height / 2,
+    -dx,
+    -dy
+  );
+  return {
+    sx: sourceEndpoint.x,
+    sy: sourceEndpoint.y,
+    tx: targetEndpoint.x,
+    ty: targetEndpoint.y,
+  };
+};
+
+export const applyGroupLayout = (selection: Selection<SVGGElement, CanvasGroup, any, any>, datum: CanvasGroup) => {
+  const iconSize = 16;
+  selection
+    .attr('transform', `translate(${datum.x},${datum.y})`)
+    .classed('canvas-group--virtual-network', datum.type === 'virtualNetwork')
+    .classed('canvas-group--subnet', datum.type === 'subnet')
+    .classed('canvas-group--logical', datum.type === 'logicalGroup');
+  selection
+    .select<SVGRectElement>('rect.canvas-group__frame')
+    .attr('width', datum.width)
+    .attr('height', datum.height)
+    .attr('rx', GROUP_CORNER_RADIUS)
+    .attr('ry', GROUP_CORNER_RADIUS);
+  selection
+    .select<SVGRectElement>('rect.canvas-group__header')
+    .attr('width', datum.width)
+    .attr('height', GROUP_HEADER_HEIGHT)
+    .attr('rx', GROUP_CORNER_RADIUS)
+    .attr('ry', GROUP_CORNER_RADIUS);
+  selection
+    .select<SVGImageElement>('image.canvas-group__icon')
