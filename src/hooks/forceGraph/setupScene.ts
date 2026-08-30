@@ -108,3 +108,58 @@ export const setupForceGraphScene = ({
     .append('path')
     .attr('d', `M0,0 L-${arrowHeadLength},${arrowHeadRadius} L-${arrowHeadLength},-${arrowHeadRadius} Z`)
     .attr('fill', (datum) => datum.color);
+
+  const glow = defs
+    .append('filter')
+    .attr('id', 'node-active-glow')
+    .attr('x', '-50%')
+    .attr('y', '-50%')
+    .attr('width', '200%')
+    .attr('height', '200%');
+  glow.append('feGaussianBlur').attr('stdDeviation', 6).attr('result', 'coloredBlur');
+  const glowMerge = glow.append('feMerge');
+  glowMerge.append('feMergeNode').attr('in', 'coloredBlur');
+  glowMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+  const zoomBehaviour = zoom<SVGSVGElement, unknown>()
+    .scaleExtent([0.5, 2.5])
+    .on('zoom', (event) => {
+      container.attr('transform', event.transform.toString());
+      zoomTransformRef.current = event.transform;
+    });
+  sceneRefs.zoomBehaviourRef.current = zoomBehaviour;
+  svg.call(zoomBehaviour).call(zoomBehaviour.transform, zoomTransformRef.current || zoomIdentity);
+
+  const handleSvgClick = (event: MouseEvent) => {
+    if (event.target === svgElement) {
+      const { onCanvasClick, onContextMenuDismiss } = handlersRef.current;
+      onContextMenuDismiss();
+      onCanvasClick();
+    }
+  };
+  svg.on('click', handleSvgClick as unknown as null);
+
+  const handleResize = () => updateViewBox();
+  window.addEventListener('resize', handleResize);
+  sceneRefs.svgSelectionRef.current = svg;
+
+  return () => {
+    window.removeEventListener('resize', handleResize);
+    svg.on('.zoom', null);
+    svg.on('click', null);
+    svg.selectAll('*').remove();
+    sceneRefs.containerRef.current = null;
+    sceneRefs.groupLayerRef.current = null;
+    sceneRefs.groupLinkLayerRef.current = null;
+    sceneRefs.groupLinkHitLayerRef.current = null;
+    sceneRefs.groupLinkLabelLayerRef.current = null;
+    sceneRefs.nodeLayerRef.current = null;
+    sceneRefs.linkLayerRef.current = null;
+    sceneRefs.linkHitLayerRef.current = null;
+    sceneRefs.linkLabelLayerRef.current = null;
+    sceneRefs.draftLayerRef.current = null;
+    sceneRefs.draftLineRef.current = null;
+    sceneRefs.svgSelectionRef.current = null;
+    sceneRefs.zoomBehaviourRef.current = null;
+  };
+};
