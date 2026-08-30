@@ -53,3 +53,58 @@ export const setupForceGraphScene = ({
 
   const updateViewBox = () => {
     const width = svgElement.clientWidth || window.innerWidth;
+    const height = svgElement.clientHeight || window.innerHeight;
+    sceneRefs.viewDimensionsRef.current = { width, height };
+    svg.attr('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
+  };
+  updateViewBox();
+
+  const container = svg.append('g').attr('class', 'graph-root');
+  sceneRefs.containerRef.current = container;
+  sceneRefs.groupLayerRef.current = container.append('g').attr('class', 'group-layer');
+  sceneRefs.groupLinkLayerRef.current = container
+    .append('g')
+    .attr('class', 'group-link-layer')
+    .style('pointer-events', 'none');
+  sceneRefs.groupLinkHitLayerRef.current = container.append('g').attr('class', 'group-link-hit-layer');
+  sceneRefs.groupLinkLabelLayerRef.current = container
+    .append('g')
+    .attr('class', 'group-link-label-layer')
+    .style('pointer-events', 'none');
+  sceneRefs.linkHitLayerRef.current = container.append('g').attr('class', 'link-hit-layer');
+  sceneRefs.linkLayerRef.current = container.append('g').attr('class', 'link-layer');
+  sceneRefs.linkLabelLayerRef.current = container.append('g').attr('class', 'link-label-layer');
+  sceneRefs.nodeLayerRef.current = container.append('g').attr('class', 'node-layer');
+  sceneRefs.draftLayerRef.current = container.append('g').attr('class', 'draft-layer').style('pointer-events', 'none');
+
+  sceneRefs.draftLineRef.current = sceneRefs.draftLayerRef.current
+    ?.append('line')
+    .attr('class', 'draft-link')
+    .attr('stroke', accent)
+    .attr('stroke-width', 1.8)
+    .attr('stroke-dasharray', '6 8')
+    .attr('stroke-dashoffset', 0)
+    .attr('marker-end', 'url(#arrowhead-accent)')
+    .attr('visibility', 'hidden') ?? null;
+
+  const defs = svg.append('defs');
+  const arrowHeadLength = 10;
+  const arrowHeadRadius = 5;
+  defs
+    .selectAll<SVGMarkerElement, { id: string; color: string }>('marker')
+    .data([
+      { id: 'arrowhead-base', color: edgeBase },
+      { id: 'arrowhead-accent', color: accent },
+    ])
+    .join('marker')
+    .attr('id', (datum) => datum.id)
+    .attr('viewBox', `-${arrowHeadLength} ${-arrowHeadRadius} ${arrowHeadLength} ${arrowHeadRadius * 2}`)
+    .attr('refX', 0)
+    .attr('refY', 0)
+    .attr('markerWidth', arrowHeadLength)
+    .attr('markerHeight', arrowHeadRadius * 2)
+    .attr('markerUnits', 'userSpaceOnUse')
+    .attr('orient', 'auto')
+    .append('path')
+    .attr('d', `M0,0 L-${arrowHeadLength},${arrowHeadRadius} L-${arrowHeadLength},-${arrowHeadRadius} Z`)
+    .attr('fill', (datum) => datum.color);
