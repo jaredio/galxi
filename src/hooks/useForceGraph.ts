@@ -39,66 +39,6 @@ type ConnectionDraftState = ConnectionDraft | null;
 type MutableSimulationLink = {
   source: SimulationNode | string;
   target: SimulationNode | string;
-      height = clampDimension(origin.height + delta, GROUP_MIN_HEIGHT);
-    } else {
-      const nextHeight = clampDimension(origin.height - delta, GROUP_MIN_HEIGHT);
-      y = origin.y + (origin.height - nextHeight);
-      height = nextHeight;
-    }
-  };
-  switch (handle) {
-    case 'top-left':
-      adjustWidth(dx, 'left');
-      adjustHeight(dy, 'top');
-      break;
-    case 'top':
-      adjustHeight(dy, 'top');
-      break;
-    case 'top-right':
-      adjustWidth(dx, 'right');
-      adjustHeight(dy, 'top');
-      break;
-    case 'right':
-      adjustWidth(dx, 'right');
-      break;
-    case 'bottom-right':
-      adjustWidth(dx, 'right');
-      adjustHeight(dy, 'bottom');
-      break;
-    case 'bottom':
-      adjustHeight(dy, 'bottom');
-      break;
-    case 'bottom-left':
-      adjustWidth(dx, 'left');
-      adjustHeight(dy, 'bottom');
-      break;
-    case 'left':
-      adjustWidth(dx, 'left');
-      break;
-    default:
-      break;
-  }
-  return { x, y, width, height };
-};
-const computeHandlePosition = (handle: GroupResizeHandle, width: number, height: number) => {
-  const half = GROUP_HANDLE_SIZE / 2;
-  switch (handle) {
-    case 'top-left':
-      return { x: -half, y: -half };
-    case 'top':
-      return { x: width / 2 - half, y: -half };
-    case 'top-right':
-      return { x: width - half, y: -half };
-    case 'right':
-      return { x: width - half, y: height / 2 - half };
-    case 'bottom-right':
-      return { x: width - half, y: height - half };
-    case 'bottom':
-      return { x: width / 2 - half, y: height - half };
-    case 'bottom-left':
-      return { x: -half, y: height - half };
-    case 'left':
-      return { x: -half, y: height / 2 - half };
     default:
       return { x: -half, y: -half };
   }
