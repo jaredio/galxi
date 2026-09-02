@@ -39,9 +39,6 @@ type ConnectionDraftState = ConnectionDraft | null;
 type MutableSimulationLink = {
   source: SimulationNode | string;
   target: SimulationNode | string;
-    default:
-      return { x: -half, y: -half };
-  }
 };
 type ForceGraphCallbacks = {
   onNodeHover: (nodeId: string | null) => void;
@@ -154,30 +151,26 @@ export const useForceGraph = ({
     const handler = interactionHandlersRef.current[key] as (...handlerArgs: HandlerArgs<K>) => unknown;
     handler(...args);
   };
-  const svgSelectionRef = useRef<d3.Selection<SVGSVGElement, any, any, any> | null>(null);
-  const containerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const groupLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const groupLinkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const groupLinkHitLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const groupLinkLabelLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const nodeLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const linkHitLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const linkLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const linkLabelLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const draftLayerRef = useRef<d3.Selection<SVGGElement, any, any, any> | null>(null);
-  const draftLineRef = useRef<d3.Selection<SVGLineElement, any, any, any> | null>(null);
-  const groupLinkSelectionRef = useRef<d3.Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null>(null);
-  const groupLinkHitSelectionRef = useRef<d3.Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null>(null);
-  const groupLinkLabelSelectionRef = useRef<d3.Selection<SVGTextElement, GroupLink, SVGGElement, unknown> | null>(null);
-  const groupSelectionRef = useRef<
-    d3.Selection<SVGGElement, CanvasGroup, SVGGElement, unknown> | null
-  >(null);
-  const nodeSelectionRef = useRef<d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown> | null>(null);
-  const linkSelectionRef = useRef<d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
-  const linkHitSelectionRef = useRef<d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
-  const linkLabelSelectionRef = useRef<d3.Selection<SVGTextElement, SimulationLink, SVGGElement, unknown> | null>(
-    null
-  );
+  const svgSelectionRef = useRef<Selection<SVGSVGElement, unknown, null, undefined> | null>(null);
+  const containerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const groupLayerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const groupLinkLayerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const groupLinkHitLayerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const groupLinkLabelLayerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const nodeLayerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const linkHitLayerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const linkLayerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const linkLabelLayerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const draftLayerRef = useRef<Selection<SVGGElement, unknown, null, undefined> | null>(null);
+  const draftLineRef = useRef<Selection<SVGLineElement, unknown, null, undefined> | null>(null);
+  const groupLinkSelectionRef = useRef<Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null>(null);
+  const groupLinkHitSelectionRef = useRef<Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null>(null);
+  const groupLinkLabelSelectionRef = useRef<Selection<SVGTextElement, GroupLink, SVGGElement, unknown> | null>(null);
+  const groupSelectionRef = useRef<Selection<SVGGElement, CanvasGroup, SVGGElement, unknown> | null>(null);
+  const nodeSelectionRef = useRef<Selection<SVGGElement, SimulationNode, SVGGElement, unknown> | null>(null);
+  const linkSelectionRef = useRef<Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
+  const linkHitSelectionRef = useRef<Selection<SVGLineElement, SimulationLink, SVGGElement, unknown> | null>(null);
+  const linkLabelSelectionRef = useRef<Selection<SVGTextElement, SimulationLink, SVGGElement, unknown> | null>(null);
   const groupDragStateRef = useRef<{ id: string; x: number; y: number } | null>(null);
   const groupResizeStateRef = useRef<
     | {
@@ -199,6 +192,37 @@ export const useForceGraph = ({
   } | null>(null);
   const groupGeometryRef = useRef<Record<string, { x: number; y: number; width: number; height: number }>>({});
   const positionFrameRef = useRef<number | null>(null);
+  const registerGroupGeometry = (datum: CanvasGroup) => {
+    groupGeometryRef.current[datum.id] = {
+      x: datum.x,
+      y: datum.y,
+      width: datum.width,
+      height: datum.height,
+    };
+    groupPositionsRef.current[datum.id] = {
+      x: datum.x + datum.width / 2,
+      y: datum.y + datum.height / 2,
+    };
+  };
+  const sceneRefs = useMemo<SceneRefs>(
+    () => ({
+      containerRef,
+      groupLayerRef,
+      groupLinkLayerRef,
+      groupLinkHitLayerRef,
+      groupLinkLabelLayerRef,
+      nodeLayerRef,
+      linkLayerRef,
+      linkHitLayerRef,
+      linkLabelLayerRef,
+      draftLayerRef,
+      draftLineRef,
+      svgSelectionRef,
+      zoomBehaviourRef,
+      viewDimensionsRef,
+    }),
+    []
+  );
   useEffect(() => {
     canvasHandlersRef.current = {
       onCanvasClick,
@@ -250,7 +274,6 @@ export const useForceGraph = ({
     onGroupResize,
     onLayoutChange,
   ]);
-  const computeRectEdgeIntersection = (
     centerX: number,
     centerY: number,
     halfWidth: number,
