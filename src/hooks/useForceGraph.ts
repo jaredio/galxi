@@ -297,9 +297,8 @@ export const useForceGraph = ({
       linkSelectionRef.current = null;
       linkHitSelectionRef.current = null;
       linkLabelSelectionRef.current = null;
-      svgSelectionRef.current = null;
     };
-  }, [isActive]);
+  }, [isActive, svgRef, zoomTransformRef, canvasHandlersRef, sceneRefs]);
   useEffect(() => {
     if (!isActive) {
       return;
@@ -361,8 +360,7 @@ export const useForceGraph = ({
       node.fx = nextX;
       node.fy = nextY;
     });
-    const groupDragBehaviour = d3
-      .drag<SVGGElement, CanvasGroup>()
+    const groupDragBehaviour = drag<SVGGElement, CanvasGroup>()
       .on('start', (event, datum) => {
         event.sourceEvent?.stopPropagation();
         groupDragStateRef.current = { id: datum.id, x: datum.x, y: datum.y };
@@ -375,11 +373,18 @@ export const useForceGraph = ({
         }
         dragState.x += event.dx;
         dragState.y += event.dy;
-        const group = d3.select<SVGGElement, CanvasGroup>(this);
+        const group = select<SVGGElement, CanvasGroup>(this);
         const datum = group.datum();
         datum.x = dragState.x;
         datum.y = dragState.y;
         applyGroupLayout(group, datum);
+        registerGroupGeometry(datum);
+        updateGroupLinkPositions(
+          groupGeometryRef.current,
+          groupLinkSelectionRef.current,
+          groupLinkHitSelectionRef.current,
+          groupLinkLabelSelectionRef.current
+        );
       })
       .on('end', () => {
         const dragState = groupDragStateRef.current;
@@ -389,15 +394,14 @@ export const useForceGraph = ({
         }
         groupDragStateRef.current = null;
       });
-    const groupResizeBehaviour = d3
-      .drag<SVGRectElement, { key: GroupResizeHandle; cursor: string }>()
+    const groupResizeBehaviour = drag<SVGRectElement, { key: GroupResizeHandle; cursor: string }>()
       .on('start', function (event, handle) {
         event.sourceEvent?.stopPropagation();
         const parentGroup = this.parentNode?.parentNode as SVGGElement | null;
         if (!parentGroup) {
           return;
         }
-        const datum = d3.select<SVGGElement, CanvasGroup>(parentGroup).datum();
+        const datum = select<SVGGElement, CanvasGroup>(parentGroup).datum();
         groupResizeStateRef.current = {
           id: datum.id,
           handle: handle.key,
@@ -421,13 +425,20 @@ export const useForceGraph = ({
         if (!parentGroup) {
           return;
         }
-        const group = d3.select<SVGGElement, CanvasGroup>(parentGroup);
+        const group = select<SVGGElement, CanvasGroup>(parentGroup);
         const datum = group.datum();
         datum.x = next.x;
         datum.y = next.y;
         datum.width = next.width;
         datum.height = next.height;
         applyGroupLayout(group, datum);
+        registerGroupGeometry(datum);
+        updateGroupLinkPositions(
+          groupGeometryRef.current,
+          groupLinkSelectionRef.current,
+          groupLinkHitSelectionRef.current,
+          groupLinkLabelSelectionRef.current
+        );
       })
       .on('end', () => {
         const resizeState = groupResizeStateRef.current;
@@ -470,7 +481,7 @@ export const useForceGraph = ({
         (update) => update,
         (exit) => exit.remove()
       );
-    const typedGroupSelection = groupSelection as d3.Selection<
+    const typedGroupSelection = groupSelection as Selection<
       SVGGElement,
       CanvasGroup,
       SVGGElement,
@@ -504,9 +515,9 @@ export const useForceGraph = ({
         event.stopPropagation();
         invoke('onGroupContextMenu', event, datum);
       });
-    (typedGroupSelection as unknown as d3.Selection<SVGGElement, CanvasGroup, any, any>).call(
+    (typedGroupSelection as unknown as Selection<SVGGElement, CanvasGroup, any, any>).call(
       groupDragBehaviour as unknown as (
-        selection: d3.Selection<SVGGElement, CanvasGroup, any, any>,
+        selection: Selection<SVGGElement, CanvasGroup, any, any>,
         ...args: unknown[]
       ) => void
     );
@@ -514,16 +525,17 @@ export const useForceGraph = ({
       SVGRectElement,
       { key: GroupResizeHandle; cursor: string }
     >('g.canvas-group__handles rect.canvas-group__handle');
-    (resizeHandleSelection as unknown as d3.Selection<SVGRectElement, { key: GroupResizeHandle; cursor: string }, any, any>).call(
+    (resizeHandleSelection as unknown as Selection<SVGRectElement, { key: GroupResizeHandle; cursor: string }, any, any>).call(
       groupResizeBehaviour as unknown as (
-        selection: d3.Selection<SVGRectElement, { key: GroupResizeHandle; cursor: string }, any, any>,
+        selection: Selection<SVGRectElement, { key: GroupResizeHandle; cursor: string }, any, any>,
         ...args: unknown[]
       ) => void
     );
     groupGeometryRef.current = {};
     typedGroupSelection.each(function applyGroupStyles(this: SVGGElement, datum: CanvasGroup) {
-      const group = d3.select<SVGGElement, CanvasGroup>(this);
+      const group = select<SVGGElement, CanvasGroup>(this);
       applyGroupLayout(group, datum);
+      registerGroupGeometry(datum);
     });
     const groupLinkLayer = groupLinkLayerRef.current;
     const groupLinkHitLayer = groupLinkHitLayerRef.current;
@@ -592,25 +604,30 @@ export const useForceGraph = ({
         .attr('opacity', 0.35)
         .attr('fill', textSecondary)
         .text((datum: GroupLink) => datum.relation || '');
-      groupLinkSelectionRef.current = groupLinkSelection as d3.Selection<
+      groupLinkSelectionRef.current = groupLinkSelection as Selection<
         SVGLineElement,
         GroupLink,
         SVGGElement,
         unknown
       >;
-      groupLinkHitSelectionRef.current = groupLinkHitSelection as d3.Selection<
+      groupLinkHitSelectionRef.current = groupLinkHitSelection as Selection<
         SVGLineElement,
         GroupLink,
         SVGGElement,
         unknown
       >;
-      groupLinkLabelSelectionRef.current = groupLinkLabelSelection as d3.Selection<
+      groupLinkLabelSelectionRef.current = groupLinkLabelSelection as Selection<
         SVGTextElement,
         GroupLink,
         SVGGElement,
         unknown
       >;
-      updateGroupLinkPositions();
+      updateGroupLinkPositions(
+        groupGeometryRef.current,
+        groupLinkSelectionRef.current,
+        groupLinkHitSelectionRef.current,
+        groupLinkLabelSelectionRef.current
+      );
     } else {
       groupLinkSelectionRef.current = null;
       groupLinkHitSelectionRef.current = null;
@@ -618,19 +635,17 @@ export const useForceGraph = ({
     }
     groupSelectionRef.current = typedGroupSelection;
     if (seededPositions) {
-      const simulation = d3
-        .forceSimulation<SimulationNode>(simNodes)
+      const simulation = forceSimulation<SimulationNode>(simNodes)
         .force(
           'link',
-          d3
-            .forceLink<SimulationNode, SimulationLink>(simLinks)
+          forceLink<SimulationNode, SimulationLink>(simLinks)
             .id((node) => node.id)
             .distance(160)
             .strength(0.12)
         )
-        .force('charge', d3.forceManyBody().strength(-140))
-        .force('center', d3.forceCenter(0, 0))
-        .force('collision', d3.forceCollide<SimulationNode>().radius(44))
+        .force('charge', forceManyBody().strength(-140))
+        .force('center', forceCenter(0, 0))
+        .force('collision', forceCollide<SimulationNode>().radius(44))
         .alphaDecay(0.12)
         .stop();
       for (let tick = 0; tick < 200; tick += 1) {
@@ -737,7 +752,7 @@ export const useForceGraph = ({
       .text((datum) => datum.relation);
     const applyPositions = () => {
       const repositionLink = (
-        selection: d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>
+        selection: Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>
       ) => {
         selection.each(function reposition(datum) {
           const sourceX = resolveAxis(datum.source, 'x');
@@ -752,7 +767,7 @@ export const useForceGraph = ({
             NODE_BASE_RADIUS + LINK_SOURCE_PADDING + LINK_BASE_WIDTH / 2,
             NODE_BASE_RADIUS + LINK_TARGET_PADDING + LINK_BASE_WIDTH / 2
           );
-          d3.select<SVGLineElement, SimulationLink>(this)
+          select<SVGLineElement, SimulationLink>(this)
             .attr('x1', sx)
             .attr('y1', sy)
             .attr('x2', tx)
@@ -817,8 +832,7 @@ export const useForceGraph = ({
         event.stopPropagation();
         invoke('onNodeContextMenu', event, datum);
       });
-                    const dragBehaviour = d3
-      .drag<SVGGElement, SimulationNode>()
+    const dragBehaviour = drag<SVGGElement, SimulationNode>()
       .on('start', function (
         event: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>,
         datum: SimulationNode
@@ -832,7 +846,7 @@ export const useForceGraph = ({
           y: datum.y ?? 0,
         };
 
-        d3.select(this as SVGGElement).raise().style('cursor', 'grabbing');
+        select(this as SVGGElement).raise().style('cursor', 'grabbing');
       })
       .on('drag', function (event: D3DragEvent<SVGGElement, SimulationNode, SimulationNode>) {
         const dragState = nodeDragStateRef.current;
@@ -843,7 +857,7 @@ export const useForceGraph = ({
         dragState.x += event.dx;
         dragState.y += event.dy;
 
-        const node = d3.select<SVGGElement, SimulationNode>(this);
+        const node = select<SVGGElement, SimulationNode>(this);
         const datum = node.datum();
 
         datum.x = dragState.x;
@@ -862,7 +876,7 @@ export const useForceGraph = ({
       })
       .on('end', function () {
         nodeDragStateRef.current = null;
-        const node = d3.select<SVGGElement, SimulationNode>(this);
+        const node = select<SVGGElement, SimulationNode>(this);
         const datum = node.datum();
         node.style('cursor', 'grab');
         if (datum) {
@@ -899,15 +913,15 @@ export const useForceGraph = ({
         invoke('onContextMenuDismiss');
       });
     applyPositions();
-    nodeSelectionRef.current = nodesSelection as d3.Selection<SVGGElement, SimulationNode, SVGGElement, unknown>;
-    linkSelectionRef.current = linkSelection as d3.Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>;
-    linkHitSelectionRef.current = linkHitSelection as d3.Selection<
+    nodeSelectionRef.current = nodesSelection as Selection<SVGGElement, SimulationNode, SVGGElement, unknown>;
+    linkSelectionRef.current = linkSelection as Selection<SVGLineElement, SimulationLink, SVGGElement, unknown>;
+    linkHitSelectionRef.current = linkHitSelection as Selection<
       SVGLineElement,
       SimulationLink,
       SVGGElement,
       unknown
     >;
-    linkLabelSelectionRef.current = linkLabelSelection as d3.Selection<
+    linkLabelSelectionRef.current = linkLabelSelection as Selection<
       SVGTextElement,
       SimulationLink,
       SVGGElement,
@@ -1016,7 +1030,7 @@ export const useForceGraph = ({
     if (!svgElement || !zoomBehaviour) {
       return;
     }
-    const svg = d3.select(svgElement);
+    const svg = select(svgElement);
     svg.interrupt();
     svg.call(zoomBehaviour.scaleBy, scalar);
   };
@@ -1026,9 +1040,9 @@ export const useForceGraph = ({
     if (!svgElement || !zoomBehaviour) {
       return;
     }
-    const svg = d3.select(svgElement);
+    const svg = select(svgElement);
     svg.interrupt();
-    svg.call(zoomBehaviour.transform, d3.zoomIdentity);
+    svg.call(zoomBehaviour.transform, zoomIdentity);
   };
   return {
     nodeSelectionRef,
