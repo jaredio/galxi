@@ -288,65 +288,6 @@ export const useForceGraph = ({
       handlersRef: canvasHandlersRef,
       sceneRefs,
     });
-    svgSelectionRef.current = svg;
-    svg.attr('data-theme', 'galxi').style('touch-action', 'none');
-    const updateViewBox = () => {
-      const width = svgElement.clientWidth || window.innerWidth;
-      const height = svgElement.clientHeight || window.innerHeight;
-      viewDimensionsRef.current = { width, height };
-      svg.attr('viewBox', `${-width / 2} ${-height / 2} ${width} ${height}`);
-    };
-    updateViewBox();
-    const container = svg.append('g').attr('class', 'graph-root');
-    containerRef.current = container;
-    const groupLayer = container.append('g').attr('class', 'group-layer');
-    const groupLinkLayer = container
-      .append('g')
-      .attr('class', 'group-link-layer')
-      .style('pointer-events', 'none');
-    const groupLinkHitLayer = container.append('g').attr('class', 'group-link-hit-layer');
-    const groupLinkLabelLayer = container
-      .append('g')
-      .attr('class', 'group-link-label-layer')
-      .style('pointer-events', 'none');
-    const linkHitLayer = container.append('g').attr('class', 'link-hit-layer');
-    const linkLayer = container.append('g').attr('class', 'link-layer');
-    const linkLabelLayer = container.append('g').attr('class', 'link-label-layer');
-    const nodeLayer = container.append('g').attr('class', 'node-layer');
-    const draftLayer = container.append('g').attr('class', 'draft-layer').style('pointer-events', 'none');
-    groupLayerRef.current = groupLayer;
-    groupLinkLayerRef.current = groupLinkLayer;
-    groupLinkHitLayerRef.current = groupLinkHitLayer;
-    groupLinkLabelLayerRef.current = groupLinkLabelLayer;
-    linkHitLayerRef.current = linkHitLayer;
-    linkLayerRef.current = linkLayer;
-    linkLabelLayerRef.current = linkLabelLayer;
-    nodeLayerRef.current = nodeLayer;
-    draftLayerRef.current = draftLayer;
-    const draftLine = draftLayer
-      .append('line')
-      .attr('class', 'draft-link')
-      .attr('stroke', accent)
-      .attr('stroke-width', 1.8)
-      .attr('stroke-dasharray', '6 8')
-      .attr('stroke-dashoffset', 0)
-      .attr('marker-end', 'url(#arrowhead-accent)')
-      .attr('visibility', 'hidden');
-    draftLineRef.current = draftLine;
-    const defs = svg.append('defs');
-    const markerData = [
-      { id: 'arrowhead-base', color: edgeBase },
-      { id: 'arrowhead-accent', color: accent },
-    ];
-    const ARROW_HEAD_LENGTH = 10;
-    const ARROW_HEAD_RADIUS = 5;
-    const markers = defs
-      .selectAll<SVGMarkerElement, { id: string; color: string }>('marker')
-      .data(markerData)
-      .join('marker')
-      .attr('id', (datum) => datum.id)
-      .attr('viewBox', `-${ARROW_HEAD_LENGTH} ${-ARROW_HEAD_RADIUS} ${ARROW_HEAD_LENGTH} ${ARROW_HEAD_RADIUS * 2}`)
-      .attr('refX', 0)
       .attr('refY', 0)
       .attr('markerWidth', ARROW_HEAD_LENGTH)
       .attr('markerHeight', ARROW_HEAD_RADIUS * 2)
