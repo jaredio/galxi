@@ -274,65 +274,6 @@ export const useForceGraph = ({
     onGroupResize,
     onLayoutChange,
   ]);
-  };
-  const updateGroupLinkPositions = () => {
-    const geometry = groupGeometryRef.current;
-    const positionLineSelection = (
-      selection: d3.Selection<SVGLineElement, GroupLink, SVGGElement, unknown> | null
-    ) => {
-      if (!selection) {
-        return;
-      }
-      selection.each(function positionLink(datum) {
-        const source = geometry[datum.sourceGroupId];
-        const target = geometry[datum.targetGroupId];
-        const line = d3.select<SVGLineElement, GroupLink>(this);
-        if (!source || !target) {
-          line.attr('visibility', 'hidden');
-          return;
-        }
-        const { sx, sy, tx, ty } = resolveGroupLinkSegment(source, target);
-        line
-          .attr('visibility', 'visible')
-          .attr('x1', sx)
-          .attr('y1', sy)
-          .attr('x2', tx)
-          .attr('y2', ty);
-      });
-    };
-    const positionLabelSelection = (
-      selection: d3.Selection<SVGTextElement, GroupLink, SVGGElement, unknown> | null
-    ) => {
-      if (!selection) {
-        return;
-      }
-      selection.each(function positionLabel(datum) {
-        const source = geometry[datum.sourceGroupId];
-        const target = geometry[datum.targetGroupId];
-        const label = d3.select<SVGTextElement, GroupLink>(this);
-        if (!source || !target) {
-          label.attr('visibility', 'hidden');
-          return;
-        }
-        const { sx, sy, tx, ty } = resolveGroupLinkSegment(source, target);
-        label
-          .attr('visibility', datum.relation ? 'visible' : 'hidden')
-          .attr('x', (sx + tx) / 2)
-          .attr('y', (sy + ty) / 2 - 6);
-      });
-    };
-    positionLineSelection(groupLinkSelectionRef.current);
-    positionLineSelection(groupLinkHitSelectionRef.current);
-    positionLabelSelection(groupLinkLabelSelectionRef.current);
-  };
-  const applyGroupLayout = (
-    group: d3.Selection<SVGGElement, CanvasGroup, any, any>,
-    datum: CanvasGroup
-  ) => {
-    const iconSize = 16;
-    group
-      .attr('transform', `translate(${datum.x},${datum.y})`)
-      .classed('canvas-group--virtual-network', datum.type === 'virtualNetwork')
       .classed('canvas-group--subnet', datum.type === 'subnet')
       .classed('canvas-group--logical', datum.type === 'logicalGroup');
     group
