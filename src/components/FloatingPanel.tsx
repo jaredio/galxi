@@ -1,0 +1,57 @@
+import { useCallback, useEffect, useRef } from 'react';
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+
+import { CloseIcon } from './icons';
+
+type ResizeHandle =
+  | 'top'
+  | 'bottom'
+  | 'left'
+  | 'right'
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right';
+
+const resizeHandles: Array<{ key: ResizeHandle; className: string; cursor: string }> = [
+  { key: 'top', className: 'node-editor-resize node-editor-resize--top', cursor: 'ns-resize' },
+  { key: 'bottom', className: 'node-editor-resize node-editor-resize--bottom', cursor: 'ns-resize' },
+  { key: 'left', className: 'node-editor-resize node-editor-resize--left', cursor: 'ew-resize' },
+  { key: 'right', className: 'node-editor-resize node-editor-resize--right', cursor: 'ew-resize' },
+  { key: 'top-left', className: 'node-editor-resize node-editor-resize--top-left', cursor: 'nwse-resize' },
+  { key: 'top-right', className: 'node-editor-resize node-editor-resize--top-right', cursor: 'nesw-resize' },
+  {
+    key: 'bottom-left',
+    className: 'node-editor-resize node-editor-resize--bottom-left',
+    cursor: 'nesw-resize',
+  },
+  {
+    key: 'bottom-right',
+    className: 'node-editor-resize node-editor-resize--bottom-right',
+    cursor: 'nwse-resize',
+  },
+];
+
+export type FloatingPanelProps = {
+  className?: string;
+  role?: 'dialog' | 'region';
+  tabIndex?: number;
+  position: { x: number; y: number };
+  size: { width: number; height: number };
+  isExpanded?: boolean;
+  onMove: (position: { x: number; y: number }) => void;
+  onResize: (geometry: { x: number; y: number; width: number; height: number }) => void;
+  onToggleExpand: () => void;
+  onClose: () => void;
+  headerClassName?: string;
+  headerContent: ReactNode;
+  headerActions?: ReactNode;
+  children: ReactNode;
+  showResizeHandles?: boolean;
+};
+
+export const FloatingPanel = ({
+  className = '',
+  role = 'dialog',
+  tabIndex = -1,
+  position,
