@@ -55,3 +55,60 @@ export const FloatingPanel = ({
   role = 'dialog',
   tabIndex = -1,
   position,
+  size,
+  isExpanded = false,
+  onMove,
+  onResize,
+  onToggleExpand,
+  onClose,
+  headerClassName = 'node-editor-header',
+  headerContent,
+  headerActions,
+  children,
+  showResizeHandles = true,
+}: FloatingPanelProps) => {
+  const pointerCleanupRef = useRef<(() => void) | null>(null);
+
+  const cleanupPointer = useCallback(() => {
+    if (pointerCleanupRef.current) {
+      pointerCleanupRef.current();
+      pointerCleanupRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cleanupPointer, [cleanupPointer]);
+
+  const trackPointer = useCallback(
+    (
+      pointerId: number,
+      onPointerMove: (event: PointerEvent) => void,
+      onPointerUp?: () => void
+    ) => {
+      const handleMove = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) {
+          return;
+        }
+        onPointerMove(event);
+      };
+      const handleUp = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) {
+          return;
+        }
+        cleanupPointer();
+        onPointerUp?.();
+      };
+      window.addEventListener('pointermove', handleMove);
+      window.addEventListener('pointerup', handleUp);
+      pointerCleanupRef.current = () => {
+        window.removeEventListener('pointermove', handleMove);
+        window.removeEventListener('pointerup', handleUp);
+      };
+    },
+    [cleanupPointer]
+  );
+
+  const handleHeaderPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      if (event.button !== 0 || event.detail > 1) {
+        return;
+      }
