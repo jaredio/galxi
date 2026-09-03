@@ -59,12 +59,6 @@ export const ConnectionEditorPanel = ({
   onToggleExpand,
   isExpanded,
 }: ConnectionEditorPanelProps) => {
-        width: nextWidth,
-        height: nextHeight,
-      });
-    });
-  };
-
   const sourceIcon = useMemo(() => {
     if (!sourceEndpoint) {
       return null;
@@ -113,43 +107,32 @@ export const ConnectionEditorPanel = ({
     onSubmit();
   };
 
-  return (
-    <aside
-      className={`node-editor connection-editor${isExpanded ? ' is-expanded' : ''}`}
-      role="dialog"
-      aria-modal="false"
-      tabIndex={-1}
-      style={{
-        left: position.x,
-        top: position.y,
-        width: size.width,
-        height: size.height,
-      }}
-    >
-      <header
-        className="node-editor-header"
-        onPointerDown={handleHeaderPointerDown}
-        onDoubleClick={(event) => {
-          event.stopPropagation();
-          onToggleExpand();
-        }}
-      >
-        <div className="node-editor-title">
-          <span className="node-editor-icon">
-            <LinkIcon />
-          </span>
-          <div className="node-editor-title-text">
-            <h2>Connection</h2>
-            <span className="node-editor-eyebrow">
-              {sourceDisplayLabel} {'->'} {targetDisplayLabel}
-            </span>
-          </div>
-        </div>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Close connection editor">
-          <CloseIcon />
-        </button>
-      </header>
+  const headerContent = (
+    <div className="node-editor-title">
+      <span className="node-editor-icon">
+        <LinkIcon />
+      </span>
+      <div className="node-editor-title-text">
+        <h2>Connection</h2>
+        <span className="node-editor-eyebrow">
+          {sourceDisplayLabel} {'->'} {targetDisplayLabel}
+        </span>
+      </div>
+    </div>
+  );
 
+  return (
+    <FloatingPanel
+      className={`node-editor connection-editor${isExpanded ? ' is-expanded' : ''}`}
+      position={position}
+      size={size}
+      isExpanded={isExpanded}
+      onMove={onMove}
+      onResize={onResize}
+      onToggleExpand={onToggleExpand}
+      onClose={onClose}
+      headerContent={headerContent}
+    >
       <form className="node-editor-form" onSubmit={handleSubmit}>
         <div className="node-editor-body connection-editor-body">
           <div className="connection-editor-route">
@@ -226,15 +209,6 @@ export const ConnectionEditorPanel = ({
           </button>
         </footer>
       </form>
-
-      {resizeHandles.map((handle) => (
-        <span
-          key={handle.key}
-          className={handle.className}
-          style={{ cursor: handle.cursor }}
-          onPointerDown={(event) => handleResizePointerDown(event, handle.key)}
-        />
-      ))}
-    </aside>
+    </FloatingPanel>
   );
 };
