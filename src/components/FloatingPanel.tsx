@@ -169,3 +169,60 @@ export const FloatingPanel = ({
           nextY = base.y + deltaY;
         }
 
+        onResize({
+          x: nextX,
+          y: nextY,
+          width: nextWidth,
+          height: nextHeight,
+        });
+      });
+    },
+    [onResize, position.x, position.y, size.height, size.width, trackPointer]
+  );
+
+  const panelStyle = {
+    left: position.x,
+    top: position.y,
+    width: size.width,
+    height: size.height,
+  };
+
+  return (
+    <aside
+      className={`${className}${isExpanded ? ' is-expanded' : ''}`}
+      role={role}
+      aria-modal={role === 'dialog' ? 'false' : undefined}
+      tabIndex={tabIndex}
+      style={panelStyle}
+    >
+      <header
+        className={headerClassName}
+        onPointerDown={handleHeaderPointerDown}
+        onDoubleClick={(event) => {
+          event.stopPropagation();
+          onToggleExpand();
+        }}
+      >
+        {headerContent}
+        <div className="node-editor-header-actions">
+          {headerActions}
+          <button type="button" className="icon-button icon-button--plain" onClick={onClose} aria-label="Close">
+            <CloseIcon />
+          </button>
+        </div>
+      </header>
+
+      {children}
+
+      {showResizeHandles &&
+        resizeHandles.map((handle) => (
+          <span
+            key={handle.key}
+            className={handle.className}
+            style={{ cursor: handle.cursor }}
+            onPointerDown={(event) => handleResizePointerDown(event, handle.key)}
+          />
+        ))}
+    </aside>
+  );
+};
