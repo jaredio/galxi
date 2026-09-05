@@ -172,64 +172,6 @@ export const GroupEditorPanel = ({
     ]
   );
 
-      };
-
-      window.addEventListener('pointermove', handleMove);
-      window.addEventListener('pointerup', handleUp);
-      pointerCleanupRef.current = () => {
-        window.removeEventListener('pointermove', handleMove);
-        window.removeEventListener('pointerup', handleUp);
-      };
-    },
-    [stopTrackingPointer]
-  );
-
-  useEffect(() => stopTrackingPointer, [stopTrackingPointer]);
-
-  const handleHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || event.detail > 1) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    const { clientX, clientY, pointerId } = event;
-    const baseX = position.x;
-    const baseY = position.y;
-
-    trackPointer(pointerId, (moveEvent) => {
-      const deltaX = moveEvent.clientX - clientX;
-      const deltaY = moveEvent.clientY - clientY;
-      onMove({ x: baseX + deltaX, y: baseY + deltaY });
-    });
-  };
-
-  const handleResizePointerDown = (event: ReactPointerEvent<HTMLSpanElement>, handle: ResizeHandle) => {
-    if (event.button !== 0) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    const { clientX, clientY, pointerId } = event;
-
-    trackPointer(pointerId, (moveEvent) => {
-      const deltaX = moveEvent.clientX - clientX;
-      const deltaY = moveEvent.clientY - clientY;
-
-      const geometry = { ...position, width: size.width, height: size.height };
-
-      if (handle.includes('left')) {
-        const nextWidth = Math.max(320, size.width - deltaX);
-        geometry.x = position.x + (size.width - nextWidth);
-        geometry.width = nextWidth;
-      }
-      if (handle.includes('right')) {
-        geometry.width = Math.max(320, size.width + deltaX);
-      }
-      if (handle.includes('top')) {
-        const nextHeight = Math.max(220, size.height - deltaY);
-        geometry.y = position.y + (size.height - nextHeight);
-        geometry.height = nextHeight;
-      }
       if (handle.includes('bottom')) {
         geometry.height = Math.max(220, size.height + deltaY);
       }
