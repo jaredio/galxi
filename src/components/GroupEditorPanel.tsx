@@ -172,13 +172,6 @@ export const GroupEditorPanel = ({
     ]
   );
 
-      if (handle.includes('bottom')) {
-        geometry.height = Math.max(220, size.height + deltaY);
-      }
-
-      onResize(geometry);
-    });
-  };
 
   const groupIcon = useMemo(() => getGroupIcon(values.type), [values.type]);
   const saveButtonLabel = mode === 'create' ? 'Create Group' : 'Save Changes';
@@ -188,40 +181,33 @@ export const GroupEditorPanel = ({
     onSubmit(event);
   };
 
-  const panelClassName = `node-editor group-editor${isExpanded ? ' is-expanded' : ''}`;
-  const panelStyle = {
-    left: position.x,
-    top: position.y,
-    width: size.width,
-    height: size.height,
-  };
+  const panelClassName = 'node-editor group-editor';
   const headerTitle = mode === 'create' ? 'New Group' : values.title || 'Edit Group';
   const headerSubtitle = groupTypeLabelMap[values.type] ?? 'Group';
+  const headerContent = (
+    <div className="node-editor-title">
+      <span className="node-editor-icon">
+        {groupIcon ? <img src={groupIcon} alt="" /> : <NetworkIcon />}
+      </span>
+      <div className="node-editor-title-text">
+        <h2>{headerTitle}</h2>
+        <span className="node-editor-eyebrow">{headerSubtitle}</span>
+      </div>
+    </div>
+  );
 
   return (
-    <aside className={panelClassName} role="dialog" aria-modal="false" tabIndex={-1} style={panelStyle}>
-      <header
-        className="node-editor-header"
-        onPointerDown={handleHeaderPointerDown}
-        onDoubleClick={(event) => {
-          event.stopPropagation();
-          onToggleExpand();
-        }}
-      >
-        <div className="node-editor-title">
-          <span className="node-editor-icon">
-            {groupIcon ? <img src={groupIcon} alt="" /> : <NetworkIcon />}
-          </span>
-          <div className="node-editor-title-text">
-            <h2>{headerTitle}</h2>
-            <span className="node-editor-eyebrow">{headerSubtitle}</span>
-          </div>
-        </div>
-        <button type="button" className="icon-button icon-button--plain" onClick={onClose} aria-label="Close">
-          <CloseIcon />
-        </button>
-      </header>
-
+    <FloatingPanel
+      className={`${panelClassName}${isExpanded ? ' is-expanded' : ''}`}
+      position={position}
+      size={size}
+      isExpanded={isExpanded}
+      onMove={onMove}
+      onResize={onResize}
+      onToggleExpand={onToggleExpand}
+      onClose={onClose}
+      headerContent={headerContent}
+    >
       <form className="node-editor-form" onSubmit={handleSubmit}>
         <div className="node-editor-body group-editor-body">
           {isCreateFlow ? (
@@ -286,15 +272,6 @@ export const GroupEditorPanel = ({
           )}
         </footer>
       </form>
-
-      {resizeHandles.map((handle) => (
-        <span
-          key={handle.key}
-          className={handle.className}
-          style={{ cursor: handle.cursor }}
-          onPointerDown={(event) => handleResizePointerDown(event, handle.key)}
-        />
-      ))}
-    </aside>
+    </FloatingPanel>
   );
 };
