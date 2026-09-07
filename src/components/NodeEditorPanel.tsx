@@ -101,13 +101,6 @@ export const NodeEditorPanel = ({
     setTypeCategory(nextCategory);
   }, [values.type, resolveCategory]);
 
-        window.removeEventListener('pointerup', handleUp);
-      };
-    },
-    [stopTrackingPointer]
-  );
-
-  useEffect(() => stopTrackingPointer, [stopTrackingPointer]);
   useEffect(() => {
     setActiveTab('info');
   }, [mode, nodeType]);
@@ -219,61 +212,6 @@ export const NodeEditorPanel = ({
     ]
   );
 
-  const handleHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || event.detail > 1) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    const { clientX, clientY, pointerId } = event;
-    const baseX = position.x;
-    const baseY = position.y;
-    trackPointer(
-      pointerId,
-      (moveEvent) => {
-        const deltaX = moveEvent.clientX - clientX;
-        const deltaY = moveEvent.clientY - clientY;
-        onMove({
-          x: baseX + deltaX,
-          y: baseY + deltaY,
-        });
-      },
-      undefined
-    );
-  };
-
-  const handleResizePointerDown = (event: ReactPointerEvent<HTMLSpanElement>, handle: ResizeHandle) => {
-    if (event.button !== 0) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    const { clientX, clientY, pointerId } = event;
-    const base = { x: position.x, y: position.y, width: size.width, height: size.height };
-    const hasLeft = handle.includes('left');
-    const hasRight = handle.includes('right');
-    const hasTop = handle.includes('top');
-    const hasBottom = handle.includes('bottom');
-    trackPointer(pointerId, (moveEvent) => {
-      const deltaX = moveEvent.clientX - clientX;
-      const deltaY = moveEvent.clientY - clientY;
-      let nextX = base.x;
-      let nextY = base.y;
-      let nextWidth = base.width;
-      let nextHeight = base.height;
-
-      if (hasRight) {
-        nextWidth = base.width + deltaX;
-      }
-      if (hasLeft) {
-        nextWidth = base.width - deltaX;
-        nextX = base.x + deltaX;
-      }
-      if (hasBottom) {
-        nextHeight = base.height + deltaY;
-      }
-      if (hasTop) {
-        nextHeight = base.height - deltaY;
         nextY = base.y + deltaY;
       }
 
