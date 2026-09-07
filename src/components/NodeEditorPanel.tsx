@@ -212,18 +212,6 @@ export const NodeEditorPanel = ({
     ]
   );
 
-        nextY = base.y + deltaY;
-      }
-
-      onResize({
-        x: nextX,
-        y: nextY,
-        width: nextWidth,
-        height: nextHeight,
-      });
-    });
-  };
-
   const incomingConnections = useMemo(
     () => connections.filter((connection) => connection.direction === 'incoming'),
     [connections]
@@ -236,40 +224,33 @@ export const NodeEditorPanel = ({
   const nodeTypeLabel = useMemo(() => nodeTypeLabelMap[nodeType] ?? nodeType, [nodeType]);
   const totalConnections = connections.length;
   const connectionsTabDisabled = mode === 'create';
-  const panelClassName = `node-editor${mode === 'create' ? ' is-create' : ''}${isExpanded ? ' is-expanded' : ''}`;
-  const panelStyle = {
-    left: position.x,
-    top: position.y,
-    width: size.width,
-    height: size.height,
-  };
+  const panelClassName = `node-editor${mode === 'create' ? ' is-create' : ''}`;
   const headerTitle = mode === 'create' ? 'New Node' : values.label || 'Edit Node';
   const headerSubtitle = mode === 'create' ? 'Create node' : nodeTypeLabel;
+  const headerContent = (
+    <div className="node-editor-title">
+      <span className="node-editor-icon">
+        <img src={nodeIcon} alt="" />
+      </span>
+      <div className="node-editor-title-text">
+        <h2>{headerTitle}</h2>
+        <span className="node-editor-eyebrow">{headerSubtitle}</span>
+      </div>
+    </div>
+  );
 
   return (
-    <aside className={panelClassName} role="dialog" aria-modal="false" tabIndex={-1} style={panelStyle}>
-      <header
-        className="node-editor-header"
-        onPointerDown={handleHeaderPointerDown}
-        onDoubleClick={(event) => {
-          event.stopPropagation();
-          onToggleExpand();
-        }}
-      >
-        <div className="node-editor-title">
-          <span className="node-editor-icon">
-            <img src={nodeIcon} alt="" />
-          </span>
-          <div className="node-editor-title-text">
-            <h2>{headerTitle}</h2>
-            <span className="node-editor-eyebrow">{headerSubtitle}</span>
-          </div>
-        </div>
-        <button type="button" className="icon-button icon-button--plain" onClick={onClose} aria-label="Close">
-          <CloseIcon />
-        </button>
-      </header>
-
+    <FloatingPanel
+      className={`${panelClassName}${isExpanded ? ' is-expanded' : ''}`}
+      position={position}
+      size={size}
+      isExpanded={isExpanded}
+      onMove={onMove}
+      onResize={onResize}
+      onToggleExpand={onToggleExpand}
+      onClose={onClose}
+      headerContent={headerContent}
+    >
       <form className="node-editor-form" onSubmit={onSubmit}>
         {!isCreateFlow && (
           <div className="node-editor-tabs" role="tablist">
@@ -436,15 +417,6 @@ export const NodeEditorPanel = ({
           )}
         </footer>
       </form>
-
-      {resizeHandles.map((handle) => (
-        <span
-          key={handle.key}
-          className={handle.className}
-          style={{ cursor: handle.cursor }}
-          onPointerDown={(event) => handleResizePointerDown(event, handle.key)}
-        />
-      ))}
-    </aside>
+    </FloatingPanel>
   );
 };
