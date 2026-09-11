@@ -60,3 +60,66 @@ adminUsername
 computeGeneration (Gen1 / Gen2)
 
 availabilitySetId OR availabilityZone
+
+identityType (SystemAssigned / UserAssigned)
+
+status (powerState)
+
+bootDiagnosticsEnabled
+
+VM Scale Set
+
+ARM type: Microsoft.Compute/virtualMachineScaleSets
+
+Profile Fields
+
+sku (Standard_D2s_v3, etc)
+
+capacity (instance count)
+
+upgradePolicy (Manual / Automatic)
+
+orchestrationMode (Uniform / Flexible)
+
+vnet / subnet
+
+loadBalancerBackendPoolIds
+
+healthProbeId
+
+zones
+
+App Service
+
+ARM type: Microsoft.Web/sites
+
+Profile Fields
+
+kind (app, api, container)
+
+appServicePlanId
+
+runtimeStack
+
+defaultHostname
+
+httpsOnly
+
+dailyUsageQuota
+
+siteConfig:
+
+linuxFxVersion / windowsFxVersion
+
+alwaysOn
+
+ftpsState
+
+appSettings (key/value pairs)
+
+Function App
+
+ARM type: Microsoft.Web/sites (kind=functionapp)
+
+Profile Fields
+
