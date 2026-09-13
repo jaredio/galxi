@@ -123,3 +123,65 @@ ARM type: Microsoft.Web/sites (kind=functionapp)
 
 Profile Fields
 
+runtimeStack
+
+functionVersion
+
+appServicePlanId
+
+storageAccountId
+
+defaultHostname
+
+alwaysOn
+
+Container Instance (ACI)
+
+ARM type: Microsoft.ContainerInstance/containerGroups
+
+Profile Fields
+
+osType
+
+cpuCores
+
+memoryGB
+
+ipAddressType
+
+fqdn
+
+restartPolicy
+
+imageName
+
+Batch Account
+
+ARM type: Microsoft.Batch/batchAccounts
+
+Profile Fields
+
+poolCount
+
+activeJobs
+
+autoScaleEnabled
+
+privateLinkEnabled
+
+Kubernetes Cluster (AKS)
+
+ARM type: Microsoft.ContainerService/managedClusters
+
+Profile Fields
+
+kubernetesVersion
+
+nodePools:
+
+name, nodeCount, vmSize, mode
+
+networkPlugin (kubenet / azure)
+
+networkPolicy
+
