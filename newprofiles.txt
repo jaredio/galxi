@@ -373,3 +373,66 @@ Profile Fields
 
 tenantId
 
+sku
+
+softDeleteEnabled
+
+publicNetworkAccess
+
+Web Application Firewall (WAF)
+
+(Part of App Gateway or Front Door)
+
+Profile Fields
+
+mode (Detection / Prevention)
+
+ruleSetVersion
+
+customRules
+
+4. STORAGE RESOURCES
+Storage Account
+
+ARM type: Microsoft.Storage/storageAccounts
+
+Profile Fields
+
+sku
+
+kind (StorageV2 etc)
+
+accessTier (Hot/Cool)
+
+supportsHttpsTrafficOnly
+
+Azure Files
+
+ARM type: Microsoft.Storage/storageAccounts/fileServices/shares
+
+Profile Fields
+
+shareQuotaGB
+
+protocolsEnabled
+
+Data Lake Storage (Gen2)
+
+ARM type: Microsoft.Storage/storageAccounts
+
+Profile Fields
+
+hierarchicalNamespace (true/false)
+
+filesystemCount
+
+Managed Disk
+
+ARM type: Microsoft.Compute/disks
+
+Profile Fields
+
+diskSizeGB
+
+sku
+
