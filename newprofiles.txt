@@ -436,3 +436,65 @@ diskSizeGB
 
 sku
 
+encryptionType
+
+5. DATABASE RESOURCES
+Azure SQL Database
+
+ARM type: Microsoft.Sql/servers/databases
+
+Profile Fields
+
+serverName
+
+tier (Basic/Standard/Premium/DTU/vCore etc)
+
+computeSize
+
+maxSizeGB
+
+collation
+
+status
+
+SQL Managed Instance
+
+ARM type: Microsoft.Sql/managedInstances
+
+Profile Fields
+
+vCores
+
+storageGB
+
+licenseType
+
+subnetId
+
+MySQL, PostgreSQL, MariaDB (Flexible Server)
+
+ARM type: Microsoft.DBforMySQL/flexibleServers etc.
+
+Profile Fields
+
+version
+
+vCores
+
+storageGB
+
+highAvailability
+
+backupRetentionDays
+
+Cosmos DB
+
+ARM type: Microsoft.DocumentDB/databaseAccounts
+
+Profile Fields
+
+apiKind (SQL / Gremlin / Mongo / Cassandra / Table)
+
+consistencyLevel
+
+automaticFailover
