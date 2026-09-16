@@ -355,62 +355,6 @@
   flex: 1;
 }
 
-}
-
-.galxi-sidebar__section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.galxi-sidebar__section-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0.2rem 0.4rem 0.45rem;
-  min-height: 1.25rem;
-  width: 100%;
-  box-sizing: border-box;
-  position: relative;
-}
-
-.galxi-sidebar__section-heading .galxi-sidebar__section-title {
-  margin: 0;
-}
-
-.galxi-sidebar__section-logo {
-  width: 22px;
-  height: 22px;
-  display: block;
-  flex-shrink: 0;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  position: absolute;
-  left: 0.4rem;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.galxi-sidebar:hover .galxi-sidebar__section-logo,
-.galxi-sidebar:focus-within .galxi-sidebar__section-logo {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
-.galxi-sidebar__section + .galxi-sidebar__section {
-  margin-top: 1.25rem;
-}
-
-.galxi-sidebar__section-heading--logo {
-  padding-left: 2.2rem;
-}
-
-.galxi-sidebar__section-title {
-  color: #6c7482;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin: 0.2rem 0.4rem 0.45rem;
   font-weight: 600;
   opacity: 0;
   transition: opacity 0.25s ease;
