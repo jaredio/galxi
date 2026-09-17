@@ -355,34 +355,6 @@
   flex: 1;
 }
 
-  transition: color 0.18s ease, transform 0.18s ease;
-}
-
-.galxi-sidebar__command:hover .galxi-sidebar__icon,
-.galxi-sidebar__command:focus-visible .galxi-sidebar__icon {
-  color: var(--accent);
-  transform: scale(1.05);
-}
-
-.galxi-sidebar__label {
-  opacity: 0;
-  white-space: nowrap;
-  max-width: 0;
-  overflow: hidden;
-  transition: opacity 0.25s ease, max-width 0.25s ease;
-}
-
-.galxi-sidebar:hover .galxi-sidebar__label,
-.galxi-sidebar:focus-within .galxi-sidebar__label {
-  opacity: 1;
-  max-width: 150px;
-}
-
-.galxi-sidebar:hover .galxi-sidebar__section-title,
-.galxi-sidebar:focus-within .galxi-sidebar__section-title {
-  opacity: 1;
-  max-width: 200px;
-}
 
 
 .utility-toast {
@@ -1851,22 +1823,6 @@ button {
     height: calc(100vh - 6.5rem);
   }
 
-  .zoom-controls {
-    left: 1rem;
-    bottom: 1rem;
-  }
-
-  .galxi-sidebar {
-    left: 12px;
-    top: 84px;
-    bottom: 156px;
-  }
-
-  .galxi-sidebar:hover,
-  .galxi-sidebar:focus-within {
-    width: 200px;
-  }
-
   .utility-toast {
     left: 24px;
     bottom: 24px;
@@ -2813,16 +2769,3 @@ button {
 
 
 
-.galxi-sidebar:not(:hover):not(:focus-within) .galxi-sidebar__section-heading,
-.galxi-sidebar:not(:hover):not(:focus-within) .galxi-sidebar__command {
-  justify-content: center;
-}
-
-.galxi-sidebar:not(:hover):not(:focus-within) .galxi-sidebar__label,
-.galxi-sidebar:not(:hover):not(:focus-within) .galxi-sidebar__section-title {
-  max-width: 0;
-}
-
-.galxi-sidebar:not(:hover):not(:focus-within) .galxi-sidebar__icon {
-  transform: none;
-}
