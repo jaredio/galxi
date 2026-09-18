@@ -54,3 +54,59 @@
   text-transform: uppercase;
   margin: 0.2rem 0.4rem 0.45rem;
   font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sectionLogo {
+  width: 22px;
+  height: 22px;
+  display: block;
+  flex-shrink: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  position: absolute;
+  left: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.sidebar:hover .sectionLogo,
+.sidebar:focus-within .sectionLogo {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.section + .section {
+  margin-top: 1.25rem;
+}
+
+.sidebar:hover .sectionTitle,
+.sidebar:focus-within .sectionTitle {
+  opacity: 1;
+  max-width: 200px;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--textSecondary);
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  cursor: pointer;
+  justify-content: flex-start;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease,
+    padding-left 0.2s ease;
+}
+
+.sidebar:not(:hover):not(:focus-within) .command {
+  justify-content: center;
+  padding-left: 0.65rem;
+  padding-right: 0.65rem;
+  gap: 0;
+}
