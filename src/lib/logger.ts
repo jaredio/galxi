@@ -8,8 +8,41 @@ type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
 type LogContext = Record<string, unknown>;
 
+type LogPayload = {
+  level: LogLevel;
+  message: string;
+  timestamp: string;
+  context?: LogContext;
+  error?: {
+    name: string;
+    message: string;
+    stack?: string;
+  };
+};
+
+type LogTransport = (payload: LogPayload) => void | Promise<void>;
+
 const isDevelopment = import.meta.env.DEV;
 
+const createBeaconTransport = (endpoint: string): LogTransport => {
+  return (payload) => {
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      navigator.sendBeacon(endpoint, blob);
+      return;
+    }
+    if (typeof fetch === 'function') {
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {
+        /* swallow transport errors */
+      });
+    }
+  };
+};
 class Logger {
   private log(level: LogLevel, message: string, context?: LogContext, error?: Error): void {
     const timestamp = new Date().toISOString();
