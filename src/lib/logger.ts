@@ -43,10 +43,31 @@ const createBeaconTransport = (endpoint: string): LogTransport => {
     }
   };
 };
+
 class Logger {
+  private transport: LogTransport | null = null;
+
+  setTransport(transport: LogTransport | null): void {
+    this.transport = transport;
+  }
+
   private log(level: LogLevel, message: string, context?: LogContext, error?: Error): void {
     const timestamp = new Date().toISOString();
     const logPrefix = `[${timestamp}] [${level.toUpperCase()}]`;
+
+    const payload: LogPayload = {
+      level,
+      message,
+      timestamp,
+      context,
+      error: error
+        ? {
+            name: error.name,
+            message: error.message,
+            stack: error.stack,
+          }
+        : undefined,
+    };
 
     // In development, log everything to console
     if (isDevelopment) {
@@ -64,13 +85,16 @@ class Logger {
           console.debug(`${logPrefix} ${message}`, context || '');
           break;
       }
+    } else if (level === 'error' || level === 'warn') {
+      console.error(`${logPrefix} ${message}`, error || '', context || '');
     }
 
-    // In production, only log errors and warnings
-    if (!isDevelopment && (level === 'error' || level === 'warn')) {
-      // TODO: Send to error tracking service (e.g., Sentry)
-      // Example: Sentry.captureException(error, { extra: context });
-      console.error(`${logPrefix} ${message}`, error || '', context || '');
+    if (this.transport && (level === 'error' || level === 'warn')) {
+      try {
+        this.transport(payload);
+      } catch {
+        // avoid cascading failures in the logger
+      }
     }
   }
 
@@ -92,3 +116,8 @@ class Logger {
 }
 
 export const logger = new Logger();
+
+const logEndpoint = import.meta.env.VITE_LOG_ENDPOINT;
+if (logEndpoint) {
+  logger.setTransport(createBeaconTransport(logEndpoint));
+}
