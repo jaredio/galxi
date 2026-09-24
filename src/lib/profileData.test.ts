@@ -45,3 +45,51 @@ describe('profileData builders', () => {
       group: 'group-2',
     };
     const links: NetworkLink[] = [
+      { source: targetNode.id, target: peerNode.id, relation: 'routes to' },
+    ];
+
+    const content = buildNodeProfileContent(targetNode, {
+      nodes: [targetNode, peerNode],
+      groups: [makeGroup({ id: 'group-1' }), subnet],
+      links,
+      groupLinks: [],
+    });
+
+    expect(content.title).toBe('App Gateway');
+    expect(content.status?.label).toBe('Running');
+
+    const placementSection = content.connections?.find((section) => section.id === 'placement');
+    expect(placementSection).toBeTruthy();
+    expect(placementSection?.items.map((item) => item.label)).toEqual([
+      'Prod VNet',
+      'App Subnet',
+    ]);
+
+    const nodeConnections = content.connections?.find(
+      (section) => section.id === 'connections'
+    );
+    expect(nodeConnections).toBeTruthy();
+    expect(nodeConnections?.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          label: 'Backend VM',
+          subtitle: 'routes to',
+          badge: 'Outgoing',
+        }),
+      ])
+    );
+  });
+
+  it('buildGroupProfileContent surfaces child resources and group links', () => {
+    const parentGroup = makeGroup({});
+    const childGroup = makeGroup({
+      id: 'group-2',
+      type: 'logicalGroup',
+      title: 'Security Zone',
+      parentGroupId: parentGroup.id,
+    });
+    const memberNode: NetworkNode = {
+      id: 'node-3',
+      label: 'Firewall',
+      type: 'firewall',
+      group: parentGroup.id,
