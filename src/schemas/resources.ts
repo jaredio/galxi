@@ -26,25 +26,71 @@ const makeSections = (sections: ResourceSectionSchema[]): ResourceSectionSchema[
     fields: section.fields.map((field) => ({ editable: true, ...field })),
   }));
 
-const vmSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [{ id: 'overview.location', label: 'Region' }],
-  sections: makeSections([
+type SectionDefinition = {
+  id: string;
+  title: string;
+  fields: Array<{ id: string; label: string; defaultValue?: string }>;
+};
+
+type SchemaDefinition = {
+  sections: SectionDefinition[];
+  statusField?: string;
+  metaFields?: Array<{ id: string; label: string }>;
+};
+
+const baseMetadataSection: SectionDefinition = {
+  id: 'arm',
+  title: 'Azure Resource Metadata',
+  fields: [
+    { id: 'name', label: 'Resource Name' },
+    { id: 'resourceType', label: 'Resource Type' },
+    { id: 'subscriptionId', label: 'Subscription ID' },
+    { id: 'resourceGroup', label: 'Resource Group' },
+    { id: 'location', label: 'Location' },
+    { id: 'tags', label: 'Tags' },
+    { id: 'id', label: 'Resource ID' },
+    { id: 'provisioningState', label: 'Provisioning State', defaultValue: 'Succeeded' },
+    { id: 'notes', label: 'Notes' },
+  ],
+};
+
+const hydrateSections = (definitions: SectionDefinition[]): ResourceSectionSchema[] =>
+  definitions.map((section) => ({
+    id: section.id,
+    title: section.title,
+    fields: section.fields.map((field) => ({
+      id: field.id,
+      label: field.label,
+      defaultValue: field.defaultValue ?? '',
+    })),
+  }));
+
+const buildResourceSchema = (definition: SchemaDefinition): ResourceSchema => ({
+  statusField: definition.statusField,
+  metaFields: definition.metaFields,
+  sections: makeSections(hydrateSections([baseMetadataSection, ...definition.sections])),
+});
+
+const vmSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'compute.powerState',
+  metaFields: [
+    { id: 'compute.vmSize', label: 'VM Size' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
     {
-      id: 'overview',
-      title: 'Overview',
+      id: 'compute',
+      title: 'Compute Configuration',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'size', label: 'Size', defaultValue: '' },
-        { id: 'os', label: 'Operating System', defaultValue: '' },
-        { id: 'location', label: 'Location', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'network',
-      title: 'Network',
-      fields: [
-        { id: 'subnet', label: 'Subnet', defaultValue: '' },
+        { id: 'vmSize', label: 'VM Size' },
+        { id: 'osType', label: 'OS Type' },
+        { id: 'computeGeneration', label: 'Compute Generation' },
+        { id: 'availabilitySetId', label: 'Availability Set ID' },
+        { id: 'availabilityZone', label: 'Availability Zone' },
+        { id: 'adminUsername', label: 'Admin Username' },
+        { id: 'identityType', label: 'Identity Type' },
+        { id: 'powerState', label: 'Power State', defaultValue: 'Unknown' },
+        { id: 'bootDiagnosticsEnabled', label: 'Boot Diagnostics Enabled' },
         { id: 'virtualNetwork', label: 'Virtual Network', defaultValue: '' },
         { id: 'privateIp', label: 'Private IP', defaultValue: '' },
         { id: 'publicIp', label: 'Public IP', defaultValue: '' },
