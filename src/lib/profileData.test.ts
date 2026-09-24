@@ -93,3 +93,51 @@ describe('profileData builders', () => {
       label: 'Firewall',
       type: 'firewall',
       group: parentGroup.id,
+    };
+    const peerGroup: CanvasGroup = makeGroup({
+      id: 'group-3',
+      title: 'Shared Services',
+    });
+    const groupLinks: GroupLink[] = [
+      {
+        sourceGroupId: parentGroup.id,
+        targetGroupId: peerGroup.id,
+        relation: 'peered with',
+      },
+    ];
+
+    const content = buildGroupProfileContent(parentGroup, {
+      nodes: [memberNode],
+      groups: [parentGroup, childGroup, peerGroup],
+      links: [],
+      groupLinks,
+    });
+
+    expect(content.title).toBe('Prod VNet');
+
+    const childGroups = content.connections?.find((section) => section.id === 'child-groups');
+    expect(childGroups?.items).toEqual(
+      expect.arrayContaining([expect.objectContaining({ label: 'Security Zone' })])
+    );
+
+    const memberResources = content.connections?.find(
+      (section) => section.id === 'member-nodes'
+    );
+    expect(memberResources?.items).toEqual(
+      expect.arrayContaining([expect.objectContaining({ label: 'Firewall' })])
+    );
+
+    const groupConnections = content.connections?.find(
+      (section) => section.id === 'group-connections'
+    );
+    expect(groupConnections?.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          label: 'Shared Services',
+          subtitle: 'peered with',
+          badge: 'Outgoing',
+        }),
+      ])
+    );
+  });
+});
