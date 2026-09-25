@@ -207,13 +207,74 @@ const dataLakeSchema: ResourceSchema = buildResourceSchema({
         { id: 'filesystemCount', label: 'Filesystem Count' },
       ],
     },
+  ],
+});
+
+const storageQueueSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'queue.queueName', label: 'Queue Name' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
     {
-      id: 'capacity',
-      title: 'Capacity',
+      id: 'queue',
+      title: 'Storage Queue',
       fields: [
-        { id: 'usedSpace', label: 'Used Space', defaultValue: '' },
-        { id: 'totalObjects', label: 'Total Objects', defaultValue: '' },
-        { id: 'throughput', label: 'Throughput', defaultValue: '' },
+        { id: 'queueName', label: 'Queue Name' },
+        { id: 'accountName', label: 'Storage Account' },
+        { id: 'messageCount', label: 'Approx Messages' },
+        { id: 'maxDeliveryCount', label: 'Max Delivery Count' },
+      ],
+    },
+    {
+      id: 'throughput',
+      title: 'Throughput & Security',
+      fields: [
+        { id: 'ingressRate', label: 'Ingress Rate (msg/s)' },
+        { id: 'egressRate', label: 'Egress Rate (msg/s)' },
+        { id: 'authorization', label: 'Authorization Mode' },
+        { id: 'encryption', label: 'Encryption' },
+      ],
+    },
+  ],
+});
+
+const azureSqlDatabaseSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'database.status',
+  metaFields: [
+    { id: 'database.serverName', label: 'SQL Server' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'database',
+      title: 'Azure SQL Database',
+      fields: [
+        { id: 'serverName', label: 'Logical Server Name' },
+        { id: 'tier', label: 'Tier (DTU/vCore)' },
+        { id: 'computeSize', label: 'Compute Size' },
+        { id: 'maxSizeGb', label: 'Max Size (GB)' },
+        { id: 'collation', label: 'Collation' },
+        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+      ],
+    },
+  ],
+});
+
+const managedSqlInstanceSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'managedInstance.vCores', label: 'vCores' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'managedInstance',
+      title: 'SQL Managed Instance',
+      fields: [
+        { id: 'vCores', label: 'vCores' },
+        { id: 'storageGb', label: 'Storage (GB)' },
       ],
     },
     {
