@@ -91,31 +91,33 @@ const vmSchema: ResourceSchema = buildResourceSchema({
         { id: 'identityType', label: 'Identity Type' },
         { id: 'powerState', label: 'Power State', defaultValue: 'Unknown' },
         { id: 'bootDiagnosticsEnabled', label: 'Boot Diagnostics Enabled' },
-        { id: 'virtualNetwork', label: 'Virtual Network', defaultValue: '' },
-        { id: 'privateIp', label: 'Private IP', defaultValue: '' },
-        { id: 'publicIp', label: 'Public IP', defaultValue: '' },
       ],
     },
     {
       id: 'storage',
-      title: 'Storage',
+      title: 'OS & Data Disks',
       fields: [
-        { id: 'osDisk', label: 'OS Disk', defaultValue: '' },
-        { id: 'dataDisks', label: 'Data Disks', defaultValue: '' },
-        { id: 'storageType', label: 'Storage Type', defaultValue: '' },
+        { id: 'osDiskStorageType', label: 'OS Disk Storage Type' },
+        { id: 'osDiskSizeGb', label: 'OS Disk Size (GB)' },
+        { id: 'dataDiskCount', label: 'Data Disk Count' },
+        { id: 'dataDiskSizeGb', label: 'Data Disk Size (GB)' },
+        { id: 'dataDiskStorageType', label: 'Data Disk Storage Type' },
       ],
     },
     {
-      id: 'performance',
-      title: 'Performance',
+      id: 'networking',
+      title: 'Networking',
       fields: [
-        { id: 'cpu', label: 'CPU', defaultValue: '' },
-        { id: 'memory', label: 'Memory', defaultValue: '' },
-        { id: 'network', label: 'Network', defaultValue: '' },
+        { id: 'nicIds', label: 'NIC IDs' },
+        { id: 'primaryNicId', label: 'Primary NIC ID' },
+        { id: 'privateIpAddress', label: 'Private IP Address' },
+        { id: 'publicIpAddress', label: 'Public IP Address' },
+        { id: 'virtualNetwork', label: 'Virtual Network' },
+        { id: 'subnet', label: 'Subnet' },
       ],
     },
-  ]),
-};
+  ],
+});
 
 const firewallSchema: ResourceSchema = {
   statusField: 'overview.status',
@@ -152,21 +154,57 @@ const firewallSchema: ResourceSchema = {
   ]),
 };
 
-const storageSchema: ResourceSchema = {
-  statusField: 'overview.status',
+const storageSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
   metaFields: [
-    { id: 'overview.location', label: 'Region' },
-    { id: 'overview.sku', label: 'SKU' },
+    { id: 'storageAccount.sku', label: 'SKU' },
+    { id: 'arm.location', label: 'Region' },
   ],
-  sections: makeSections([
+  sections: [
     {
-      id: 'overview',
-      title: 'Overview',
+      id: 'storageAccount',
+      title: 'Storage Account Configuration',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'sku', label: 'SKU', defaultValue: '' },
-        { id: 'tier', label: 'Access Tier', defaultValue: '' },
-        { id: 'location', label: 'Location', defaultValue: '' },
+        { id: 'sku', label: 'SKU' },
+        { id: 'kind', label: 'Kind (StorageV2, BlobStorage, etc.)' },
+        { id: 'accessTier', label: 'Access Tier (Hot/Cool)' },
+        { id: 'supportsHttpsTrafficOnly', label: 'HTTPS Traffic Only Enabled' },
+      ],
+    },
+  ],
+});
+
+const azureFilesSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'fileShare.shareQuotaGb', label: 'Quota (GB)' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'fileShare',
+      title: 'Azure Files Share',
+      fields: [
+        { id: 'shareQuotaGb', label: 'Share Quota (GB)' },
+        { id: 'protocolsEnabled', label: 'Protocols Enabled (SMB/NFS)' },
+      ],
+    },
+  ],
+});
+
+const dataLakeSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'dataLake.accountTier', label: 'Account Tier' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'dataLake',
+      title: 'Data Lake Storage Gen2',
+      fields: [
+        { id: 'hierarchicalNamespace', label: 'Hierarchical Namespace Enabled' },
+        { id: 'filesystemCount', label: 'Filesystem Count' },
       ],
     },
     {
