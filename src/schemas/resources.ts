@@ -275,6 +275,72 @@ const managedSqlInstanceSchema: ResourceSchema = buildResourceSchema({
       fields: [
         { id: 'vCores', label: 'vCores' },
         { id: 'storageGb', label: 'Storage (GB)' },
+        { id: 'licenseType', label: 'License Type' },
+        { id: 'subnetId', label: 'Subnet Resource ID' },
+      ],
+    },
+  ],
+});
+
+const buildFlexibleServerSchema = (engineName: string, versionLabel: string): ResourceSchema =>
+  buildResourceSchema({
+    statusField: 'arm.provisioningState',
+    metaFields: [
+      { id: 'flexibleServer.version', label: versionLabel },
+      { id: 'arm.location', label: 'Region' },
+    ],
+    sections: [
+      {
+        id: 'flexibleServer',
+        title: `${engineName} Flexible Server`,
+        fields: [
+          { id: 'version', label: versionLabel },
+          { id: 'vCores', label: 'vCores' },
+          { id: 'storageGb', label: 'Storage (GB)' },
+          { id: 'highAvailability', label: 'High Availability' },
+          { id: 'backupRetentionDays', label: 'Backup Retention (days)' },
+        ],
+      },
+    ],
+  });
+
+const azureDatabaseForMySqlSchema: ResourceSchema = buildFlexibleServerSchema(
+  'MySQL',
+  'MySQL Version'
+);
+
+const azureDatabaseForMariaDbSchema: ResourceSchema = buildFlexibleServerSchema(
+  'MariaDB',
+  'MariaDB Version'
+);
+
+const azureDatabaseForPostgreSqlSchema: ResourceSchema = buildFlexibleServerSchema(
+  'PostgreSQL',
+  'PostgreSQL Version'
+);
+
+const azureCosmosDbSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'cosmos.apiKind', label: 'API Kind' },
+    { id: 'arm.location', label: 'Primary Region' },
+  ],
+  sections: [
+    {
+      id: 'cosmos',
+      title: 'Azure Cosmos DB',
+      fields: [
+        { id: 'apiKind', label: 'API Kind (SQL/Mongo/etc.)' },
+        { id: 'consistencyLevel', label: 'Consistency Level' },
+        { id: 'automaticFailover', label: 'Automatic Failover Enabled' },
+        { id: 'writeRegions', label: 'Write Regions' },
+        { id: 'readRegions', label: 'Read Regions' },
+      ],
+    },
+  ],
+});
+
+const oracleDatabaseSchema: ResourceSchema = buildResourceSchema({
       ],
     },
     {
