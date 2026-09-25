@@ -341,6 +341,71 @@ const azureCosmosDbSchema: ResourceSchema = buildResourceSchema({
 });
 
 const oracleDatabaseSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'oracle.workloadType', label: 'Workload Type' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'oracle',
+      title: 'Oracle Database',
+      fields: [
+        { id: 'dbName', label: 'Database Name' },
+        { id: 'workloadType', label: 'Workload Type' },
+        { id: 'shape', label: 'Shape' },
+        { id: 'cpuCoreCount', label: 'CPU Cores' },
+        { id: 'memoryGb', label: 'Memory (GB)' },
+        { id: 'storageTb', label: 'Storage (TB)' },
+        { id: 'highAvailability', label: 'High Availability' },
+        { id: 'backupWindow', label: 'Backup Window' },
+        { id: 'dataGuard', label: 'Data Guard Enabled' },
+        { id: 'listenerEndpoint', label: 'Listener Endpoint' },
+        { id: 'subnetId', label: 'Subnet ID' },
+        { id: 'firewallRules', label: 'Firewall Rules' },
+      ],
+    },
+  ],
+});
+
+const apiManagementSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'apiManagement.skuName', label: 'SKU' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'apiManagement',
+      title: 'API Management',
+      fields: [
+        { id: 'skuName', label: 'SKU Name' },
+        { id: 'gatewayUrl', label: 'Gateway URL' },
+        { id: 'publisherEmail', label: 'Publisher Email' },
+        { id: 'publicIpIds', label: 'Public IP Resource IDs' },
+      ],
+    },
+  ],
+});
+
+const dataFactorySchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [{ id: 'arm.location', label: 'Region' }],
+  sections: [
+    {
+      id: 'dataFactory',
+      title: 'Data Factory',
+      fields: [
+        { id: 'repoConfiguration', label: 'Repo Configuration' },
+        { id: 'diagnosticEnabled', label: 'Diagnostics Enabled' },
+        { id: 'linkedResourceCount', label: 'Linked Resource Count' },
+      ],
+    },
+  ],
+});
+
+const eventGridSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
       ],
     },
     {
