@@ -406,6 +406,72 @@ const dataFactorySchema: ResourceSchema = buildResourceSchema({
 
 const eventGridSchema: ResourceSchema = buildResourceSchema({
   statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'eventGrid.inputSchema', label: 'Input Schema' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'eventGrid',
+      title: 'Event Grid Topic',
+      fields: [
+        { id: 'endpoint', label: 'Endpoint' },
+        { id: 'inputSchema', label: 'Input Schema' },
+        { id: 'publicNetworkAccess', label: 'Public Network Access' },
+      ],
+    },
+  ],
+});
+
+const eventHubSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'eventHub.skuTier', label: 'SKU Tier' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'eventHub',
+      title: 'Event Hubs Namespace',
+      fields: [
+        { id: 'skuTier', label: 'SKU Tier' },
+        { id: 'throughputUnits', label: 'Throughput Units' },
+        { id: 'capacity', label: 'Capacity' },
+      ],
+    },
+  ],
+});
+
+const logicAppSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'logicApp.state',
+  metaFields: [
+    { id: 'logicApp.state', label: 'State' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'logicApp',
+      title: 'Logic App',
+      fields: [
+        { id: 'state', label: 'State (Enabled/Disabled)' },
+        { id: 'endpointUrl', label: 'Endpoint URL' },
+        { id: 'integrationAccountId', label: 'Integration Account ID' },
+      ],
+    },
+  ],
+});
+
+const serviceBusSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'serviceBus.sku', label: 'SKU' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'serviceBus',
+      title: 'Service Bus Namespace',
+      fields: [
       ],
     },
     {
