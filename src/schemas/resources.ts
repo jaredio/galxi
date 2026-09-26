@@ -472,6 +472,72 @@ const serviceBusSchema: ResourceSchema = buildResourceSchema({
       id: 'serviceBus',
       title: 'Service Bus Namespace',
       fields: [
+        { id: 'sku', label: 'SKU' },
+        { id: 'queueCount', label: 'Queue Count' },
+        { id: 'topicCount', label: 'Topic Count' },
+      ],
+    },
+  ],
+});
+
+const automationAccountSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'automation.runbookCount', label: 'Runbook Count' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'automation',
+      title: 'Automation Account',
+      fields: [
+        { id: 'runbookCount', label: 'Runbook Count' },
+        { id: 'hybridWorkers', label: 'Hybrid Workers' },
+      ],
+    },
+  ],
+});
+
+const azureMonitorSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [{ id: 'arm.location', label: 'Region' }],
+  sections: [
+    {
+      id: 'azureMonitor',
+      title: 'Azure Monitor',
+      fields: [
+        { id: 'metricsEnabled', label: 'Metrics Enabled' },
+        { id: 'logCategoriesEnabled', label: 'Log Categories Enabled' },
+        { id: 'destinationIds', label: 'Destination Resource IDs' },
+      ],
+    },
+  ],
+});
+
+const logAnalyticsWorkspaceSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'logAnalytics.sku', label: 'SKU' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'logAnalytics',
+      title: 'Log Analytics Workspace',
+      fields: [
+        { id: 'sku', label: 'SKU' },
+        { id: 'retentionInDays', label: 'Retention (days)' },
+        { id: 'dailyQuotaGb', label: 'Daily Quota (GB)' },
+      ],
+    },
+  ],
+});
+
+const sentinelWorkspaceSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'sentinel.enabled', label: 'Enabled' },
+    { id: 'arm.location', label: 'Region' },
       ],
     },
     {
