@@ -538,6 +538,72 @@ const sentinelWorkspaceSchema: ResourceSchema = buildResourceSchema({
   metaFields: [
     { id: 'sentinel.enabled', label: 'Enabled' },
     { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'sentinel',
+      title: 'Microsoft Sentinel',
+      fields: [
+        { id: 'enabled', label: 'Enabled' },
+        { id: 'dataConnectorCount', label: 'Data Connector Count' },
+        { id: 'analyticsRulesCount', label: 'Analytics Rules Count' },
+      ],
+    },
+  ],
+});
+
+const diskSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'managedDisk.diskSizeGb', label: 'Disk Size (GB)' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'managedDisk',
+      title: 'Managed Disk',
+      fields: [
+        { id: 'diskSizeGb', label: 'Disk Size (GB)' },
+        { id: 'sku', label: 'SKU' },
+        { id: 'encryptionType', label: 'Encryption Type' },
+      ],
+    },
+  ],
+});
+
+const functionAppSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'runtime.state',
+  metaFields: [
+    { id: 'runtime.runtimeStack', label: 'Runtime Stack' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'runtime',
+      title: 'Function App Runtime',
+      fields: [
+        { id: 'state', label: 'State', defaultValue: 'Stopped' },
+        { id: 'runtimeStack', label: 'Runtime Stack' },
+        { id: 'functionVersion', label: 'Function Version' },
+        { id: 'appServicePlanId', label: 'App Service Plan ID' },
+        { id: 'storageAccountId', label: 'Storage Account ID' },
+        { id: 'defaultHostname', label: 'Default Hostname' },
+        { id: 'alwaysOn', label: 'Always On' },
+      ],
+    },
+  ],
+});
+
+const appServiceSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'runtime.state',
+  metaFields: [
+    { id: 'runtime.kind', label: 'Kind' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'runtime',
+      title: 'Runtime',
       ],
     },
     {
