@@ -604,57 +604,50 @@ const appServiceSchema: ResourceSchema = buildResourceSchema({
     {
       id: 'runtime',
       title: 'Runtime',
+      fields: [
+        { id: 'state', label: 'State', defaultValue: 'Stopped' },
+        { id: 'kind', label: 'Kind' },
+        { id: 'runtimeStack', label: 'Runtime Stack' },
+        { id: 'appServicePlanId', label: 'App Service Plan ID' },
+        { id: 'defaultHostname', label: 'Default Hostname' },
+        { id: 'httpsOnly', label: 'HTTPS Only' },
+        { id: 'dailyUsageQuota', label: 'Daily Usage Quota' },
       ],
     },
     {
-      id: 'connections',
-      title: 'Connections',
+      id: 'siteConfig',
+      title: 'Site Configuration',
       fields: [
-        { id: 'linkedVms', label: 'Linked VMs', defaultValue: '' },
-        { id: 'pipelines', label: 'Analytics Pipelines', defaultValue: '' },
-        { id: 'encryption', label: 'Encryption', defaultValue: '' },
+        { id: 'linuxFxVersion', label: 'Linux FX Version' },
+        { id: 'windowsFxVersion', label: 'Windows FX Version' },
+        { id: 'alwaysOn', label: 'Always On' },
+        { id: 'ftpsState', label: 'FTPS State' },
       ],
     },
-  ]),
-};
-
-const azureFilesSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'overview.accountName', label: 'Storage Account' },
+    {
+      id: 'appSettings',
+      title: 'App Settings',
+      fields: [{ id: 'settings', label: 'App Settings (key=value JSON)' }],
+    },
   ],
-  sections: makeSections([
+});
+
+const vmScaleSetSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'scale.sku', label: 'SKU' },
+    { id: 'scale.capacity', label: 'Capacity' },
+  ],
+  sections: [
     {
-      id: 'overview',
-      title: 'Overview',
+      id: 'scale',
+      title: 'Scale Settings',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'accountName', label: 'Storage Account', defaultValue: '' },
-        { id: 'protocols', label: 'Protocols (SMB/NFS)', defaultValue: '' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'shares',
-      title: 'Shares',
-      fields: [
-        { id: 'shareCount', label: 'Total Shares', defaultValue: '' },
-        { id: 'defaultShare', label: 'Default Share', defaultValue: '' },
-        { id: 'quotaGiB', label: 'Allocated Quota (GiB)', defaultValue: '' },
-        { id: 'backupPolicy', label: 'Backup Policy', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'security',
-      title: 'Security',
-      fields: [
-        { id: 'encryption', label: 'Encryption', defaultValue: '' },
-        { id: 'identity', label: 'Managed Identity', defaultValue: '' },
-        { id: 'networkRules', label: 'Network Rules', defaultValue: '' },
-      ],
-    },
-  ]),
+        { id: 'sku', label: 'SKU' },
+        { id: 'capacity', label: 'Capacity' },
+        { id: 'upgradePolicy', label: 'Upgrade Policy' },
+        { id: 'orchestrationMode', label: 'Orchestration Mode' },
+        { id: 'zones', label: 'Availability Zones' },
 };
 
 const dataLakeSchema: ResourceSchema = {
