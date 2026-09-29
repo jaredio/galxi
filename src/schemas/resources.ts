@@ -699,58 +699,86 @@ const publicIpSchema: ResourceSchema = buildResourceSchema({
       title: 'Public IP',
       fields: [
         { id: 'ipAddress', label: 'IP Address' },
-        { id: 'serverName', label: 'Server Name', defaultValue: '' },
-        { id: 'version', label: 'Engine Version', defaultValue: '' },
-        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'allocationMethod', label: 'Allocation Method' },
+        { id: 'sku', label: 'SKU' },
+        { id: 'dnsLabel', label: 'DNS Label' },
       ],
     },
-    {
-      id: 'compute',
-      title: 'Compute & Storage',
-      fields: [
-        { id: 'computeTier', label: 'Compute Tier', defaultValue: '' },
-        { id: 'vcores', label: 'vCores', defaultValue: '' },
-        { id: 'storage', label: 'Storage (GB)', defaultValue: '' },
-        { id: 'iops', label: 'IOPS', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'availability',
-      title: 'Availability',
-      fields: [
-        { id: 'haMode', label: 'High Availability Mode', defaultValue: '' },
-        { id: 'backupRetention', label: 'Backup Retention', defaultValue: '' },
-        { id: 'geoRedundantBackup', label: 'Geo-Redundant Backup', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'networking',
-      title: 'Networking',
-      fields: [
-        { id: 'endpoint', label: 'Connection Endpoint', defaultValue: '' },
-        { id: 'firewallRules', label: 'Firewall Rules', defaultValue: '' },
-        { id: 'privateAccess', label: 'Private Access', defaultValue: '' },
-      ],
-    },
-  ]),
-};
+  ],
+});
 
-const azureDatabaseForMySqlSchema: ResourceSchema = relationalMySqlSchema;
-
-const azureDatabaseForMariaDbSchema: ResourceSchema = {
-  ...relationalMySqlSchema,
-  sections: relationalMySqlSchema.sections.map((section) => {
-    if (section.id !== 'overview') {
-      return section;
-    }
-    return {
-      ...section,
+const natGatewaySchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [{ id: 'arm.location', label: 'Region' }],
+  sections: [
+    {
+      id: 'gateway',
+      title: 'NAT Gateway',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'serverName', label: 'Server Name', defaultValue: '' },
-        { id: 'version', label: 'MariaDB Version', defaultValue: '' },
-        { id: 'region', label: 'Region', defaultValue: '' },
+        { id: 'publicIpIds', label: 'Public IP IDs' },
+        { id: 'idleTimeoutMinutes', label: 'Idle Timeout (Minutes)' },
       ],
+    },
+  ],
+});
+
+const networkInterfaceSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'nic.privateIpAddress', label: 'Private IP Address' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'nic',
+      title: 'Network Interface',
+      fields: [
+        { id: 'privateIpAddress', label: 'Private IP Address' },
+        { id: 'publicIpAddressId', label: 'Public IP Resource ID' },
+        { id: 'subnetId', label: 'Subnet ID' },
+        { id: 'networkSecurityGroupId', label: 'Network Security Group ID' },
+        { id: 'ipConfigurations', label: 'IP Configurations' },
+      ],
+    },
+  ],
+});
+
+const bastionSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'bastion.vnetId', label: 'Virtual Network ID' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'bastion',
+      title: 'Azure Bastion',
+      fields: [
+        { id: 'sku', label: 'SKU' },
+        { id: 'scaleUnits', label: 'Scale Units' },
+        { id: 'vnetId', label: 'Virtual Network ID' },
+        { id: 'publicIpAddressId', label: 'Public IP Resource ID' },
+      ],
+    },
+  ],
+});
+
+const applicationGatewaySchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'gateway.tier', label: 'Tier' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'gateway',
+      title: 'Application Gateway',
+      fields: [
+        { id: 'tier', label: 'Tier' },
+        { id: 'capacity', label: 'Capacity' },
+        { id: 'frontendIpConfigs', label: 'Frontend IP Configurations' },
+        { id: 'backendPools', label: 'Backend Pools' },
+        { id: 'routingRules', label: 'Routing Rules' },
     };
   }),
 };
