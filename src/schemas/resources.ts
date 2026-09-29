@@ -779,75 +779,11 @@ const applicationGatewaySchema: ResourceSchema = buildResourceSchema({
         { id: 'frontendIpConfigs', label: 'Frontend IP Configurations' },
         { id: 'backendPools', label: 'Backend Pools' },
         { id: 'routingRules', label: 'Routing Rules' },
-    };
-  }),
-};
-
-const azureDatabaseForPostgreSqlSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'compute.computeTier', label: 'Compute Tier' },
+        { id: 'firewallMode', label: 'Firewall Mode' },
+      ],
+    },
   ],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'serverName', label: 'Server Name', defaultValue: '' },
-        { id: 'version', label: 'PostgreSQL Version', defaultValue: '' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'compute',
-      title: 'Compute & Storage',
-      fields: [
-        { id: 'computeTier', label: 'Compute Tier', defaultValue: '' },
-        { id: 'vcores', label: 'vCores', defaultValue: '' },
-        { id: 'storage', label: 'Storage (GB)', defaultValue: '' },
-        { id: 'maxConnections', label: 'Max Connections', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'availability',
-      title: 'Availability',
-      fields: [
-        { id: 'haMode', label: 'High Availability Mode', defaultValue: '' },
-        { id: 'backupRetention', label: 'Backup Retention', defaultValue: '' },
-        { id: 'maintenanceWindow', label: 'Maintenance Window', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'networking',
-      title: 'Networking',
-      fields: [
-        { id: 'endpoint', label: 'Connection Endpoint', defaultValue: '' },
-        { id: 'privateEndpoint', label: 'Private Endpoint', defaultValue: '' },
-        { id: 'firewallRules', label: 'Firewall Rules', defaultValue: '' },
-      ],
-    },
-  ]),
-};
-
-const azureCosmosDbSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [
-    { id: 'overview.region', label: 'Primary Region' },
-    { id: 'consistency.model', label: 'Consistency' },
-  ],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'api', label: 'API (Core, Mongo, Gremlin, etc.)', defaultValue: '' },
-        { id: 'accountName', label: 'Account Name', defaultValue: '' },
-        { id: 'region', label: 'Primary Region', defaultValue: '' },
-      ],
-    },
+});
     {
       id: 'throughput',
       title: 'Throughput',
