@@ -648,73 +648,57 @@ const vmScaleSetSchema: ResourceSchema = buildResourceSchema({
         { id: 'upgradePolicy', label: 'Upgrade Policy' },
         { id: 'orchestrationMode', label: 'Orchestration Mode' },
         { id: 'zones', label: 'Availability Zones' },
-        { id: 'failoverGroup', label: 'Failover Group', defaultValue: '' },
-        { id: 'firewallRules', label: 'Firewall Rules', defaultValue: '' },
-      ],
-    },
-  ]),
-};
-
-const managedSqlInstanceSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'overview.licenseType', label: 'License Type' },
-  ],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'instanceName', label: 'Instance Name', defaultValue: '' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'licenseType', label: 'License Type', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'compute',
-      title: 'Compute & Storage',
-      fields: [
-        { id: 'vcores', label: 'vCores', defaultValue: '' },
-        { id: 'hardwareGeneration', label: 'Hardware Gen', defaultValue: '' },
-        { id: 'storageSize', label: 'Storage Size (GB)', defaultValue: '' },
-        { id: 'tempdbSize', label: 'tempdb Size', defaultValue: '' },
       ],
     },
     {
       id: 'networking',
       title: 'Networking',
       fields: [
-        { id: 'virtualNetwork', label: 'Virtual Network', defaultValue: '' },
-        { id: 'subnet', label: 'Subnet', defaultValue: '' },
-        { id: 'privateEndpoint', label: 'Private Endpoint', defaultValue: '' },
+        { id: 'virtualNetworkId', label: 'Virtual Network ID' },
+        { id: 'subnetId', label: 'Subnet ID' },
+        {
+          id: 'loadBalancerBackendPoolIds',
+          label: 'Load Balancer Backend Pools',
+        },
+        { id: 'healthProbeId', label: 'Health Probe ID' },
       ],
     },
-    {
-      id: 'maintenance',
-      title: 'Maintenance',
-      fields: [
-        { id: 'serviceTier', label: 'Service Tier', defaultValue: '' },
-        { id: 'backupRetention', label: 'Backup Retention', defaultValue: '' },
-        { id: 'latestPatch', label: 'Latest Patch', defaultValue: '' },
-      ],
-    },
-  ]),
-};
-
-const relationalMySqlSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'compute.computeTier', label: 'Compute Tier' },
   ],
-  sections: makeSections([
+});
+
+const loadBalancerSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'configuration.sku', label: 'SKU' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
     {
-      id: 'overview',
-      title: 'Overview',
+      id: 'configuration',
+      title: 'Load Balancer Configuration',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'sku', label: 'SKU' },
+        { id: 'frontendIps', label: 'Frontend IPs' },
+        { id: 'backendPoolIds', label: 'Backend Pool IDs' },
+        { id: 'healthProbes', label: 'Health Probes' },
+        { id: 'loadBalancingRules', label: 'Load Balancing Rules' },
+      ],
+    },
+  ],
+});
+
+const publicIpSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'ip.ipAddress', label: 'IP Address' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'ip',
+      title: 'Public IP',
+      fields: [
+        { id: 'ipAddress', label: 'IP Address' },
         { id: 'serverName', label: 'Server Name', defaultValue: '' },
         { id: 'version', label: 'Engine Version', defaultValue: '' },
         { id: 'region', label: 'Region', defaultValue: '' },
