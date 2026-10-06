@@ -962,58 +962,55 @@ const networkSecurityGroupSchema: ResourceSchema = buildResourceSchema({
       fields: [
         { id: 'securityRules', label: 'Security Rules' },
         { id: 'defaultRules', label: 'Default Rules' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'sku', label: 'SKU', defaultValue: '' },
-        { id: 'softDelete', label: 'Soft Delete', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'secrets',
-      title: 'Secrets',
-      fields: [
-        { id: 'secretCount', label: 'Secret Count', defaultValue: '' },
-        { id: 'keyCount', label: 'Key Count', defaultValue: '' },
-        { id: 'certificateCount', label: 'Certificate Count', defaultValue: '' },
-      ],
-    },
-  ]),
-};
-
-const ddosProtectionSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [{ id: 'overview.region', label: 'Region' }],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'planType', label: 'Plan Type', defaultValue: '' },
       ],
     },
     {
       id: 'associations',
       title: 'Associations',
       fields: [
-        { id: 'virtualNetworks', label: 'Protected vNets', defaultValue: '' },
-        { id: 'publicIps', label: 'Protected Public IPs', defaultValue: '' },
+        { id: 'attachedSubnets', label: 'Attached Subnets' },
+        { id: 'attachedNics', label: 'Attached NICs' },
       ],
     },
-  ]),
-};
+  ],
+});
 
-const webApplicationFirewallSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [{ id: 'overview.region', label: 'Region' }],
-  sections: makeSections([
+const applicationSecurityGroupSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [{ id: 'arm.location', label: 'Region' }],
+  sections: [
     {
-      id: 'overview',
-      title: 'Overview',
+      id: 'membership',
+      title: 'Application Security Group',
+      fields: [{ id: 'memberNics', label: 'Member NICs' }],
+    },
+  ],
+});
+
+const keyVaultSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'settings.sku', label: 'SKU' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'settings',
+      title: 'Key Vault Settings',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'policyMode', label: 'Policy Mode', defaultValue: '' },
+        { id: 'tenantId', label: 'Tenant ID' },
+        { id: 'sku', label: 'SKU' },
+        { id: 'softDeleteEnabled', label: 'Soft Delete Enabled' },
+        { id: 'publicNetworkAccess', label: 'Public Network Access' },
+      ],
+    },
+  ],
+});
+
+const ddosProtectionSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'plan.planType', label: 'Plan Type' },
       ],
     },
     {
