@@ -956,76 +956,12 @@ const networkSecurityGroupSchema: ResourceSchema = buildResourceSchema({
     { id: 'arm.location', label: 'Region' },
   ],
   sections: [
-      title: 'Local Networks',
-      fields: [
-        { id: 'addressPrefixes', label: 'Address Prefixes', defaultValue: '' },
-        { id: 'connectionStatus', label: 'Connection Status', defaultValue: '' },
-      ],
-    },
-  ]),
-};
-
-const networkSecurityGroupSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [{ id: 'overview.region', label: 'Region' }],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'associatedSubnets', label: 'Associated Subnets', defaultValue: '' },
-        { id: 'associatedNics', label: 'Associated NICs', defaultValue: '' },
-      ],
-    },
     {
       id: 'rules',
       title: 'Security Rules',
       fields: [
-        { id: 'inboundRules', label: 'Inbound Rules', defaultValue: '' },
-        { id: 'outboundRules', label: 'Outbound Rules', defaultValue: '' },
-      ],
-    },
-  ]),
-};
-
-const applicationSecurityGroupSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [{ id: 'overview.region', label: 'Region' }],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'memberCount', label: 'Members', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'membership',
-      title: 'Membership',
-      fields: [
-        { id: 'associatedNics', label: 'Associated NICs', defaultValue: '' },
-        { id: 'associatedServices', label: 'Associated Services', defaultValue: '' },
-      ],
-    },
-  ]),
-};
-
-const keyVaultSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'overview.sku', label: 'SKU' },
-  ],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
+        { id: 'securityRules', label: 'Security Rules' },
+        { id: 'defaultRules', label: 'Default Rules' },
         { id: 'region', label: 'Region', defaultValue: '' },
         { id: 'sku', label: 'SKU', defaultValue: '' },
         { id: 'softDelete', label: 'Soft Delete', defaultValue: '' },
