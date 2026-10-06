@@ -784,46 +784,6 @@ const applicationGatewaySchema: ResourceSchema = buildResourceSchema({
     },
   ],
 });
-  ]),
-};
-
-const applicationGatewaySchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'configuration.sku', label: 'SKU' },
-  ],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'tier', label: 'Tier', defaultValue: '' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'capacity', label: 'Capacity', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'configuration',
-      title: 'Configuration',
-      fields: [
-        { id: 'sku', label: 'SKU', defaultValue: '' },
-        { id: 'wafMode', label: 'WAF Mode', defaultValue: '' },
-        { id: 'zones', label: 'Availability Zones', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'listeners',
-      title: 'Listeners',
-      fields: [
-        { id: 'frontendIp', label: 'Frontend IP', defaultValue: '' },
-        { id: 'listener', label: 'Listener Name', defaultValue: '' },
-        { id: 'listenerType', label: 'Listener Type', defaultValue: '' },
-      ],
-    },
-  ]),
-};
 
 const expressRouteCircuitSchema: ResourceSchema = {
   statusField: 'overview.status',
@@ -863,43 +823,36 @@ const expressRouteCircuitSchema: ResourceSchema = {
   ]),
 };
 
-const kubernetesClusterSchema: ResourceSchema = {
-  statusField: 'overview.status',
+const kubernetesClusterSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
   metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'overview.version', label: 'Kubernetes Version' },
+    { id: 'controlPlane.kubernetesVersion', label: 'Kubernetes Version' },
+    { id: 'arm.location', label: 'Region' },
   ],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'version', label: 'Kubernetes Version', defaultValue: '' },
-        { id: 'nodeCount', label: 'Node Count', defaultValue: '' },
-      ],
-    },
+  sections: [
     {
       id: 'controlPlane',
       title: 'Control Plane',
       fields: [
-        { id: 'sku', label: 'SKU', defaultValue: '' },
-        { id: 'availabilityZones', label: 'Availability Zones', defaultValue: '' },
-        { id: 'rbac', label: 'RBAC Enabled', defaultValue: '' },
+        { id: 'kubernetesVersion', label: 'Kubernetes Version' },
+        { id: 'networkPlugin', label: 'Network Plugin' },
+        { id: 'networkPolicy', label: 'Network Policy' },
+        { id: 'privateCluster', label: 'Private Cluster Enabled' },
+        { id: 'identity', label: 'Identity Type' },
       ],
     },
     {
       id: 'nodePools',
       title: 'Node Pools',
       fields: [
-        { id: 'defaultPool', label: 'Default Node Pool', defaultValue: '' },
-        { id: 'vmSize', label: 'VM Size', defaultValue: '' },
-        { id: 'autoScale', label: 'Auto Scale', defaultValue: '' },
+        { id: 'systemPoolVmSize', label: 'System Pool VM Size' },
+        { id: 'systemPoolCount', label: 'System Pool Node Count' },
+        { id: 'userPoolCount', label: 'User Pool Count' },
+        { id: 'mode', label: 'Node Pool Mode' },
       ],
     },
-  ]),
-};
+  ],
+});
 
 const containerInstanceSchema: ResourceSchema = {
   statusField: 'overview.status',
