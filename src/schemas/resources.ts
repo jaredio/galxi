@@ -938,76 +938,24 @@ const onPremisesNetworkGatewaySchema: ResourceSchema = buildResourceSchema({
   metaFields: [{ id: 'arm.location', label: 'Location' }],
   sections: [
     {
-      id: 'overview',
-      title: 'Overview',
+      id: 'gateway',
+      title: 'On-Premises Network Gateway',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'gatewayType', label: 'Gateway Type', defaultValue: '' },
-        { id: 'vpnType', label: 'VPN Type', defaultValue: '' },
+        { id: 'gatewayIpAddress', label: 'Gateway IP Address' },
+        { id: 'addressPrefixes', label: 'Address Prefixes' },
+        { id: 'bgpAsn', label: 'BGP ASN' },
       ],
     },
-    {
-      id: 'configuration',
-      title: 'Configuration',
-      fields: [
-        { id: 'sku', label: 'SKU', defaultValue: '' },
-        { id: 'activeActive', label: 'Active-Active', defaultValue: '' },
-        { id: 'enableBgp', label: 'BGP Enabled', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'connections',
-      title: 'Connections',
-      fields: [
-        { id: 'vpnConnections', label: 'VPN Connections', defaultValue: '' },
-        { id: 'expressRouteConnections', label: 'ExpressRoute Connections', defaultValue: '' },
-      ],
-    },
-  ]),
-};
+  ],
+});
 
-const localNetworkGatewaySchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [{ id: 'overview.region', label: 'Region' }],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'gatewayIp', label: 'Gateway IP Address', defaultValue: '' },
-        { id: 'addressSpace', label: 'Address Space', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'connections',
-      title: 'Connections',
-      fields: [
-        { id: 'sharedKey', label: 'Shared Key', defaultValue: '' },
-        { id: 'routingWeight', label: 'Routing Weight', defaultValue: '' },
-      ],
-    },
-  ]),
-};
-
-const onPremisesNetworkGatewaySchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [{ id: 'overview.location', label: 'Location' }],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'deviceVendor', label: 'Device Vendor', defaultValue: '' },
-        { id: 'deviceModel', label: 'Device Model', defaultValue: '' },
-        { id: 'gatewayIp', label: 'Gateway IP Address', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'networks',
+const networkSecurityGroupSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'associations.attachedSubnets', label: 'Attached Subnets' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
       title: 'Local Networks',
       fields: [
         { id: 'addressPrefixes', label: 'Address Prefixes', defaultValue: '' },
