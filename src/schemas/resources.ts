@@ -854,72 +854,89 @@ const kubernetesClusterSchema: ResourceSchema = buildResourceSchema({
   ],
 });
 
-const containerInstanceSchema: ResourceSchema = {
-  statusField: 'overview.status',
+const containerInstanceSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'configuration.state',
   metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'overview.resourceGroup', label: 'Resource Group' },
+    { id: 'configuration.fqdn', label: 'FQDN' },
+    { id: 'arm.location', label: 'Region' },
   ],
-  sections: makeSections([
+  sections: [
     {
-      id: 'overview',
-      title: 'Overview',
+      id: 'configuration',
+      title: 'Container Group Configuration',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'image', label: 'Container Image', defaultValue: '' },
-        { id: 'cpu', label: 'vCPU', defaultValue: '' },
-        { id: 'memory', label: 'Memory (GiB)', defaultValue: '' },
+        { id: 'state', label: 'State', defaultValue: 'Stopped' },
+        { id: 'osType', label: 'OS Type' },
+        { id: 'cpuCores', label: 'CPU Cores' },
+        { id: 'memoryGb', label: 'Memory (GB)' },
+        { id: 'ipAddressType', label: 'IP Address Type' },
+        { id: 'fqdn', label: 'FQDN' },
+        { id: 'restartPolicy', label: 'Restart Policy' },
+        { id: 'imageName', label: 'Image Name' },
       ],
     },
-    {
-      id: 'network',
-      title: 'Network',
-      fields: [
-        { id: 'subnet', label: 'Subnet', defaultValue: '' },
-        { id: 'publicIp', label: 'Public IP', defaultValue: '' },
-        { id: 'ports', label: 'Exposed Ports', defaultValue: '' },
-      ],
-    },
-  ]),
-};
+  ],
+});
 
-const batchAccountSchema: ResourceSchema = {
-  statusField: 'overview.status',
+const batchAccountSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
   metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'overview.poolQuota', label: 'Pool Quota' },
+    { id: 'account.poolCount', label: 'Pool Count' },
+    { id: 'arm.location', label: 'Region' },
   ],
-  sections: makeSections([
+  sections: [
     {
-      id: 'overview',
-      title: 'Overview',
+      id: 'account',
+      title: 'Batch Account',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'accountEndpoint', label: 'Account Endpoint', defaultValue: '' },
-        { id: 'autoStorage', label: 'Auto Storage', defaultValue: '' },
+        { id: 'poolCount', label: 'Pool Count' },
+        { id: 'activeJobs', label: 'Active Jobs' },
+        { id: 'autoScaleEnabled', label: 'Auto Scale Enabled' },
+        { id: 'privateLinkEnabled', label: 'Private Link Enabled' },
       ],
     },
-    {
-      id: 'quotas',
-      title: 'Quotas',
-      fields: [
-        { id: 'poolQuota', label: 'Pool Quota', defaultValue: '' },
-        { id: 'coreQuota', label: 'Core Quota', defaultValue: '' },
-        { id: 'jobQuota', label: 'Job Quota', defaultValue: '' },
-      ],
-    },
-  ]),
-};
+  ],
+});
 
-const virtualNetworkGatewaySchema: ResourceSchema = {
-  statusField: 'overview.status',
+const virtualNetworkGatewaySchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
   metaFields: [
-    { id: 'overview.region', label: 'Region' },
-    { id: 'configuration.gatewayType', label: 'Gateway Type' },
+    { id: 'gateway.gatewayType', label: 'Gateway Type' },
+    { id: 'arm.location', label: 'Region' },
   ],
-  sections: makeSections([
+  sections: [
+    {
+      id: 'gateway',
+      title: 'Virtual Network Gateway',
+      fields: [
+        { id: 'gatewayType', label: 'Gateway Type' },
+        { id: 'vpnType', label: 'VPN Type' },
+        { id: 'enableBgp', label: 'BGP Enabled' },
+        { id: 'ipConfigurations', label: 'IP Configurations' },
+      ],
+    },
+  ],
+});
+
+const localNetworkGatewaySchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [{ id: 'arm.location', label: 'Region' }],
+  sections: [
+    {
+      id: 'gateway',
+      title: 'Local Network Gateway',
+      fields: [
+        { id: 'gatewayIpAddress', label: 'Gateway IP Address' },
+        { id: 'addressPrefixes', label: 'Address Prefixes' },
+      ],
+    },
+  ],
+});
+
+const onPremisesNetworkGatewaySchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [{ id: 'arm.location', label: 'Location' }],
+  sections: [
     {
       id: 'overview',
       title: 'Overview',
