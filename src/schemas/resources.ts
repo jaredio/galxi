@@ -1011,66 +1011,81 @@ const ddosProtectionSchema: ResourceSchema = buildResourceSchema({
   statusField: 'arm.provisioningState',
   metaFields: [
     { id: 'plan.planType', label: 'Plan Type' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'plan',
+      title: 'DDoS Protection Plan',
+      fields: [
+        { id: 'planId', label: 'Plan Resource ID' },
+        { id: 'planType', label: 'Plan Type' },
+        { id: 'protectionMode', label: 'Protection Mode' },
       ],
     },
     {
-      id: 'rules',
-      title: 'Rules',
+      id: 'coverage',
+      title: 'Coverage',
       fields: [
-        { id: 'managedRuleSet', label: 'Managed Rule Set', defaultValue: '' },
-        { id: 'customRules', label: 'Custom Rules', defaultValue: '' },
+        { id: 'protectedVirtualNetworks', label: 'Protected Virtual Networks' },
+        { id: 'protectedPublicIpIds', label: 'Protected Public IPs' },
       ],
     },
-  ]),
-};
-const privateEndpointSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [{ id: 'overview.region', label: 'Region' }],
-  sections: makeSections([
-    {
-      id: 'overview',
-      title: 'Overview',
-      fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'targetResource', label: 'Target Resource', defaultValue: '' },
-        { id: 'subnet', label: 'Subnet', defaultValue: '' },
-      ],
-    },
-    {
-      id: 'networking',
-      title: 'Networking',
-      fields: [
-        { id: 'privateIp', label: 'Private IP', defaultValue: '' },
-        { id: 'customDns', label: 'Custom DNS Zones', defaultValue: '' },
-      ],
-    },
-  ]),
-};
+  ],
+});
 
-const routeTableSchema: ResourceSchema = {
-  statusField: 'overview.status',
-  metaFields: [{ id: 'overview.region', label: 'Region' }],
-  sections: makeSections([
+const webApplicationFirewallSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'policy.mode', label: 'Mode' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
     {
-      id: 'overview',
-      title: 'Overview',
+      id: 'policy',
+      title: 'Web Application Firewall',
       fields: [
-        { id: 'status', label: 'Status', defaultValue: 'Unknown' },
-        { id: 'region', label: 'Region', defaultValue: '' },
-        { id: 'associatedSubnets', label: 'Associated Subnets', defaultValue: '' },
+        { id: 'mode', label: 'Mode' },
+        { id: 'ruleSetVersion', label: 'Rule Set Version' },
+        { id: 'customRules', label: 'Custom Rules' },
       ],
     },
+  ],
+});
+const privateEndpointSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [
+    { id: 'endpoint.privateIpAddress', label: 'Private IP Address' },
+    { id: 'arm.location', label: 'Region' },
+  ],
+  sections: [
+    {
+      id: 'endpoint',
+      title: 'Private Endpoint',
+      fields: [
+        { id: 'privateIpAddress', label: 'Private IP Address' },
+        { id: 'subnetId', label: 'Subnet ID' },
+        { id: 'targetResourceId', label: 'Target Resource ID' },
+        { id: 'networkInterfaceId', label: 'Network Interface ID' },
+      ],
+    },
+  ],
+});
+
+const routeTableSchema: ResourceSchema = buildResourceSchema({
+  statusField: 'arm.provisioningState',
+  metaFields: [{ id: 'arm.location', label: 'Region' }],
+  sections: [
     {
       id: 'routes',
-      title: 'Routes',
+      title: 'Route Table',
       fields: [
-        { id: 'routeCount', label: 'Route Count', defaultValue: '' },
-        { id: 'propagateGatewayRoutes', label: 'Propagate Gateway Routes', defaultValue: '' },
+        { id: 'routes', label: 'Routes' },
+        { id: 'attachedSubnets', label: 'Attached Subnets' },
       ],
     },
-  ]),
-};
+  ],
+});
 
 const virtualNetworkSchema: ResourceSchema = {
   statusField: 'overview.status',
