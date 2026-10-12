@@ -2757,6 +2757,65 @@ button {
   color: var(--textPrimary);
 }
 
+/* Workspace gate */
+.workspace-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 20% 20%, rgba(62, 207, 142, 0.08), transparent 28%),
+    radial-gradient(circle at 80% 30%, rgba(59, 130, 246, 0.08), transparent 32%),
+    #0c0f14;
+  padding: 2rem;
+}
+
+.workspace-card {
+  width: min(560px, 100%);
+  border: 1px solid rgba(70, 255, 170, 0.14);
+  border-radius: 1.25rem;
+  background: rgba(12, 14, 18, 0.94);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+  padding: 2rem;
+  color: var(--textPrimary);
+  text-align: center;
+}
+
+.workspace-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.workspace-head h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.workspace-label {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+  color: var(--textSecondary);
+}
+
+.workspace-subtitle {
+  margin: 0;
+  color: var(--textSecondary);
+  font-size: 0.95rem;
+}
+
+.workspace-primary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  align-items: center;
+}
+
+.workspace-cta,
+.workspace-ghost {
+  width: min(320px, 100%);
 @media (max-width: 1200px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
