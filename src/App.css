@@ -3005,3 +3005,62 @@ button {
 .theme-field span {
   color: var(--textPrimary);
   font-weight: 600;
+}
+
+.theme-input {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.theme-input input[type='color'] {
+  width: 48px;
+  height: 40px;
+  border: 1px solid rgba(70, 255, 170, 0.2);
+  border-radius: 0.6rem;
+  background: transparent;
+  padding: 0.2rem;
+}
+
+.theme-input input[type='text'] {
+  flex: 1;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(70, 255, 170, 0.16);
+  background: rgba(10, 12, 16, 0.9);
+  color: var(--textPrimary);
+  padding: 0.5rem 0.6rem;
+}
+
+.settings-grid {
+  margin-top: 1.2rem;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.settings-tile {
+  border-radius: 0.9rem;
+  border: 1px solid rgba(70, 255, 170, 0.14);
+  background: rgba(14, 16, 22, 0.88);
+  color: var(--textPrimary);
+  padding: 1rem 1.1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-tile.danger {
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.settings-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.settings-copy {
+  margin: 0.25rem 0 0;
+  color: var(--textSecondary);
+}
+
+.theme-panel-body,
+.settings-panel-body {
