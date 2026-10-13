@@ -2875,6 +2875,33 @@ button {
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
   transform: translateY(-1px);
 }
+
+.workspace-item-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.workspace-item-meta {
+  margin: 0.15rem 0 0;
+  color: var(--textSecondary);
+  font-size: 0.85rem;
+}
+
+.workspace-field-label {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--textSecondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.workspace-error {
+  margin: 0.75rem 0 0;
+  color: #f87171;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 @media (max-width: 1200px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
@@ -2886,4 +2913,36 @@ button {
 }
 
 
+/* Overlay panels (theme, settings) */
+.overlay-shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 8, 12, 0.72);
+  backdrop-filter: blur(10px);
+  z-index: 200;
+  padding: 1.5rem;
+}
 
+.overlay-card {
+  width: min(800px, 100%);
+  background: rgba(12, 14, 18, 0.96);
+  border: 1px solid rgba(70, 255, 170, 0.16);
+  border-radius: 1.1rem;
+  padding: 1.6rem;
+  color: var(--textPrimary);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+}
+
+.overlay-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.overlay-label {
+  margin: 0;
