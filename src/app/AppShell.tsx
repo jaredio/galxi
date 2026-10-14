@@ -44,18 +44,46 @@ export const AppShell = ({ workspaceId }: AppShellProps) => {
     closeSettingsPanel,
     exportWorkspace,
     resetWorkspace,
+  } = useAppController({ workspaceId });
 
   return (
-    <div className="app">
-      <Topbar activeTab={activeTab} onSelectTab={setActiveTab} />
-      {isCanvasView ? (
-        <CanvasView model={canvasViewModel} />
-      ) : (
-        <Suspense fallback={<div className="view-loading">Loading dashboard…</div>}>
-          <DashboardView model={dashboardViewModel} />
-        </Suspense>
+    <>
+      <div className="app">
+        <Topbar activeTab={activeTab} onSelectTab={setActiveTab} />
+        {isCanvasView ? (
+          <CanvasView model={canvasViewModel} />
+        ) : (
+          <Suspense fallback={<div className="view-loading">Loading dashboard…</div>}>
+            <DashboardView model={dashboardViewModel} />
+          </Suspense>
+        )}
+      </div>
+
+      {themePanelOpen && (
+        <ThemePanel
+          theme={theme}
+          onChangeTheme={setTheme}
+          onReset={resetTheme}
+          onClose={closeThemePanel}
+          position={{ x: themePanelGeometry.x, y: themePanelGeometry.y }}
+          size={{ width: themePanelGeometry.width, height: themePanelGeometry.height }}
+          onMove={(next) => setThemePanelGeometry((prev) => ({ ...prev, ...next }))}
+          onResize={(next) => setThemePanelGeometry((prev) => ({ ...prev, ...next }))}
+        />
       )}
-    </div>
+
+      {settingsPanelOpen && (
+        <SettingsPanel
+          onClose={closeSettingsPanel}
+          onExport={exportWorkspace}
+          onResetWorkspace={resetWorkspace}
+          position={{ x: settingsGeometry.x, y: settingsGeometry.y }}
+          size={{ width: settingsGeometry.width, height: settingsGeometry.height }}
+          onMove={(next) => setSettingsGeometry((prev) => ({ ...prev, ...next }))}
+          onResize={(next) => setSettingsGeometry((prev) => ({ ...prev, ...next }))}
+        />
+      )}
+    </>
   );
 };
 
