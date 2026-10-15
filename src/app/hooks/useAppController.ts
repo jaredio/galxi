@@ -698,12 +698,59 @@ export const useAppController = (options?: UseAppControllerOptions) => {
   const resetTheme = useCallback(() => {
     setTheme(baseTheme);
     saveThemeForWorkspace(baseTheme, workspaceId);
+  }, [workspaceId]);
+
+  const clearTheme = useCallback(() => {
+    clearThemeForWorkspace(workspaceId);
+    setTheme(baseTheme);
+  }, [workspaceId]);
+
+  const exportWorkspace = useCallback(() => {
+    const exportPayload: GraphData & { theme?: Theme } = {
+      version: STORAGE_VERSION,
+      timestamp: new Date().toISOString(),
+      nodes,
+      links,
+      groups,
+      groupLinks,
+      nodePositions: { ...nodePositionsRef.current },
+      groupPositions: { ...groupPositionsRef.current },
+      theme,
+    };
+    const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `galxi-workspace-${workspaceId ?? 'export'}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [groups, groupLinks, links, nodes, theme, workspaceId]);
+
+  const resetWorkspace = useCallback(() => {
+    replaceGraph({ nodes: [], links: [], groups: [], groupLinks: [] });
+    nodePositionsRef.current = {};
+    groupPositionsRef.current = {};
+    clearGraph(workspaceId);
+    clearThemeForWorkspace(workspaceId);
+    setTheme(baseTheme);
+  }, [replaceGraph, workspaceId]);
+
   return {
     activeTab,
     setActiveTab,
     isCanvasView,
     canvasViewModel,
     dashboardViewModel,
+    theme,
+    setTheme: setAndPersistTheme,
+    resetTheme,
+    clearTheme,
+    workspaceId,
+    themePanelOpen,
+    settingsPanelOpen,
+    closeThemePanel: () => setThemePanelOpen(false),
+    closeSettingsPanel: () => setSettingsPanelOpen(false),
+    exportWorkspace,
+    resetWorkspace,
   };
 };
-
