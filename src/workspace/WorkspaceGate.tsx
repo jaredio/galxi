@@ -49,3 +49,54 @@ export const WorkspaceGate = ({ children }: WorkspaceGateProps) => {
 
   const sortedWorkspaces = useMemo(
     () =>
+      [...workspaces].sort(
+        (a, b) => new Date(b.lastOpenedAt).getTime() - new Date(a.lastOpenedAt).getTime()
+      ),
+    [workspaces]
+  );
+
+  const handleSelect = (workspace: WorkspaceMeta) => {
+    setError(null);
+    setActiveWorkspace(workspace);
+    setLastWorkspaceId(workspace.id);
+    updateWorkspaceMeta(workspace.id, (meta) => ({
+      ...meta,
+      lastOpenedAt: new Date().toISOString(),
+    }));
+  };
+
+  const handleCreate = () => {
+    const name = `Workspace ${workspaces.length === 0 ? 1 : workspaces.length + 1}`;
+    const workspace = createWorkspace(name);
+    setWorkspaces(loadWorkspaces());
+    handleSelect(workspace);
+  };
+
+  const handleImportClick = () => fileInputRef.current?.click();
+
+  const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const [file] = event.target.files ?? [];
+    if (!file) {
+      return;
+    }
+    try {
+      const data = await parseGraphFile(file);
+      const workspace = createWorkspace(file.name.replace(/\.[^.]+$/, '') || 'Imported Workspace');
+      persistImportedGraph(workspace.id, data);
+      setWorkspaces(loadWorkspaces());
+      handleSelect(workspace);
+      setError(null);
+    } catch (importError) {
+      logger.error('Failed to import workspace', importError as Error);
+      setError((importError as Error).message || 'Failed to import workspace.');
+    } finally {
+      event.target.value = '';
+    }
+  };
+
+  if (activeWorkspace) {
+    return <>{children(activeWorkspace)}</>;
+  }
+
+  return (
+    <div className="workspace-gate">
