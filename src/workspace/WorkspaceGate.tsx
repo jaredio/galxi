@@ -100,3 +100,54 @@ export const WorkspaceGate = ({ children }: WorkspaceGateProps) => {
 
   return (
     <div className="workspace-gate">
+      <div className="workspace-card">
+        <div className="workspace-head">
+          <p className="workspace-label">Welcome to Galxi</p>
+          <h1>Map your network</h1>
+          <p className="workspace-subtitle">Start fresh or import your project.</p>
+        </div>
+
+        <div className="workspace-primary-actions">
+          <button type="button" className="workspace-cta" onClick={handleCreate}>
+            Create workspace
+          </button>
+          <button type="button" className="workspace-ghost" onClick={handleImportClick}>
+            Import JSON
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json"
+            style={{ display: 'none' }}
+            onChange={handleImportFile}
+          />
+        </div>
+
+        {sortedWorkspaces.length > 0 && (
+          <div className="workspace-list-block">
+            <p className="workspace-field-label">Recent workspaces</p>
+            <div className="workspace-list">
+              {sortedWorkspaces.map((workspace) => (
+                <button
+                  key={workspace.id}
+                  type="button"
+                  className="workspace-item"
+                  onClick={() => handleSelect(workspace)}
+                >
+                  <div>
+                    <p className="workspace-item-name">{workspace.name}</p>
+                    <p className="workspace-item-meta">
+                      Last opened {new Date(workspace.lastOpenedAt).toLocaleString()}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {error && <p className="workspace-error">{error}</p>}
+      </div>
+    </div>
+  );
+};
