@@ -1302,6 +1302,67 @@
 .node-editor-type-layout {
   display: grid;
   grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.node-editor-type-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.node-editor-type-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: rgba(220, 230, 238, 0.82);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.node-editor-type-row:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.node-editor-type-row.is-active {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: var(--panel-border);
+}
+
+.node-editor-type-row img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.node-editor-type-preview {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border-subtle);
+  background: rgba(10, 12, 15, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 200px;
+  height: 220px;
+  max-height: 220px;
+  overflow: hidden;
+}
+
+.node-editor-type-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.node-editor-type-preview-title {
+  display: flex;
+  align-items: center;
 }
 
 .type-card-grid {
