@@ -1178,6 +1178,11 @@
   margin-bottom: 12px;
 }
 
+.node-editor-divider {
+  height: 1px;
+  width: 100%;
+  background: var(--panel-border-subtle);
+  margin: 12px 0;
 }
 
 .type-picker {
@@ -1230,26 +1235,73 @@
 }
 
 .type-category {
-  border: 1px solid transparent;
+  border: 1px solid rgba(62, 207, 142, 0.12);
   border-left: 3px solid transparent;
-  background: #141619;
-  color: rgba(226, 232, 240, 0.7);
-  padding: 0.4rem 1rem 0.35rem;
+  background: rgba(18, 20, 26, 0.9);
+  color: rgba(226, 232, 240, 0.75);
+  padding: 0.45rem 1rem 0.4rem;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  border-radius: 0.65rem;
 }
 
 .type-category:hover {
-  background: #1b1e22;
-  border-color: rgba(0, 245, 160, 0.2);
+  background: rgba(62, 207, 142, 0.12);
+  border-color: rgba(62, 207, 142, 0.26);
+  color: var(--textPrimary);
+  transform: translateY(-1px);
 }
 
 .type-category.selected {
-  border-left-color: #00f5a0;
-  background: #121415;
+  border-left-color: #3ecf8e;
+  background: rgba(62, 207, 142, 0.1);
   color: #f8fafc;
+}
+
+.node-editor-category-tabs {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.node-editor-category-tab {
+  position: relative;
+  padding: 2px 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(210, 222, 234, 0.55);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.node-editor-category-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #3ecf8e, #7be0c0);
+  transition: width 140ms ease-out;
+  opacity: 0;
+}
+
+.node-editor-category-tab.is-active {
+  color: rgba(223, 234, 244, 0.95);
+}
+
+.node-editor-category-tab.is-active::after {
+  width: 100%;
+  opacity: 1;
+}
+
+.node-editor-type-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
 }
 
 .type-card-grid {
