@@ -203,6 +203,20 @@ export const NodeEditorPanel = ({
             <div className="node-editor-type-preview">
               <div className="node-editor-type-preview-header">
                 <p className="node-editor-type-preview-title">
+                  <img src={getNodeIcon(selectedTypeOption?.value ?? values.type)} alt="" aria-hidden="true" />
+                  {selectedTypeOption?.label ?? nodeTypeLabelMap[values.type]}
+                </p>
+                <span className="node-editor-type-category">
+                  Category: {nodeTypeCategoryLabels[selectedTypeOption?.category ?? typeCategory]}
+                </span>
+              </div>
+              <p className="node-editor-type-preview-desc">
+                {selectedTypeOption?.description ?? 'Select a resource type to view details.'}
+              </p>
+              <p className="node-editor-type-preview-footnote">
+                Carries into the next step. Refine owners, placement, and connections after creation.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -216,6 +230,7 @@ export const NodeEditorPanel = ({
       nodeTypeLabelMap,
       onLabelChange,
       onTypeChange,
+      selectedTypeOption,
       setTypeCategory,
       typeCategory,
       values.label,
@@ -289,13 +304,13 @@ export const NodeEditorPanel = ({
         )}
 
         <div className="node-editor-body">
-          {activeTab === 'info' && (
-            <div className="node-editor-section-stack">
-              {isCreateFlow ? (
-                showDetailsStep ? (
-                  <ProfileForm
-                    sections={profileSections}
-                    values={profileDraft}
+        {activeTab === 'info' && (
+          <div className="node-editor-section-stack">
+            {isCreateFlow ? (
+              showDetailsStep ? (
+                <ProfileForm
+                  sections={profileSections}
+                  values={profileDraft}
                     onChange={onProfileFieldChange}
                     hint="All profile fields are optional. Populate only what you have on hand."
                   />
@@ -391,24 +406,31 @@ export const NodeEditorPanel = ({
         </div>
 
         <footer className="node-editor-footer">
+          {mode === 'edit' ? (
+            <button type="button" className="danger-link" onClick={onDeleteNode}>
+              Delete node
+            </button>
+          ) : (
+            <span />
+          )}
           <div className="node-editor-footer-actions">
-            <button type="button" className="btn" onClick={onClose}>
+            <button type="button" className="btn-ghost" onClick={onClose}>
               Cancel
             </button>
             {isCreateFlow ? (
               showDetailsStep ? (
                 <>
-                  <button type="button" className="btn" onClick={() => setCreateStep('basics')}>
+                  <button type="button" className="btn-ghost" onClick={() => setCreateStep('basics')}>
                     Back
                   </button>
-                  <button type="submit" className="btn btn-accent" disabled={submitDisabled}>
+                  <button type="submit" className="btn-primary" disabled={submitDisabled}>
                     Create Node
                   </button>
                 </>
               ) : (
                 <button
                   type="button"
-                  className="btn btn-accent"
+                  className="btn-primary"
                   onClick={() => setCreateStep('details')}
                   disabled={!canProceedToDetails}
                 >
@@ -416,16 +438,11 @@ export const NodeEditorPanel = ({
                 </button>
               )
             ) : (
-              <button type="submit" className="btn btn-accent" disabled={submitDisabled}>
+              <button type="submit" className="btn-primary" disabled={submitDisabled}>
                 Save Changes
               </button>
             )}
           </div>
-          {mode === 'edit' && (
-            <button type="button" className="danger-link" onClick={onDeleteNode}>
-              <TrashIcon /> Delete node
-            </button>
-          )}
         </footer>
       </form>
     </FloatingPanel>
