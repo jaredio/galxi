@@ -1827,32 +1827,34 @@
 
 .btn {
   flex: 1;
-  border-radius: 0.35rem;
-  font-size: 0.92rem;
-  font-weight: 600;
-  padding: 0.65rem 0.95rem;
+  border-radius: 0.75rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 0.7rem 1rem;
   cursor: pointer;
-  border: 1px solid rgba(82, 88, 104, 0.7);
+  border: 1px solid rgba(62, 207, 142, 0.2);
   background: rgba(14, 17, 22, 0.95);
   color: rgba(248, 250, 252, 0.92);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  box-shadow: none;
 }
 
 .btn:hover {
   color: var(--textPrimary);
-  border-color: rgba(0, 245, 160, 0.4);
-  background: rgba(0, 245, 160, 0.08);
+  border-color: rgba(62, 207, 142, 0.45);
+  background: rgba(62, 207, 142, 0.12);
+  transform: translateY(-1px);
 }
 
 .btn-accent {
-  background: #00f5a0;
-  color: #06110d;
-  border-color: rgba(0, 245, 160, 0.7);
+  background: linear-gradient(120deg, #3ecf8e, #1fa86f);
+  color: #04110c;
+  border-color: rgba(62, 207, 142, 0.75);
 }
 
 .btn-accent:hover {
-  background: #00d891;
-  border-color: rgba(0, 245, 160, 0.85);
+  background: linear-gradient(120deg, #44e69c, #1a9d67);
+  border-color: rgba(62, 207, 142, 0.95);
 }
 
 .btn:disabled,
@@ -1864,6 +1866,52 @@
   color: rgba(226, 232, 240, 0.55);
 }
 
+.btn-primary {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border-subtle);
+  background: #111317;
+  color: #e7eef5;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.btn-primary:hover {
+  border-color: rgba(132, 216, 175, 0.5);
+  background: #151922;
+  color: #f2f6fb;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  background: #0f1319;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border-subtle);
+  background: #0e1116;
+  color: rgba(220, 232, 244, 0.8);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.btn-ghost:hover {
+  background: #131820;
 .danger-link {
   align-self: flex-start;
   display: inline-flex;
