@@ -163,6 +163,24 @@ export const GroupEditorPanel = ({
                   );
                 })
               )}
+            </div>
+            <div className="node-editor-type-preview">
+              <div className="node-editor-type-preview-header">
+                <p className="node-editor-type-preview-title">
+                  <img src={getGroupIcon(selectedGroupOption?.value ?? values.type)} alt="" aria-hidden="true" />
+                  {selectedGroupOption?.label ?? groupTypeLabelMap[values.type]}
+                </p>
+                <span className="node-editor-type-category">
+                  Category: {groupTypeCategoryLabels[selectedGroupOption?.category ?? groupCategory]}
+                </span>
+              </div>
+              <p className="node-editor-type-preview-desc">
+                {selectedGroupOption?.description ?? 'Select a group type to view details.'}
+              </p>
+              <p className="node-editor-type-preview-footnote">
+                Persists into the next step. You can adjust scope details after creation.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -175,6 +193,7 @@ export const GroupEditorPanel = ({
       groupTypeLabelMap,
       onTitleChange,
       onTypeChange,
+      selectedGroupOption,
       setGroupCategory,
       titleError,
       titleValidation.valid,
@@ -246,24 +265,31 @@ export const GroupEditorPanel = ({
         </div>
 
         <footer className="node-editor-footer">
+          {mode === 'edit' && onDelete ? (
+            <button type="button" className="danger-link" onClick={onDelete}>
+              Delete group
+            </button>
+          ) : (
+            <span />
+          )}
           <div className="node-editor-footer-actions">
-            <button type="button" className="btn" onClick={onClose}>
+            <button type="button" className="btn-ghost" onClick={onClose}>
               Cancel
             </button>
             {isCreateFlow ? (
               showDetailsStep ? (
                 <>
-                  <button type="button" className="btn" onClick={() => setCreateStep('basics')}>
+                  <button type="button" className="btn-ghost" onClick={() => setCreateStep('basics')}>
                     Back
                   </button>
-                  <button type="submit" className="btn btn-accent" disabled={submitDisabled}>
+                  <button type="submit" className="btn-primary" disabled={submitDisabled}>
                     {saveButtonLabel}
                   </button>
                 </>
               ) : (
                 <button
                   type="button"
-                  className="btn btn-accent"
+                  className="btn-primary"
                   onClick={() => setCreateStep('details')}
                   disabled={!canProceedToDetails}
                 >
@@ -271,16 +297,11 @@ export const GroupEditorPanel = ({
                 </button>
               )
             ) : (
-              <button type="submit" className="btn btn-accent" disabled={submitDisabled}>
+              <button type="submit" className="btn-primary" disabled={submitDisabled}>
                 {saveButtonLabel}
               </button>
             )}
           </div>
-          {mode === 'edit' && onDelete && (
-            <button type="button" className="danger-link" onClick={onDelete}>
-              <TrashIcon /> Delete group
-            </button>
-          )}
         </footer>
       </form>
     </FloatingPanel>
