@@ -54,3 +54,59 @@ app.get('/users/:id', async (request, reply) => {
   }
   return user;
 });
+
+app.post('/users/:id/workspaces', async (request, reply) => {
+  const { id } = request.params as { id: string };
+  const user = await prisma.user.findUnique({ where: { id } });
+  if (!user) {
+    reply.code(404);
+    return { error: 'User not found' };
+  }
+  const body = (request.body as { name?: string }) ?? {};
+  const name = body.name?.trim() || 'Untitled Workspace';
+
+  const workspace = await prisma.workspace.create({
+    data: { name, ownerId: id },
+    select: { id: true, name: true, createdAt: true, updatedAt: true },
+  });
+
+  reply.code(201);
+  return workspace;
+});
+
+app.get('/workspaces/:id', async (request, reply) => {
+  const { id } = request.params as { id: string };
+  const workspace = await prisma.workspace.findUnique({
+    where: { id },
+    include: { nodes: true, groups: true, links: true },
+  });
+
+  if (!workspace) {
+    reply.code(404);
+    return { error: 'Workspace not found' };
+  }
+
+  return workspace;
+});
+
+type IncomingNode = {
+  id: string;
+  type: string;
+  label: string;
+  x?: number;
+  y?: number;
+  groupId?: string | null;
+  profile?: unknown;
+};
+
+type IncomingGroup = {
+  id: string;
+  type: string;
+  title: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  profile?: unknown;
+};
+
