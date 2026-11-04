@@ -110,3 +110,59 @@ type IncomingGroup = {
   profile?: unknown;
 };
 
+type IncomingLink = {
+  id: string;
+  sourceId: string;
+  targetId: string;
+  relation?: string | null;
+};
+
+type WorkspacePayload = {
+  name?: string;
+  nodes?: IncomingNode[];
+  groups?: IncomingGroup[];
+  links?: IncomingLink[];
+};
+
+app.put('/workspaces/:id', async (request, reply) => {
+  const { id } = request.params as { id: string };
+  const { name, nodes = [], groups = [], links = [] } = (request.body as WorkspacePayload) ?? {};
+
+  const existing = await prisma.workspace.findUnique({ where: { id } });
+  if (!existing) {
+    reply.code(404);
+    return { error: 'Workspace not found' };
+  }
+
+  await prisma.$transaction(async (tx) => {
+    if (name?.trim()) {
+      await tx.workspace.update({ where: { id }, data: { name: name.trim() } });
+    }
+
+    await tx.link.deleteMany({ where: { workspaceId: id } });
+    await tx.node.deleteMany({ where: { workspaceId: id } });
+    await tx.group.deleteMany({ where: { workspaceId: id } });
+
+    if (groups.length) {
+      await tx.group.createMany({
+        data: groups.map((group) => ({
+          id: group.id,
+          workspaceId: id,
+          type: group.type,
+          title: group.title,
+          x: group.x ?? 0,
+          y: group.y ?? 0,
+          width: group.width ?? 320,
+          height: group.height ?? 240,
+          profile: group.profile ?? null,
+        })),
+      });
+    }
+
+    if (nodes.length) {
+      await tx.node.createMany({
+        data: nodes.map((node) => ({
+          id: node.id,
+          workspaceId: id,
+          type: node.type,
+          label: node.label,
