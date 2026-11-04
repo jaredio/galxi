@@ -166,3 +166,59 @@ app.put('/workspaces/:id', async (request, reply) => {
           workspaceId: id,
           type: node.type,
           label: node.label,
+          x: node.x ?? 0,
+          y: node.y ?? 0,
+          profile: node.profile ?? null,
+          groupId: node.groupId ?? null,
+        })),
+      });
+    }
+
+    if (links.length) {
+      await tx.link.createMany({
+        data: links.map((link) => ({
+          id: link.id,
+          workspaceId: id,
+          sourceId: link.sourceId,
+          targetId: link.targetId,
+          relation: link.relation ?? null,
+        })),
+      });
+    }
+  });
+
+  return { ok: true };
+});
+
+app.delete('/workspaces/:id', async (request, reply) => {
+  const { id } = request.params as { id: string };
+  const existing = await prisma.workspace.findUnique({ where: { id } });
+  if (!existing) {
+    reply.code(404);
+    return { error: 'Workspace not found' };
+  }
+  await prisma.workspace.delete({ where: { id } });
+  reply.code(204);
+  return null;
+});
+
+const start = async () => {
+  try {
+    await app.listen({ port: env.port, host: '0.0.0.0' });
+    app.log.info(`API listening on http://0.0.0.0:${env.port}`);
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
+};
+
+start();
+
+const shutdown = async () => {
+  await app.close();
+  await prisma.$disconnect();
+  process.exit(0);
+};
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
