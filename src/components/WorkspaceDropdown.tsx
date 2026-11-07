@@ -33,3 +33,38 @@ export const WorkspaceDropdown = ({ activeWorkspace, workspaces, onSelect, onCre
                 type="button"
                 className={styles.dropdownItem}
                 onClick={() => {
+                  onSelect(ws.id);
+                  setOpen(false);
+                }}
+              >
+                {ws.name} {ws.id === activeWorkspace?.id ? '(active)' : ''}
+              </button>
+            ))
+          )}
+          <div className={styles.dropdownDivider} />
+          <button
+            type="button"
+            className={styles.dropdownItem}
+            onClick={async () => {
+              await onCreate();
+              setOpen(false);
+            }}
+          >
+            Create new workspace
+          </button>
+          <button
+            type="button"
+            className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`}
+            onClick={async () => {
+              await onDelete();
+              setOpen(false);
+            }}
+            disabled={!activeWorkspace}
+          >
+            Delete current workspace
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
