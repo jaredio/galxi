@@ -34,3 +34,40 @@ export type ApiNode = {
 
 export type ApiGroup = {
   id: string;
+  type: string;
+  title: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  profile?: unknown;
+};
+
+export type ApiLink = {
+  id: string;
+  sourceId: string;
+  targetId: string;
+  relation?: string | null;
+};
+
+export type ApiWorkspacePayload = {
+  id: string;
+  name: string;
+  nodes: ApiNode[];
+  groups: ApiGroup[];
+  links: ApiLink[];
+};
+
+export const createUser = (name: string) => request<ApiUser>('/users', { method: 'POST', body: { name } });
+export const getUser = (id: string) => request<ApiUser>(`/users/${id}`);
+export const listWorkspaces = (userId: string) =>
+  request<ApiWorkspaceMeta[]>(`/users/${userId}/workspaces`);
+export const createWorkspaceApi = (userId: string, name: string) =>
+  request<ApiWorkspaceMeta>(`/users/${userId}/workspaces`, { method: 'POST', body: { name } });
+export const getWorkspace = (workspaceId: string) => request<ApiWorkspacePayload>(`/workspaces/${workspaceId}`);
+export const saveWorkspace = (
+  workspaceId: string,
+  payload: { name?: string; nodes?: ApiNode[]; groups?: ApiGroup[]; links?: ApiLink[] }
+) => request<{ ok: true }>(`/workspaces/${workspaceId}`, { method: 'PUT', body: payload });
+export const deleteWorkspaceApi = (workspaceId: string) =>
+  request<void>(`/workspaces/${workspaceId}`, { method: 'DELETE' });
