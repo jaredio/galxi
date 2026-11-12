@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import {
-  createWorkspace,
-  getLastWorkspaceId,
-  loadWorkspaces,
-  persistImportedGraph,
-  setLastWorkspaceId,
-  updateWorkspaceMeta,
-  type WorkspaceMeta,
-} from './workspaceStore';
+import { clearUser, loadUser, saveUser } from './userStore';
 import type { GraphData } from '../lib/persistence';
 import { logger } from '../lib/logger';
+import {
+  createUser,
+  createWorkspaceApi,
+  getUser,
+  listWorkspaces,
+  deleteWorkspaceApi,
+  saveWorkspace,
+  type ApiWorkspaceMeta,
+} from '../lib/api';
+import { WorkspaceProvider } from './WorkspaceContext';
 
 type WorkspaceGateProps = {
-  children: (workspace: WorkspaceMeta) => ReactNode;
+  children: (workspace: ApiWorkspaceMeta) => ReactNode;
 };
 
 const parseGraphFile = async (file: File): Promise<GraphData> => {
@@ -32,25 +34,39 @@ const parseGraphFile = async (file: File): Promise<GraphData> => {
 };
 
 export const WorkspaceGate = ({ children }: WorkspaceGateProps) => {
-  const [workspaces, setWorkspaces] = useState<WorkspaceMeta[]>([]);
-  const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceMeta | null>(null);
+  const [user, setUser] = useState<{ id: string; name: string } | null>(null);
+  const [workspaces, setWorkspaces] = useState<ApiWorkspaceMeta[]>([]);
+  const [activeWorkspace, setActiveWorkspace] = useState<ApiWorkspaceMeta | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [newWorkspaceName, setNewWorkspaceName] = useState('');
+  const [newUserName, setNewUserName] = useState('');
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const existing = loadWorkspaces();
-    setWorkspaces(existing);
-    const lastId = getLastWorkspaceId();
-    const match = existing.find((ws) => ws.id === lastId);
-    if (match) {
-      setActiveWorkspace(match);
-    }
+    const init = async () => {
+      const storedUser = loadUser();
+      if (!storedUser) {
+        return;
+      }
+      try {
+        const backendUser = await getUser(storedUser.id);
+        setUser(backendUser);
+        const userWorkspaces = await listWorkspaces(backendUser.id);
+        setWorkspaces(userWorkspaces);
+        if (userWorkspaces.length > 0) {
+          setActiveWorkspace(userWorkspaces[0]);
+        }
+      } catch (err) {
+        logger.error('Failed to load user/workspaces', err as Error);
+        setUser(null);
+        setWorkspaces([]);
+      }
+    };
+    init();
   }, []);
 
-  const sortedWorkspaces = useMemo(
-    () =>
-      [...workspaces].sort(
-        (a, b) => new Date(b.lastOpenedAt).getTime() - new Date(a.lastOpenedAt).getTime()
+  const sortedWorkspaces = useMemo(() => [...workspaces], [workspaces]);
       ),
     [workspaces]
   );
