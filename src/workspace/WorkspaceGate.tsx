@@ -67,39 +67,50 @@ export const WorkspaceGate = ({ children }: WorkspaceGateProps) => {
   }, []);
 
   const sortedWorkspaces = useMemo(() => [...workspaces], [workspaces]);
-      ),
-    [workspaces]
-  );
 
-  const handleSelect = (workspace: WorkspaceMeta) => {
+  const handleSelect = (workspace: ApiWorkspaceMeta) => {
     setError(null);
     setActiveWorkspace(workspace);
-    setLastWorkspaceId(workspace.id);
-    updateWorkspaceMeta(workspace.id, (meta) => ({
-      ...meta,
-      lastOpenedAt: new Date().toISOString(),
-    }));
   };
 
-  const handleCreate = () => {
-    const name = `Workspace ${workspaces.length === 0 ? 1 : workspaces.length + 1}`;
-    const workspace = createWorkspace(name);
-    setWorkspaces(loadWorkspaces());
-    handleSelect(workspace);
+  const handleCreate = async () => {
+    if (!user) return;
+    try {
+      setLoading(true);
+      const fallback = `Workspace ${workspaces.length === 0 ? 1 : workspaces.length + 1}`;
+      const name = newWorkspaceName.trim() || fallback;
+      const workspace = await createWorkspaceApi(user.id, name);
+      const userWorkspaces = await listWorkspaces(user.id);
+      setWorkspaces(userWorkspaces);
+      handleSelect(workspace);
+      setNewWorkspaceName('');
+    } catch (err) {
+      logger.error('Failed to create workspace', err as Error);
+      setError('Failed to create workspace. Check connection.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleImportClick = () => fileInputRef.current?.click();
 
   const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const [file] = event.target.files ?? [];
-    if (!file) {
+    if (!file || !user) {
       return;
     }
     try {
+      setLoading(true);
       const data = await parseGraphFile(file);
-      const workspace = createWorkspace(file.name.replace(/\.[^.]+$/, '') || 'Imported Workspace');
-      persistImportedGraph(workspace.id, data);
-      setWorkspaces(loadWorkspaces());
+      const workspace = await createWorkspaceApi(user.id, file.name.replace(/\.[^.]+$/, '') || 'Imported Workspace');
+      await saveWorkspace(workspace.id, {
+        name: workspace.name,
+        nodes: data.nodes as any,
+        groups: data.groups as any,
+        links: data.links as any,
+      });
+      const userWorkspaces = await listWorkspaces(user.id);
+      setWorkspaces(userWorkspaces);
       handleSelect(workspace);
       setError(null);
     } catch (importError) {
@@ -107,9 +118,23 @@ export const WorkspaceGate = ({ children }: WorkspaceGateProps) => {
       setError((importError as Error).message || 'Failed to import workspace.');
     } finally {
       event.target.value = '';
+      setLoading(false);
     }
   };
 
+  const handleDeleteWorkspace = async (workspaceId: string) => {
+    if (!user) return;
+    try {
+      setLoading(true);
+      await deleteWorkspaceApi(workspaceId);
+      const userWorkspaces = await listWorkspaces(user.id);
+      setWorkspaces(userWorkspaces);
+      if (activeWorkspace?.id === workspaceId) {
+        setActiveWorkspace(userWorkspaces[0] ?? null);
+      }
+    } catch (err) {
+      logger.error('Failed to delete workspace', err as Error);
+      setError('Failed to delete workspace. Check connection.');
   if (activeWorkspace) {
     return <>{children(activeWorkspace)}</>;
   }
