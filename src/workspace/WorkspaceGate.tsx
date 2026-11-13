@@ -135,6 +135,57 @@ export const WorkspaceGate = ({ children }: WorkspaceGateProps) => {
     } catch (err) {
       logger.error('Failed to delete workspace', err as Error);
       setError('Failed to delete workspace. Check connection.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refreshWorkspaces = async () => {
+    if (!user) return;
+    const list = await listWorkspaces(user.id);
+    setWorkspaces(list);
+    if (list.length > 0 && !activeWorkspace) {
+      setActiveWorkspace(list[0]);
+    }
+  };
+
+  const logout = () => {
+    setUser(null);
+    setActiveWorkspace(null);
+    setWorkspaces([]);
+    clearUser();
+  };
+
+  if (!user) {
+    return (
+      <div className="workspace-gate">
+        <div className="workspace-card">
+          <div className="workspace-head">
+            <p className="workspace-label">Welcome to Galxi</p>
+            <h1>Set up your space</h1>
+            <p className="workspace-subtitle">Tell us who you are and start with a fresh workspace.</p>
+          </div>
+
+          <div className="workspace-inputs">
+            <label className="workspace-field-label" htmlFor="userName">
+              Your name
+            </label>
+            <input
+              id="userName"
+              className="workspace-text-input"
+              placeholder="e.g. Alex"
+              value={newUserName}
+              onChange={(e) => setNewUserName(e.target.value)}
+            />
+            <label className="workspace-field-label" htmlFor="workspaceName">
+              Workspace name
+            </label>
+            <input
+              id="workspaceName"
+              className="workspace-text-input"
+              placeholder="e.g. Network Plan"
+              value={newWorkspaceName}
+              onChange={(e) => setNewWorkspaceName(e.target.value)}
   if (activeWorkspace) {
     return <>{children(activeWorkspace)}</>;
   }
