@@ -186,15 +186,64 @@ export const WorkspaceGate = ({ children }: WorkspaceGateProps) => {
               placeholder="e.g. Network Plan"
               value={newWorkspaceName}
               onChange={(e) => setNewWorkspaceName(e.target.value)}
+            />
+          </div>
+
+          <div className="workspace-primary-actions">
+            <button
+              type="button"
+              className="workspace-cta"
+              disabled={loading}
+              onClick={async () => {
+                try {
+                  setLoading(true);
+                  const userName = newUserName.trim() || 'You';
+                  const createdUser = await createUser(userName);
+                  saveUser({ id: createdUser.id, name: createdUser.name, createdAt: createdUser.createdAt });
+                  setUser(createdUser);
+                  await handleCreate();
+                } catch (err) {
+                  logger.error('Failed to create user', err as Error);
+                  setError('Failed to create user. Check connection.');
+                } finally {
+                  setLoading(false);
+                }
+              }}
+            >
+              Continue
+            </button>
+          </div>
+          {error && <p className="workspace-error">{error}</p>}
+        </div>
+      </div>
+    );
+  }
+
   if (activeWorkspace) {
-    return <>{children(activeWorkspace)}</>;
+    return (
+      <WorkspaceProvider
+        value={{
+          user,
+          workspaces,
+          activeWorkspace,
+          loading,
+          selectWorkspace: handleSelect,
+          createWorkspace: handleCreate,
+          deleteWorkspace: handleDeleteWorkspace,
+          refreshWorkspaces,
+          logout,
+        }}
+      >
+        {children(activeWorkspace)}
+      </WorkspaceProvider>
+    );
   }
 
   return (
     <div className="workspace-gate">
       <div className="workspace-card">
         <div className="workspace-head">
-          <p className="workspace-label">Welcome to Galxi</p>
+          <p className="workspace-label">Welcome back, {user.name}</p>
           <h1>Map your network</h1>
           <p className="workspace-subtitle">Start fresh or import your project.</p>
         </div>
