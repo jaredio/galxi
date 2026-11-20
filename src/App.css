@@ -2641,7 +2641,7 @@ button {
   width: 34px;
   height: 34px;
   border-radius: 0.65rem;
-  border: 1px solid rgba(70, 255, 170, 0.08);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   background: rgba(12, 14, 18, 0.9);
   color: var(--textSecondary);
   cursor: pointer;
@@ -2652,7 +2652,7 @@ button {
 }
 
 .dashboard-tree-focus:hover {
-  border-color: rgba(70, 255, 170, 0.35);
+  border-color: rgba(209, 213, 219, 0.16);
   color: var(--accent);
 }
 
@@ -2680,7 +2680,7 @@ button {
 
 .dashboard-pill--success {
   border-color: rgba(0, 208, 132, 0.35);
-  color: #00d084;
+  color: #d1d5db;
 }
 
 .dashboard-pill--warning {
@@ -2722,7 +2722,7 @@ button {
   gap: 1rem;
   margin: 1rem 0 0.75rem;
   padding: 0.85rem 1rem;
-  border: 1px solid rgba(70, 255, 170, 0.08);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   border-radius: 0.75rem;
   background: rgba(13, 15, 19, 0.75);
 }
@@ -2750,8 +2750,8 @@ button {
 }
 
 .dashboard-tag {
-  border: 1px solid rgba(70, 255, 170, 0.25);
-  color: #a7f3d0;
+  border: 1px solid rgba(209, 213, 219, 0.16);
+  color: #d1d5db;
   border-radius: 999px;
   padding: 0.15rem 0.65rem;
   font-size: 0.75rem;
@@ -2777,7 +2777,7 @@ button {
   border-radius: 999px;
   border: 1px solid rgba(51, 255, 153, 0.45);
   background: rgba(51, 255, 153, 0.08);
-  color: #33ff99;
+  color: #d1d5db;
   padding: 0.4rem 1rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -2785,9 +2785,9 @@ button {
 }
 
 .dashboard-focus-action:hover {
-  background: #33ff99;
+  background: #d1d5db;
   color: #0b0d11;
-  border-color: #33ff99;
+  border-color: #d1d5db;
 }
 
 .dashboard-insight-grid {
@@ -2798,7 +2798,7 @@ button {
 }
 
 .dashboard-insight-card {
-  border: 1px solid rgba(70, 255, 170, 0.08);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   border-radius: 0.85rem;
   padding: 1.15rem 1.35rem;
   background: rgba(18, 20, 26, 0.82);
@@ -2818,7 +2818,7 @@ button {
 }
 
 .dashboard-profile-card {
-  border: 1px solid rgba(70, 255, 170, 0.08);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   border-radius: 0.85rem;
   padding: 1rem 1.25rem;
   background: rgba(10, 12, 16, 0.82);
@@ -2885,7 +2885,7 @@ button {
 }
 
 .dashboard-field-card {
-  border: 1px solid rgba(70, 255, 170, 0.08);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   border-radius: 0.75rem;
   padding: 0.85rem;
   background: rgba(8, 10, 14, 0.85);
@@ -3039,7 +3039,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 20% 20%, rgba(62, 207, 142, 0.08), transparent 28%),
+  background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.12), transparent 28%),
     radial-gradient(circle at 80% 30%, rgba(59, 130, 246, 0.08), transparent 32%),
     #0c0f14;
   padding: 2rem;
@@ -3047,7 +3047,7 @@ button {
 
 .workspace-card {
   width: min(560px, 100%);
-  border: 1px solid rgba(70, 255, 170, 0.14);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   border-radius: 1rem;
   background: rgba(12, 14, 18, 0.94);
   padding: 1.6rem 1.8rem;
@@ -3100,7 +3100,7 @@ button {
   width: 100%;
   padding: 0.6rem 0.8rem;
   border-radius: 0.75rem;
-  border: 1px solid rgba(70, 255, 170, 0.18);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   background: rgba(12, 14, 18, 0.9);
   color: var(--textPrimary);
   font-size: 0.95rem;
@@ -3109,7 +3109,7 @@ button {
 
 .workspace-text-input:focus {
   outline: none;
-  border-color: rgba(62, 207, 142, 0.65);
+  border-color: rgba(255, 255, 255, 0.12);
   background: rgba(16, 18, 24, 0.95);
 }
 
@@ -3126,24 +3126,24 @@ button {
 }
 
 .workspace-cta {
-  background: #3ecf8e;
+  background: #2b2f36;
   color: #0c0f14;
-  border-color: rgba(62, 207, 142, 0.7);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .workspace-cta:hover {
   background: #35bf82;
-  border-color: rgba(62, 207, 142, 0.9);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .workspace-ghost {
   background: rgba(14, 16, 22, 0.9);
   color: var(--textPrimary);
-  border-color: rgba(70, 255, 170, 0.2);
+  border-color: rgba(209, 213, 219, 0.16);
 }
 
 .workspace-ghost:hover {
-  border-color: rgba(70, 255, 170, 0.45);
+  border-color: rgba(209, 213, 219, 0.16);
   background: rgba(18, 22, 28, 0.95);
 }
 
@@ -3161,7 +3161,7 @@ button {
 .workspace-item {
   width: 100%;
   text-align: left;
-  border: 1px solid rgba(70, 255, 170, 0.14);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   border-radius: 0.8rem;
   background: rgba(14, 16, 22, 0.85);
   color: var(--textPrimary);
@@ -3171,7 +3171,7 @@ button {
 }
 
 .workspace-item:hover {
-  border-color: rgba(70, 255, 170, 0.35);
+  border-color: rgba(209, 213, 219, 0.16);
   transform: translateY(-1px);
 }
 
@@ -3228,7 +3228,7 @@ button {
 .overlay-card {
   width: min(800px, 100%);
   background: rgba(12, 14, 18, 0.96);
-  border: 1px solid rgba(70, 255, 170, 0.16);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   border-radius: 1.1rem;
   padding: 1.6rem;
   color: var(--textPrimary);
@@ -3268,9 +3268,9 @@ button {
 
 .overlay-button {
   border-radius: 0.65rem;
-  border: 1px solid rgba(70, 255, 170, 0.35);
-  background: rgba(62, 207, 142, 0.12);
-  color: #3ecf8e;
+  border: 1px solid rgba(209, 213, 219, 0.16);
+  background: rgba(255, 255, 255, 0.12);
+  color: #2b2f36;
   padding: 0.5rem 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -3279,7 +3279,7 @@ button {
 .overlay-button.ghost {
   background: rgba(14, 16, 22, 0.9);
   color: var(--textPrimary);
-  border-color: rgba(70, 255, 170, 0.2);
+  border-color: rgba(209, 213, 219, 0.16);
 }
 
 .theme-grid {
@@ -3293,7 +3293,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  border: 1px solid rgba(62, 207, 142, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0.9rem;
   padding: 0.8rem;
   background: rgba(14, 16, 22, 0.9);
@@ -3317,21 +3317,21 @@ button {
 .theme-input input[type='color'] {
   width: 48px;
   height: 40px;
-  border: 1px solid rgba(62, 207, 142, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0.6rem;
   background: transparent;
   padding: 0.2rem;
 }
 
 .theme-field:hover {
-  border-color: rgba(62, 207, 142, 0.32);
-  background: rgba(62, 207, 142, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.12);
   transform: translateY(-1px);
 }
 .theme-input input[type='text'] {
   flex: 1;
   border-radius: 0.6rem;
-  border: 1px solid rgba(70, 255, 170, 0.16);
+  border: 1px solid rgba(209, 213, 219, 0.16);
   background: rgba(10, 12, 16, 0.9);
   color: var(--textPrimary);
   padding: 0.5rem 0.6rem;
@@ -3346,7 +3346,7 @@ button {
 
 .settings-tile {
   border-radius: 0.9rem;
-  border: 1px solid rgba(62, 207, 142, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(14, 16, 22, 0.9);
   color: var(--textPrimary);
   padding: 1rem 1.1rem;
@@ -3395,7 +3395,7 @@ button {
 .theme-panel,
 .settings-panel {
   background: linear-gradient(180deg, rgba(15, 17, 23, 0.95), rgba(10, 12, 16, 0.92));
-  border: 1px solid rgba(62, 207, 142, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: none;
   display: flex;
   flex-direction: column;
@@ -3405,7 +3405,7 @@ button {
 .theme-panel .node-editor-header,
 .settings-panel .node-editor-header {
   background: rgba(18, 21, 27, 0.94);
-  border-bottom: 1px solid rgba(62, 207, 142, 0.16);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   padding: 0.6rem 0.85rem;
 }
 
@@ -3415,19 +3415,19 @@ button {
 }
 
 .node-editor-icon--pill {
-  background: rgba(62, 207, 142, 0.14);
+  background: rgba(255, 255, 255, 0.12);
   color: var(--iconAccent, var(--accent));
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0.4rem;
-  border: 1px solid rgba(62, 207, 142, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
 .theme-field {
-  border: 1px solid rgba(62, 207, 142, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(14, 16, 22, 0.9);
   box-shadow: none;
   transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
@@ -3443,6 +3443,11 @@ button {
 
 .settings-tile:hover {
   transform: translateY(-1px);
-  border-color: rgba(62, 207, 142, 0.35);
+  border-color: rgba(255, 255, 255, 0.12);
 }
+
+
+
+
+
 
