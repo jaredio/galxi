@@ -58,3 +58,64 @@ const hitTest = (drawing: CanvasDrawing, point: Point, tolerance = 8) => {
   if (drawing.type === 'circle') {
     const dx = point.x - (drawing.x ?? 0);
     const dy = point.y - (drawing.y ?? 0);
+    return Math.hypot(dx, dy) <= (drawing.radius ?? 0);
+  }
+  if (drawing.type === 'pen') {
+    return (drawing.points ?? []).some((p) => Math.hypot(p.x - point.x, p.y - point.y) <= tolerance);
+  }
+  if (drawing.type === 'text') {
+    return Math.hypot((drawing.x ?? 0) - point.x, (drawing.y ?? 0) - point.y) < 10;
+  }
+  return false;
+};
+
+const toGraphCoords = (screen: Point, size: { width: number; height: number }, transform: { x: number; y: number; k: number }) => {
+  const cx = size.width / 2;
+  const cy = size.height / 2;
+  return {
+    x: (screen.x - cx - transform.x) / transform.k,
+    y: (screen.y - cy - transform.y) / transform.k,
+  };
+};
+
+const circleCursor = (radius: number, stroke: string) => {
+  const r = Math.max(4, Math.min(radius, 48));
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${r * 2}' height='${r * 2}'><circle cx='${r}' cy='${r}' r='${r - 1}' fill='none' stroke='${stroke}' stroke-width='2' /></svg>`;
+  const encoded = encodeURIComponent(svg);
+  return `url("data:image/svg+xml,${encoded}") ${r} ${r}, auto`;
+};
+
+export const DrawingLayer = ({
+  tool,
+  drawings,
+  onChange,
+  penSize,
+  penColor,
+  eraserSize,
+  size,
+  canvasRef,
+  zoomTransformRef,
+}: DrawingLayerProps) => {
+  const stageRef = useRef<Konva.Stage | null>(null);
+  const layerRef = useRef<Konva.Layer | null>(null);
+  const [draft, setDraft] = useState<CanvasDrawing | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const moveStateRef = useRef<{ id: string; origin: Point; original: CanvasDrawing } | null>(null);
+  const lastPointRef = useRef<Point | null>(null);
+  const isHandDraggingRef = useRef(false);
+  const penCursor = useMemo(() => circleCursor(penSize, DEFAULT_PEN_COLOR), [penSize]);
+  const eraserCursor = useMemo(() => circleCursor(eraserSize, '#e5e7eb'), [eraserSize]);
+
+  const getGraphPointer = () => {
+    const pos = stageRef.current?.getPointerPosition();
+    if (!pos) return { x: 0, y: 0 };
+    const t = zoomTransformRef.current ?? { x: 0, y: 0, k: 1 };
+    return toGraphCoords(pos, size, t);
+  };
+
+  const eraseAt = (point: Point) => {
+    setDraft((prev) => {
+      if (!prev || prev.type !== 'eraser') {
+        return { id: createId(), type: 'eraser', points: [point], size: eraserSize };
+      }
+      return { ...prev, points: [...(prev.points ?? []), point] };
