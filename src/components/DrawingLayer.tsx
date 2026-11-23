@@ -119,3 +119,64 @@ export const DrawingLayer = ({
         return { id: createId(), type: 'eraser', points: [point], size: eraserSize };
       }
       return { ...prev, points: [...(prev.points ?? []), point] };
+    });
+  };
+
+  const forwardToCanvas = (nativeEvt: PointerEvent | MouseEvent) => {
+    const svg = canvasRef.current;
+    if (!svg) return;
+    const clone = new PointerEvent(nativeEvt.type, nativeEvt as PointerEventInit);
+    svg.dispatchEvent(clone);
+  };
+
+  const handlePointerDown = (evt: KonvaEventObject<MouseEvent>) => {
+    if (!tool) return;
+    const nativeEvt = evt.evt as PointerEvent;
+    const point = getGraphPointer();
+
+    if (tool === 'hand') {
+      const hit = [...drawings].reverse().find((d) => hitTest(d, point));
+      if (hit && hit.type !== 'pen' && hit.type !== 'eraser') {
+        setSelectedId(hit.id);
+        moveStateRef.current = { id: hit.id, origin: point, original: hit };
+        isHandDraggingRef.current = true;
+      } else {
+        setSelectedId(null);
+        moveStateRef.current = null;
+        isHandDraggingRef.current = false;
+        forwardToCanvas(nativeEvt);
+      }
+      return;
+    }
+
+    if (tool === 'eraser') {
+      eraseAt(point);
+      return;
+    }
+
+    if (tool === 'text') {
+      const value = window.prompt('Text')?.trim();
+      if (value) {
+        onChange([...drawings, { id: createId(), type: 'text', x: point.x, y: point.y, text: value }]);
+      }
+      return;
+    }
+
+    if (tool === 'pen') {
+      lastPointRef.current = point;
+      setDraft({ id: createId(), type: 'pen', points: [point], size: penSize, color: penColor });
+      return;
+    }
+
+    if (tool === 'rect' || tool === 'circle') {
+      setDraft({
+        id: createId(),
+        type: tool,
+        x: point.x,
+        y: point.y,
+        width: 0,
+        height: 0,
+        radius: 0,
+      });
+    }
+  };
