@@ -180,3 +180,64 @@ export const DrawingLayer = ({
       });
     }
   };
+
+  const handlePointerMove = (evt: KonvaEventObject<MouseEvent>) => {
+    if (!tool) return;
+    const nativeEvt = evt.evt as PointerEvent;
+    const point = getGraphPointer();
+
+    if (tool === 'hand' && moveStateRef.current && selectedId === moveStateRef.current.id) {
+      const delta = { x: point.x - moveStateRef.current.origin.x, y: point.y - moveStateRef.current.origin.y };
+      const next = drawings.map((drawing) => {
+        if (drawing.id !== moveStateRef.current?.id) return drawing;
+        const base = moveStateRef.current?.original;
+        if (!base) return drawing;
+        if (base.type === 'pen' && base.points) {
+          return { ...base, points: base.points.map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })) };
+        }
+        if (base.type === 'rect' || base.type === 'circle' || base.type === 'text') {
+          return { ...base, x: (base.x ?? 0) + delta.x, y: (base.y ?? 0) + delta.y };
+        }
+        return drawing;
+      });
+      onChange(next);
+      return;
+    }
+
+    if (tool === 'hand' && !moveStateRef.current) {
+      forwardToCanvas(nativeEvt);
+      return;
+    }
+
+    if (!draft) return;
+    setDraft((prev) => {
+      if (!prev) return prev;
+      if (prev.type === 'pen') {
+        const last = lastPointRef.current;
+        if (last && Math.hypot(point.x - last.x, point.y - last.y) < 6) {
+          return prev;
+        }
+        lastPointRef.current = point;
+        return { ...prev, points: [...(prev.points ?? []), point] };
+      }
+      if (prev.type === 'rect') {
+        return { ...prev, width: point.x - (prev.x ?? 0), height: point.y - (prev.y ?? 0) };
+      }
+      if (prev.type === 'circle') {
+        const radius = Math.max(Math.abs(point.x - (prev.x ?? 0)), Math.abs(point.y - (prev.y ?? 0))) / 2;
+        return { ...prev, radius };
+      }
+      if (prev.type === 'eraser') {
+        return { ...prev, points: [...(prev.points ?? []), point] };
+      }
+      return prev;
+    });
+  };
+
+  const handlePointerUp = (evt: KonvaEventObject<MouseEvent>) => {
+    if (tool === 'hand') {
+      moveStateRef.current = null;
+      if (!isHandDraggingRef.current) {
+        forwardToCanvas(evt.evt as PointerEvent);
+      }
+      isHandDraggingRef.current = false;
