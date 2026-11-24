@@ -302,3 +302,64 @@ export const DrawingLayer = ({
         onWheel={(e) => {
           if (!tool) return;
           const svg = canvasRef.current;
+          if (!svg) return;
+          e.evt.preventDefault();
+          const evt = new WheelEvent('wheel', {
+            deltaX: e.evt.deltaX,
+            deltaY: e.evt.deltaY,
+            clientX: e.evt.clientX,
+            clientY: e.evt.clientY,
+            ctrlKey: e.evt.ctrlKey,
+            metaKey: e.evt.metaKey,
+            bubbles: true,
+            cancelable: true,
+          });
+          svg.dispatchEvent(evt);
+        }}
+        listening={!!tool}
+        style={{
+          pointerEvents: tool ? 'auto' : 'none',
+          cursor:
+            tool === 'pen'
+              ? penCursor
+              : tool === 'eraser'
+              ? eraserCursor
+              : tool
+              ? 'crosshair'
+              : 'default',
+        }}
+      >
+        <Layer listening={!!tool} ref={layerRef}>
+          <Group>
+            {drawings.map((drawing) => {
+              if (drawing.type === 'eraser') {
+                const eraserStroke = drawing.size ?? DEFAULT_ERASER_SIZE;
+                const path = penPointsToPath(drawing.points ?? [], eraserStroke);
+                return (
+                  <Line
+                    key={drawing.id}
+                    data-drawing-id={drawing.id}
+                    points={[]}
+                    data-path={path}
+                    strokeEnabled={false}
+                    listening={false}
+                    globalCompositeOperation="destination-out"
+                    sceneFunc={(context, shape) => {
+                      const ctx = context._context;
+                      ctx.save();
+                      ctx.fillStyle = '#000';
+                      const p = new Path2D(path);
+                      ctx.fill(p);
+                      ctx.restore();
+                      context.fillStrokeShape(shape);
+                    }}
+                  />
+                );
+              }
+              if (drawing.type === 'rect') {
+                return (
+                  <Rect
+                    key={drawing.id}
+                    data-drawing-id={drawing.id}
+                    x={drawing.x ?? 0}
+                    y={drawing.y ?? 0}
