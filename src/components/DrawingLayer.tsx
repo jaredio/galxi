@@ -363,3 +363,64 @@ export const DrawingLayer = ({
                     data-drawing-id={drawing.id}
                     x={drawing.x ?? 0}
                     y={drawing.y ?? 0}
+                    width={drawing.width ?? 0}
+                    height={drawing.height ?? 0}
+                    stroke={drawing.id === selectedId ? ACCENT : ACCENT_SOFT}
+                    strokeWidth={drawing.id === selectedId ? 2 : 1.6}
+                    fill={drawing.id === selectedId ? ACCENT_FILL_ACTIVE : ACCENT_FILL}
+                  />
+                );
+              }
+              if (drawing.type === 'circle') {
+                return (
+                  <Circle
+                    key={drawing.id}
+                    data-drawing-id={drawing.id}
+                    x={drawing.x ?? 0}
+                    y={drawing.y ?? 0}
+                    radius={drawing.radius ?? 0}
+                    stroke={drawing.id === selectedId ? ACCENT : ACCENT_SOFT}
+                    strokeWidth={drawing.id === selectedId ? 2 : 1.6}
+                    fill={drawing.id === selectedId ? ACCENT_FILL_ACTIVE : ACCENT_FILL}
+                  />
+                );
+              }
+              if (drawing.type === 'pen') {
+                const pts = drawing.points ?? [];
+                const path = penPointsToPath(pts, drawing.size ?? DEFAULT_PEN_SIZE);
+                return (
+                  <Line
+                    key={drawing.id}
+                    data-drawing-id={drawing.id}
+                    points={[]}
+                    data-path={path}
+                    strokeEnabled={false}
+                    listening={false}
+                    sceneFunc={(context, shape) => {
+                      const ctx = context._context;
+                      ctx.save();
+                      ctx.fillStyle = drawing.color ?? DEFAULT_PEN_COLOR;
+                      const p = new Path2D(path);
+                      ctx.fill(p);
+                      ctx.restore();
+                      context.fillStrokeShape(shape);
+                    }}
+                  />
+                );
+              }
+              if (drawing.type === 'text') {
+                return (
+                  <KonvaText
+                    key={drawing.id}
+                    data-drawing-id={drawing.id}
+                    x={drawing.x ?? 0}
+                    y={drawing.y ?? 0}
+                    text={drawing.text ?? ''}
+                    fontSize={14}
+                    fill="#e6f1ec"
+                  />
+                );
+              }
+              return null;
+            })}
+            {draft?.type === 'rect' && (
