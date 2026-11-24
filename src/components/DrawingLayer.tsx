@@ -241,3 +241,64 @@ export const DrawingLayer = ({
         forwardToCanvas(evt.evt as PointerEvent);
       }
       isHandDraggingRef.current = false;
+      return;
+    }
+    if (draft) {
+      onChange([...drawings, draft]);
+      setDraft(null);
+    }
+  };
+
+  useEffect(() => {
+    let raf: number;
+    const tick = () => {
+      const t = zoomTransformRef.current ?? { x: 0, y: 0, k: 1 };
+      const layer = layerRef.current;
+      if (layer) {
+        layer.position({ x: size.width / 2 + t.x, y: size.height / 2 + t.y });
+        layer.scale({ x: t.k, y: t.k });
+        layer.batchDraw();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, [size.width, size.height, zoomTransformRef]);
+
+  const handleContextMenu = (e: any) => {
+    e.evt?.preventDefault?.();
+    const pos = stageRef.current?.getPointerPosition();
+    if (!pos) return;
+    const shape = layerRef.current?.getIntersection(pos);
+    const drawingId = shape?.getAttr('data-drawing-id') as string | undefined;
+    if (!drawingId) {
+      return;
+    }
+    const target = drawings.find((d) => d.id === drawingId);
+    if (target && (target.type === 'rect' || target.type === 'circle')) {
+      onChange(drawings.filter((d) => d.id !== drawingId));
+    }
+  };
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100vw',
+        height: '100vh',
+        pointerEvents: tool ? 'auto' : 'none',
+      }}
+    >
+      <Stage
+        ref={stageRef}
+        width={size.width}
+        height={size.height}
+        onMouseDown={handlePointerDown}
+        onMouseMove={handlePointerMove}
+        onMouseUp={handlePointerUp}
+        onContextMenu={handleContextMenu}
+        onWheel={(e) => {
+          if (!tool) return;
+          const svg = canvasRef.current;
