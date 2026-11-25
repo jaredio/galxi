@@ -424,3 +424,64 @@ export const DrawingLayer = ({
               return null;
             })}
             {draft?.type === 'rect' && (
+              <Rect
+                x={draft.x ?? 0}
+                y={draft.y ?? 0}
+                width={draft.width ?? 0}
+                height={draft.height ?? 0}
+                stroke={ACCENT}
+                strokeWidth={1.6}
+                dash={[6, 6]}
+              />
+            )}
+            {draft?.type === 'circle' && (
+              <Circle
+                x={draft.x ?? 0}
+                y={draft.y ?? 0}
+                radius={draft.radius ?? 0}
+                stroke={ACCENT}
+                strokeWidth={1.6}
+                dash={[6, 6]}
+              />
+            )}
+            {draft?.type === 'pen' && (
+              <Line
+                points={[]}
+                data-path={penPointsToPath(draft.points ?? [], draft.size ?? penSize)}
+                strokeEnabled={false}
+                listening={false}
+                sceneFunc={(context, shape) => {
+                  const ctx = context._context;
+                  ctx.save();
+                  ctx.fillStyle = draft.color ?? penColor ?? DEFAULT_PEN_COLOR;
+                  const p = new Path2D(shape.getAttr('data-path'));
+                  ctx.fill(p);
+                  ctx.restore();
+                  context.fillStrokeShape(shape);
+                }}
+              />
+            )}
+            {draft?.type === 'eraser' && (
+              <Line
+                points={[]}
+                data-path={penPointsToPath(draft.points ?? [], draft.size ?? eraserSize)}
+                strokeEnabled={false}
+                listening={false}
+                globalCompositeOperation="destination-out"
+                sceneFunc={(context, shape) => {
+                  const ctx = context._context;
+                  ctx.save();
+                  ctx.fillStyle = '#000';
+                  const p = new Path2D(shape.getAttr('data-path'));
+                  ctx.fill(p);
+                  ctx.restore();
+                  context.fillStrokeShape(shape);
+                }}
+              />
+            )}
+          </Group>
+        </Layer>
+      </Stage>
+    </div>
+  );
+};
