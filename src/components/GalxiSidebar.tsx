@@ -139,6 +139,7 @@ export const GalxiSidebar = ({
           onClick={() => {
             closeConfig();
             onCreateGroup('logicalGroup');
+          }}
         >
           <NetworkIcon className={styles.icon} />
           <span className={styles.label}>Group</span>
@@ -146,6 +147,62 @@ export const GalxiSidebar = ({
       </div>
 
       <div className={styles.section}>
+        <span className={styles.sectionDivider} aria-hidden="true" />
+        <div className={styles.sectionHeading}>
+          <p className={styles.sectionTitle}>Draw</p>
+        </div>
+
+        <button
+          type="button"
+          className={`${styles.command} ${activeDrawingTool === 'hand' ? styles.commandActive : ''}`}
+          onClick={() => {
+            closeConfig();
+            onSelectDrawingTool('hand');
+          }}
+        >
+          <HandIcon className={styles.icon} />
+          <span className={styles.label}>Hand</span>
+        </button>
+        <button
+          type="button"
+          className={`${styles.command} ${activeDrawingTool === 'rect' ? styles.commandActive : ''}`}
+          onClick={() => {
+            closeConfig();
+            onSelectDrawingTool('rect');
+          }}
+        >
+          <RectangleIcon className={styles.icon} />
+          <span className={styles.label}>Rectangle</span>
+        </button>
+        <button
+          type="button"
+          className={`${styles.command} ${activeDrawingTool === 'circle' ? styles.commandActive : ''}`}
+          onClick={() => {
+            closeConfig();
+            onSelectDrawingTool('circle');
+          }}
+        >
+          <CircleIcon className={styles.icon} />
+          <span className={styles.label}>Circle</span>
+        </button>
+        <div className={styles.toolRow}>
+          <button
+            type="button"
+            className={`${styles.command} ${activeDrawingTool === 'pen' ? styles.commandActive : ''}`}
+            onClick={() => {
+              closeConfig();
+              onSelectDrawingTool('pen');
+            }}
+          >
+            <PenIcon className={styles.icon} />
+            <span className={styles.label}>Pen</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.configTrigger} ${openConfig === 'pen' ? styles.configTriggerActive : ''}`}
+            aria-label="Pen settings"
+            aria-expanded={openConfig === 'pen'}
+            onClick={(event) => {
         <div className={styles.sectionHeading}>
           <p className={styles.sectionTitle}>Utilities</p>
         </div>
