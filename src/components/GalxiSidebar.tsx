@@ -71,16 +71,48 @@ export const GalxiSidebar = ({
   }, [openConfig]);
 
   const renderBrushPopover = (kind: 'pen' | 'eraser') => {
-  return (
-    <aside className={styles.sidebar} aria-label="Canvas create and utility controls">
-      <div className={styles.section}>
-        <div className={`${styles.sectionHeading} ${styles.sectionHeadingLogo}`}>
-          <img
-            src={brandLogo}
-            alt=""
-            aria-hidden="true"
-            className={styles.sectionLogo}
+    const open = openConfig === kind;
+    const isPen = kind === 'pen';
+    const size = isPen ? penSize : eraserSize;
+    const onSizeChange = isPen ? onPenSizeChange : onEraserSizeChange;
+    return (
+      <div className={`${styles.popover} ${open ? styles.popoverOpen : ''}`}>
+        <label className={styles.popoverLabel}>
+          Size
+          <input
+            type="range"
+            min={isPen ? 1 : 8}
+            max={isPen ? 28 : 40}
+            step={1}
+            value={size}
+            onChange={(event) => onSizeChange(Number(event.currentTarget.value))}
+            className={styles.slider}
           />
+          <span className={styles.valueChip}>{size}px</span>
+        </label>
+        {isPen && (
+          <label className={styles.popoverLabel}>
+            Color
+            <input
+              type="color"
+              value={penColor}
+              onChange={(event) => onPenColorChange(event.currentTarget.value)}
+              className={styles.colorSwatch}
+            />
+          </label>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <aside
+      ref={sidebarRef}
+      className={`${styles.sidebar} ${openConfig ? styles.sidebarStickyOpen : ''}`}
+      aria-label="Canvas create and utility controls"
+    >
+      <div className={styles.section}>
+        <div className={styles.sectionHeading}>
           <p className={styles.sectionTitle}>Create</p>
         </div>
 
@@ -89,7 +121,14 @@ export const GalxiSidebar = ({
           <span className={styles.label}>Node</span>
         </button>
 
-        <button type="button" className={styles.command} onClick={onStartConnection}>
+        <button
+          type="button"
+          className={styles.command}
+          onClick={() => {
+            closeConfig();
+            onStartConnection();
+          }}
+        >
           <LinkIcon className={styles.icon} />
           <span className={styles.label}>Connection</span>
         </button>
@@ -97,7 +136,9 @@ export const GalxiSidebar = ({
         <button
           type="button"
           className={styles.command}
-          onClick={() => onCreateGroup('logicalGroup')}
+          onClick={() => {
+            closeConfig();
+            onCreateGroup('logicalGroup');
         >
           <NetworkIcon className={styles.icon} />
           <span className={styles.label}>Group</span>
