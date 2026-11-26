@@ -1,7 +1,22 @@
-import { LinkIcon, NetworkIcon, PaletteIcon, PlusCircleIcon, SettingsIcon } from './icons';
+import { useEffect, useRef, useState } from 'react';
+
+import {
+  CircleIcon,
+  EraserIcon,
+  HandIcon,
+  LinkIcon,
+  NetworkIcon,
+  PaletteIcon,
+  PenIcon,
+  PlusCircleIcon,
+  RectangleIcon,
+  SettingsIcon,
+  TextIcon,
+} from './icons';
 import styles from './GalxiSidebar.module.css';
 
 type GroupType = 'virtualNetwork' | 'subnet' | 'logicalGroup';
+type DrawingTool = 'rect' | 'circle' | 'pen' | 'text' | 'eraser' | 'hand';
 
 type GalxiSidebarProps = {
   onCreateNode: () => void;
@@ -9,9 +24,15 @@ type GalxiSidebarProps = {
   onStartConnection: () => void;
   onOpenTheme: () => void;
   onOpenSettings: () => void;
+  onSelectDrawingTool: (tool: DrawingTool) => void;
+  activeDrawingTool: DrawingTool | null;
+  penSize: number;
+  penColor: string;
+  eraserSize: number;
+  onPenSizeChange: (value: number) => void;
+  onPenColorChange: (value: string) => void;
+  onEraserSizeChange: (value: number) => void;
 };
-
-const brandLogo = new URL('../../icons/galxi_green.png', import.meta.url).href;
 
 export const GalxiSidebar = ({
   onCreateNode,
@@ -19,7 +40,37 @@ export const GalxiSidebar = ({
   onStartConnection,
   onOpenTheme,
   onOpenSettings,
+  onSelectDrawingTool,
+  activeDrawingTool,
+  penSize,
+  penColor,
+  eraserSize,
+  onPenSizeChange,
+  onPenColorChange,
+  onEraserSizeChange,
 }: GalxiSidebarProps) => {
+  const [openConfig, setOpenConfig] = useState<'pen' | 'eraser' | null>(null);
+  const sidebarRef = useRef<HTMLDivElement | null>(null);
+  const closeConfig = () => setOpenConfig(null);
+
+  useEffect(() => {
+    if (!openConfig) return;
+    const handleGlobal = (event: MouseEvent | PointerEvent) => {
+      const target = event.target as Node | null;
+      if (sidebarRef.current && target && sidebarRef.current.contains(target)) {
+        return;
+      }
+      closeConfig();
+    };
+    document.addEventListener('pointerdown', handleGlobal, true);
+    document.addEventListener('click', handleGlobal, true);
+    return () => {
+      document.removeEventListener('pointerdown', handleGlobal, true);
+      document.removeEventListener('click', handleGlobal, true);
+    };
+  }, [openConfig]);
+
+  const renderBrushPopover = (kind: 'pen' | 'eraser') => {
   return (
     <aside className={styles.sidebar} aria-label="Canvas create and utility controls">
       <div className={styles.section}>
