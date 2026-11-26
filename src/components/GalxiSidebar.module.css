@@ -231,3 +231,68 @@
   transition: opacity 0.18s ease, transform 0.18s ease;
   z-index: 32;
 }
+
+.popoverOpen {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.popoverLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--textSecondary);
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.slider {
+  flex: 1;
+  accent-color: var(--accent, #d1d5db);
+  background: transparent;
+}
+
+.valueChip {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--textPrimary);
+  font-size: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.colorSwatch {
+  width: 42px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatchRow {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+.swatchButton {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.swatchButton:hover,
+.swatchButton:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+
