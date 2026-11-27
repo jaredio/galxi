@@ -180,3 +180,40 @@ export const TextIcon = (props: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+export const EraserIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...largeIconProps} {...props}>
+    <path
+      d="M6.2 13.8l-1.6-1.6c-.6-.6-.6-1.6 0-2.2l4.8-4.8c.6-.6 1.6-.6 2.2 0l3 3c.6.6.6 1.6 0 2.2l-3.4 3.4"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M7.4 13.8h6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+);
+
+export const MoveIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...largeIconProps} {...props}>
+    <path
+      d="M10 3l2 2m-2-2l-2 2m2-2v14m5-5l-2-2m2 2l-2 2m2-2H3m5-5l2 2m-2-2l-2 2m2-2H3m5 10l2-2m-2 2l-2-2"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const HandIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...largeIconProps} {...props}>
+    <path
+      d="M8.3 11.8V6.5a1.2 1.2 0 112.4 0v2m-2.4 0V5.7a1.2 1.2 0 112.4 0v2.8m0 0V5a1.2 1.2 0 112.4 0v3.8m0 0V6.7a1.2 1.2 0 112.4 0v5.3c0 1.8-1.5 3.3-3.3 3.3H9.5a3 3 0 01-2.1-.9l-1.8-1.8"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+  </svg>
+);
