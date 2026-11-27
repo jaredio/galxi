@@ -203,6 +203,55 @@ export const GalxiSidebar = ({
             aria-label="Pen settings"
             aria-expanded={openConfig === 'pen'}
             onClick={(event) => {
+              event.stopPropagation();
+              setOpenConfig((prev) => (prev === 'pen' ? null : 'pen'));
+            }}
+          >
+            ...
+          </button>
+          {renderBrushPopover('pen')}
+        </div>
+        <button
+          type="button"
+          className={`${styles.command} ${activeDrawingTool === 'text' ? styles.commandActive : ''}`}
+          onClick={() => {
+            closeConfig();
+            onSelectDrawingTool('text');
+          }}
+        >
+          <TextIcon className={styles.icon} />
+          <span className={styles.label}>Text</span>
+        </button>
+        <div className={styles.toolRow}>
+          <button
+            type="button"
+            className={`${styles.command} ${activeDrawingTool === 'eraser' ? styles.commandActive : ''}`}
+            onClick={() => {
+              closeConfig();
+              onSelectDrawingTool('eraser');
+            }}
+          >
+            <EraserIcon className={styles.icon} />
+            <span className={styles.label}>Eraser</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.configTrigger} ${openConfig === 'eraser' ? styles.configTriggerActive : ''}`}
+            aria-label="Eraser settings"
+            aria-expanded={openConfig === 'eraser'}
+            onClick={(event) => {
+              event.stopPropagation();
+              setOpenConfig((prev) => (prev === 'eraser' ? null : 'eraser'));
+            }}
+          >
+            ...
+          </button>
+          {renderBrushPopover('eraser')}
+        </div>
+      </div>
+
+      <div className={styles.section}>
+        <span className={styles.sectionDivider} aria-hidden="true" />
         <div className={styles.sectionHeading}>
           <p className={styles.sectionTitle}>Utilities</p>
         </div>
@@ -212,7 +261,14 @@ export const GalxiSidebar = ({
           <span className={styles.label}>Theme</span>
         </button>
 
-        <button type="button" className={styles.command} onClick={onOpenSettings}>
+        <button
+          type="button"
+          className={styles.command}
+          onClick={() => {
+            closeConfig();
+            onOpenSettings();
+          }}
+        >
           <SettingsIcon className={styles.icon} />
           <span className={styles.label}>Settings</span>
         </button>
