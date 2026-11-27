@@ -143,3 +143,40 @@ export const LinkIcon = (props: SVGProps<SVGSVGElement>) => (
     />
   </svg>
 );
+
+export const RectangleIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...largeIconProps} {...props}>
+    <rect x={4} y={4} width={12} height={12} rx={2.5} stroke="currentColor" strokeWidth="1.4" />
+  </svg>
+);
+
+export const CircleIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...largeIconProps} {...props}>
+    <circle cx={10} cy={10} r={6} stroke="currentColor" strokeWidth="1.4" />
+  </svg>
+);
+
+export const PenIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...largeIconProps} {...props}>
+    <path
+      d="M6 14l1.3-3.8 5.7-5.7a1.2 1.2 0 111.7 1.7l-5.7 5.7L6 14z"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path d="M8 10l2 2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+);
+
+export const TextIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...largeIconProps} {...props}>
+    <path
+      d="M5 5.5h10M10 5.5v9m-2.5 0h5"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
